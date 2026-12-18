@@ -1,0 +1,36 @@
+{
+  "name": "phase0_smoke_test",
+  "timestamp_utc": "2026-12-18T21:37:38+00:00",
+  "git_commit": "ac0ba8afe64c19a1e278f74d7b11855785edbe73",
+  "model_id": "openai/whisper-tiny",
+  "dataset": {
+    "source": "hf-internal-testing/librispeech_asr_dummy/clean/validation[0] (id=1272-128104-0000)",
+    "duration_s": 5.855
+  },
+  "config": {
+    "device": "cpu",
+    "decoding": "greedy",
+    "language": "en"
+  },
+  "metrics": {
+    "rtf": 0.0842
+  },
+  "runtime_s": 0.493,
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "device": "cpu",
+    "packages": {
+      "torch": "2.16.0",
+      "torchaudio": "2.11.1",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "reference": "MISTER QUILTER IS THE APOSTLE OF THE MIDDLE CLASSES AND WE ARE GLAD TO WELCOME HIS GOSPEL",
+    "hypothesis": "Mr. Quilter is the apostle of the middle classes and we are glad to welcome his gospel."
+  }
+}
