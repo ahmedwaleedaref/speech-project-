@@ -59,3 +59,12 @@ Choices that the task description or the paper did not dictate. Each lists the a
    shared by training, the pipeline and the demo).
 5. **Smoke-test clip:** utterance 0 of `hf-internal-testing/librispeech_asr_dummy` (the small LibriSpeech
    excerpt used in the transformers test suite), because it is public, tiny, and has a reference transcript.
+6. **Verified versions of the stack (local resolve, 2026-12-18):** torch 2.16.0, torchaudio 2.11.1,
+   transformers 5.27.1, datasets 5.2.0, pyannote.audio 4.2.0. torchaudio is no longer versioned in lockstep
+   with torch; `torchaudio.functional.forced_align` and the `WAV2VEC2_ASR_BASE_960H` bundle were checked
+   to exist and `forced_align` was run on CPU and CUDA. pyannote.audio 4.x takes `token=` (not
+   `use_auth_token=`). transformers 5 warns when generation arguments are mixed with a model's
+   `generation_config`; Phase 2 will build an explicit `GenerationConfig`.
+7. **Kaggle/Colab installs will not reinstall torch.** The notebooks (Phase 1+) will install
+   `requirements.txt` minus the torch/torchaudio/NVIDIA lines, keeping the platform's CUDA build, and
+   record the versions actually used in each run record. *Revisit if a version mismatch breaks something.*
