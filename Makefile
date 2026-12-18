@@ -32,4 +32,14 @@ test-offline:     ## skip tests that download anything
 smoke:            ## Whisper-tiny on one public LibriSpeech clip, CPU
 	$(PY) scripts/smoke_test.py
 
-# ---- Phase 1+ (targets added as the scripts are implemented) ----
+# ---- Phase 1 ----
+.PHONY: prepare-en eval-short-smoke
+
+prepare-en:       ## AMI long-form test set: annotations + 16 Mix-Headset meetings + references
+	$(PY) scripts/prepare_en.py --config $(EN_CFG)
+
+eval-short-smoke: ## 50 AMI IHM test segments, whisper-tiny, CPU (full runs: notebooks/kaggle_eval_en.ipynb)
+	$(PY) scripts/eval_shortform.py --config $(EN_CFG) --models openai/whisper-tiny --mics ihm \
+		--max-samples 50 --streaming --device cpu --batch-size 8 --tag smoke
+
+# ---- Phase 2+ (targets added as the scripts are implemented) ----
