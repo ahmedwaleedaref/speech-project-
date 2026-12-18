@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+# data, caches, model weights
+data/
+outputs/
+checkpoints/
+*.wav
+*.flac
+*.mp3
+!app/examples/*.wav
+*.safetensors
+*.bin
+*.pt
+.env

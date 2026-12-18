@@ -1,0 +1,16 @@
+# Top-level dependencies (unpinned). `requirements.txt` is the frozen, pinned set.
+torch
+torchaudio
+transformers
+datasets
+accelerate
+evaluate
+jiwer
+pyannote.audio
+pyannote.metrics
+meeteval
+gradio
+librosa
+soundfile
+pyyaml
+pytest

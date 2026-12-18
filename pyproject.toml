@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asrx"
+version = "0.1.0"
+description = "A from-scratch implementation of the WhisperX pipeline (Bain et al., INTERSPEECH 2023) with fine-tuned English (AMI) and Arabic (Common Voice) Whisper models."
+readme = "README.md"
+requires-python = ">=3.10"
+# Exact pins live in requirements.txt; these are the minimal direct dependencies.
+dependencies = [
+    "torch",
+    "torchaudio",
+    "transformers",
+    "datasets",
+    "accelerate",
+    "evaluate",
+    "jiwer",
+    "pyannote.audio",
+    "pyannote.metrics",
+    "meeteval",
+    "librosa",
+    "soundfile",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+demo = ["gradio"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "network: test downloads models/data from the internet (deselect with -m 'not network')",
+]

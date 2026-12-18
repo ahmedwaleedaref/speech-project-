@@ -1,0 +1,1 @@
+"""asrx.text subpackage."""
