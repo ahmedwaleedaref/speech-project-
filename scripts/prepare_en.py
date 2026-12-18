@@ -82,6 +82,25 @@ def compare_with_hf(refs: dict, hf_test) -> dict:
     return out
 
 
+INVENTORY_TOKENS = ["YEAH", "UH", "UM", "OKAY", "RIGHT", "MM-HMM", "MM", "HMM", "OH", "YEP", "UH-HUH", "AH"]
+
+
+def text_inventory(texts) -> dict:
+    """Token and character inventory of a text column (for documenting the AMI text format)."""
+    import re
+    from collections import Counter
+
+    tokens = Counter(" ".join(texts).split())
+    odd = {w: c for w, c in tokens.items() if re.search(r"[^A-Z']", w) and not re.fullmatch(r"[A-Z]\.", w)}
+    return {
+        "n_tokens": sum(tokens.values()), "n_types": len(tokens),
+        "charset": "".join(sorted(set("".join(texts)))),
+        "filler_counts": {w: tokens.get(w, 0) for w in INVENTORY_TOKENS},
+        "spelled_letter_tokens": sum(c for w, c in tokens.items() if re.fullmatch(r"[A-Z]\.", w)),
+        "tokens_with_other_chars": dict(sorted(odd.items(), key=lambda x: -x[1])[:20]),
+    }
+
+
 def segment_statistics(cfg) -> dict:
     """Hours/segments/speakers/meetings per config and split, duration buckets, and the training filter."""
     import pandas as pd
@@ -106,6 +125,7 @@ def segment_statistics(cfg) -> dict:
             }
         if mic == cfg.data.train_config:
             train = df[df.split == "train"]
+            out[mic]["train_text_inventory"] = text_inventory(train.text)
             tok = WhisperTokenizer.from_pretrained(cfg.model.base, language=cfg.language, task=cfg.task)
             texts = [ami_to_training_text(t) for t in train.text]
             _, report = filter_segments(train.duration.tolist(), texts, tok,

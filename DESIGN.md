@@ -20,7 +20,90 @@ flowchart LR
 
 ## 2. Data and text format (Phase 1)
 
-*To be written after inspecting the AMI transcripts (casing, punctuation, fillers, disfluency markers).*
+### 2.1 What the AMI text looks like
+
+The HF dataset `edinburghcstr/ami` (configs `ihm`, `sdm`) has the fields `meeting_id, audio_id, text, audio,
+begin_time, end_time, microphone_id, speaker_id`; audio is 16 kHz mono float WAV. Its text follows the
+Kaldi AMI recipe. Comparing it token by token with the manual word annotations (`words/*.words.xml`, v1.6.2) gives:
+
+| Phenomenon | Words XML | HF segment text |
+|---|---|---|
+| Case | mixed (`Yeah`, `yeah`) | UPPERCASE |
+| Punctuation | separate `<w punc="true">` tokens | removed; apostrophes kept (`DON'T`) |
+| Spelled letters / acronyms | `S_P_N_L_P_`, `I_D_s` | `S. P. N. L. P.`, `I. D. S` |
+| Hyphenated compounds | `right-click` | split: `RIGHT CLICK` |
+| Fillers / backchannels | `uh`, `um`, `Mm-hmm`, `Hmm`, `Yeah` | kept: `UH`, `UM`, `MM-HMM`, `HMM`, `YEAH` (only `MM-HMM`, `UH-HUH`, rare `HMM-HMM` keep a hyphen) |
+| Truncated words | `<w trunc="true">th</w>` | kept as fragments: `TH`, `DI`, `F` |
+| Non-speech | `<vocalsound>`, `<disfmarker>`, `<gap>` | dropped |
+| Character set (train) | | `A–Z ' - .` plus 2 stray tokens with `@`/`*` |
+
+Fillers are frequent: in IHM train, `YEAH` 23k, `UH` 21k, `UM` 10k, `OKAY` 8k, `MM-HMM` 3.7k out of 803k tokens.
+Segments are short (median 1.5 s on test; most test segments are under 2 s), which matters because Whisper
+tends to hallucinate ("Thank you.", "you") on very short or near-silent inputs.
+
+IHM headset audio also contains crosstalk from neighbouring speakers. Whisper transcribes it, and since the
+reference only covers the headset wearer, those words count as insertions.
+
+### 2.2 Fine-tuning target format
+
+`features.ami_to_training_text`: lowercase, except spelled letters (`S. P.`) and the pronoun *I* (with
+*I'm, I'll, I've, I'd*); capitalize the first letter; keep fillers and fragments verbatim; invent no punctuation.
+
+*Why:* training on the raw uppercase text would teach the model to output uppercase, unpunctuated text, which
+makes the demo hard to read, while scoring is unaffected either way because both sides are normalized.
+Spelled letters stay as `S. P.` (not `SP`) because that is how the references score: a model trained to
+write `SP` would lose words against `s p` after normalization. Fillers stay because the downstream
+meeting-analysis project needs backchannels, and because Whisper's tendency to drop them is one of the
+things fine-tuning should fix.
+
+### 2.3 Scoring normalizations
+
+The same normalizer is always applied to reference and hypothesis.
+
+* **standard**: Whisper's `EnglishTextNormalizer`, unchanged. Removes `hmm/mm/mhm/mmm/uh/um`, expands
+  contractions, converts number words to digits, maps British to American spelling, strips punctuation.
+  Comparable to published Whisper AMI numbers.
+* **verbatim**: the same pipeline with filler removal switched off, after mapping filler spelling variants
+  to canonical tokens (`Mm-hmm`, `mhm`, `MMHMM` → `mmhmm`; `uh-huh` → `uhhuh`; `OK`, `O.K.` → `okay`;
+  `Hmm`/`hm` → `hmm`; `umm` → `um`). The task description defined verbatim as "lowercase, strip punctuation,
+  keep fillers"; building it on the Whisper pipeline also equalizes numbers (`THREE` vs `3`), contractions and
+  spelling, so the verbatim-vs-standard gap measures fillers only (decision 8).
+
+**Empty references.** Under `standard`, a segment such as `HMM` normalizes to an empty reference. These
+segments stay in the main WER: anything the model outputs there is an insertion. `wer_nonempty` drops them,
+matching how the Hugging Face Open ASR leaderboard filters references. Both are reported (decision 9).
+
+**Backchannel recall.** Under `verbatim`, each reference token in the backchannel list (`uh, um, yeah, mm-hmm,
+right, okay`, mapped into the same token space) counts as recalled if the jiwer alignment pairs it with an
+identical hypothesis token. Recall is reported overall and per token.
+
+**CER** is computed on normalized text, with spaces counted as characters (jiwer's default). Rates are
+corpus-level: errors summed over all segments, divided by total reference words or characters.
+
+**RTF** = (feature extraction + generation wall time) / audio duration, measured after one untimed warm-up
+batch, with CUDA synchronized around each batch. Audio decoding and dataset I/O are excluded.
+
+**Known quirks, left as they are for comparability:** spelled acronyms score as separate letters (`s p n l p`),
+so a model writing `SPNLP` loses words; and the standard normalizer turns `O.K.` into `0 k`.
+
+### 2.4 Long-form references (full test meetings)
+
+The 16 test meetings in the HF test split (EN2002a–d, ES2004a–d, IS1009a–d, TS3003a–d) match the list in
+the task description. `data/ami.py` rebuilds each meeting's reference from the words XML, using the
+conversion above. This reproduces the HF segment text: on EN2002a and EN2002b, per-speaker word sequences
+are identical, and `scripts/prepare_en.py` records the comparison for all 16 meetings.
+Speaker letters map to participant ids (`MEE073`, …) through `corpusResources/meetings.xml`, the same ids as
+the HF `speaker_id`. From the words it builds:
+
+* **reference transcript**, in *speaker-turn order*: each speaker's contiguous words form a turn, and turns
+  are sorted by start time. Ordering by individual word start would interleave overlapping speakers word
+  by word ("FUNKY SH WONDER STUFF HOW MUCH LIKE…"), which no single-stream recognizer can produce (decision 11);
+* **per-speaker references** for cpWER;
+* **RTTM** for DER: per speaker, the union of word intervals with no gap merging, i.e. speech time is where
+  words were actually spoken (decision 12);
+* **word timings** `[word, start, end, speaker]` for word-segmentation precision/recall.
+
+Audio is the Mix-Headset WAV from the official AMI mirror (16 kHz, mono, 16-bit).
 
 ## 3. VAD and Cut & Merge (Phase 2)
 
@@ -68,3 +151,23 @@ Choices that the task description or the paper did not dictate. Each lists the a
 7. **Kaggle/Colab installs will not reinstall torch.** The notebooks (Phase 1+) will install
    `requirements.txt` minus the torch/torchaudio/NVIDIA lines, keeping the platform's CUDA build, and
    record the versions actually used in each run record. *Revisit if a version mismatch breaks something.*
+
+### Phase 1
+
+8. **`verbatim` = Whisper normalizer with filler removal off + canonical filler spellings** (§2.3), rather
+   than a bare "lowercase and strip punctuation". *Cheap to change: one class in `text/normalize_en.py`.*
+9. **Empty normalized references count in the main WER**; `wer_nonempty` is reported alongside.
+10. **Training text = lightly cased AMI text, fillers kept** (§2.2). *Must be settled before Phase 3; expensive
+    to change after training.*
+11. **Long-form reference in speaker-turn order** (§2.4). Affects long-form WER only; cpWER and per-speaker
+    metrics do not depend on the order.
+12. **RTTM = union of word intervals per speaker, no merging.** Vocal sounds and gaps are not speech. The DER
+    collar (0 vs. 0.25 s) will be chosen in Phase 2 and reported with the numbers.
+13. **Truncated word fragments are kept in references**, as in the HF text. They penalize any model that
+    skips fragments, equally for every system compared.
+14. **Kaggle parallelism:** IHM on GPU 0 and SDM on GPU 1 as two independent processes, rather than
+    splitting one run across both GPUs. Simpler, and each run record stays tied to one device.
+15. **Spelled acronyms are not merged** (`s p` vs `sp`) in either normalization, so `standard` stays
+    identical to Whisper's published normalizer.
+16. **Short-form predictions are saved** (gzipped JSONL under `reports/runs/predictions/`) so the Phase 3 error
+    analysis can compare zero-shot and fine-tuned outputs without re-decoding.
