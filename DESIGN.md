@@ -37,8 +37,8 @@ Kaldi AMI recipe. Comparing it token by token with the manual word annotations (
 | Non-speech | `<vocalsound>`, `<disfmarker>`, `<gap>` | dropped |
 | Character set (train) | | `A–Z ' - .` plus 2 stray tokens with `@`/`*` |
 
-Fillers are frequent: in IHM train, `YEAH` 23k, `UH` 21k, `UM` 10k, `OKAY` 8k, `MM-HMM` 3.7k out of 803k tokens.
-Segments are short (median 1.5 s on test; most test segments are under 2 s), which matters because Whisper
+Fillers are frequent (counts from `reports/runs/20261218T223845Z_prepare_en_longform.json`): in IHM train, `YEAH` 23k, `UH` 21k, `UM` 10k, `OKAY` 8k, `MM-HMM` 3.7k out of 803k tokens.
+Segments are short (same record: median 1.5 s on test, 7,349 of 12,643 test segments under 2 s), which matters because Whisper
 tends to hallucinate ("Thank you.", "you") on very short or near-silent inputs.
 
 IHM headset audio also contains crosstalk from neighbouring speakers. Whisper transcribes it, and since the
@@ -90,8 +90,8 @@ so a model writing `SPNLP` loses words; and the standard normalizer turns `O.K.`
 
 The 16 test meetings in the HF test split (EN2002a–d, ES2004a–d, IS1009a–d, TS3003a–d) match the list in
 the task description. `data/ami.py` rebuilds each meeting's reference from the words XML, using the
-conversion above. This reproduces the HF segment text: on EN2002a and EN2002b, per-speaker word sequences
-are identical, and `scripts/prepare_en.py` records the comparison for all 16 meetings.
+conversion above. This reproduces the HF segment text: comparing per-speaker word sequences, 10 of 16 meetings are
+identical and the others differ by at most 4 words (0.085%) (`reports/runs/20261218T223845Z_prepare_en_longform.json`).
 Speaker letters map to participant ids (`MEE073`, …) through `corpusResources/meetings.xml`, the same ids as
 the HF `speaker_id`. From the words it builds:
 

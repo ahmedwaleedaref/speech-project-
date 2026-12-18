@@ -1,0 +1,415 @@
+{
+  "name": "prepare_en_longform",
+  "timestamp_utc": "2026-12-18T22:38:45+00:00",
+  "git_commit": "60fc31f4f2ac37639e561e75949ea7c150ce2775",
+  "model_id": null,
+  "dataset": {
+    "name": "AMI full test meetings",
+    "meetings": 16,
+    "hours": 9.072,
+    "words": 89677
+  },
+  "config": {
+    "meetings": [
+      "EN2002a",
+      "EN2002b",
+      "EN2002c",
+      "EN2002d",
+      "ES2004a",
+      "ES2004b",
+      "ES2004c",
+      "ES2004d",
+      "IS1009a",
+      "IS1009b",
+      "IS1009c",
+      "IS1009d",
+      "TS3003a",
+      "TS3003b",
+      "TS3003c",
+      "TS3003d"
+    ],
+    "audio_stream": "Mix-Headset",
+    "annotations": "https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip",
+    "transcript_order": "speaker turns by start time",
+    "audio_downloaded": false
+  },
+  "metrics": {
+    "per_meeting": {
+      "EN2002a": {
+        "duration_s": 2142.76,
+        "n_words": 7621,
+        "n_speakers": 4,
+        "n_turns": 746,
+        "speaker_time_s": 2530.3
+      },
+      "EN2002b": {
+        "duration_s": 1786.92,
+        "n_words": 6064,
+        "n_speakers": 4,
+        "n_turns": 490,
+        "speaker_time_s": 1943.4
+      },
+      "EN2002c": {
+        "duration_s": 2972.33,
+        "n_words": 10731,
+        "n_speakers": 3,
+        "n_turns": 635,
+        "speaker_time_s": 3343.6
+      },
+      "EN2002d": {
+        "duration_s": 2209.96,
+        "n_words": 7830,
+        "n_speakers": 4,
+        "n_turns": 685,
+        "speaker_time_s": 2675.9
+      },
+      "ES2004a": {
+        "duration_s": 1186.0,
+        "n_words": 2631,
+        "n_speakers": 4,
+        "n_turns": 260,
+        "speaker_time_s": 923.4
+      },
+      "ES2004b": {
+        "duration_s": 2333.0,
+        "n_words": 6828,
+        "n_speakers": 4,
+        "n_turns": 467,
+        "speaker_time_s": 2233.0
+      },
+      "ES2004c": {
+        "duration_s": 2264.0,
+        "n_words": 7046,
+        "n_speakers": 4,
+        "n_turns": 497,
+        "speaker_time_s": 2244.5
+      },
+      "ES2004d": {
+        "duration_s": 2220.0,
+        "n_words": 6179,
+        "n_speakers": 4,
+        "n_turns": 602,
+        "speaker_time_s": 2006.8
+      },
+      "IS1009a": {
+        "duration_s": 831.0,
+        "n_words": 1995,
+        "n_speakers": 4,
+        "n_turns": 195,
+        "speaker_time_s": 695.9
+      },
+      "IS1009b": {
+        "duration_s": 2051.0,
+        "n_words": 6119,
+        "n_speakers": 4,
+        "n_turns": 389,
+        "speaker_time_s": 1983.0
+      },
+      "IS1009c": {
+        "duration_s": 1806.0,
+        "n_words": 4506,
+        "n_speakers": 4,
+        "n_turns": 291,
+        "speaker_time_s": 1584.4
+      },
+      "IS1009d": {
+        "duration_s": 1929.0,
+        "n_words": 4723,
+        "n_speakers": 4,
+        "n_turns": 507,
+        "speaker_time_s": 1738.6
+      },
+      "TS3003a": {
+        "duration_s": 1505.64,
+        "n_words": 2531,
+        "n_speakers": 4,
+        "n_turns": 242,
+        "speaker_time_s": 1026.0
+      },
+      "TS3003b": {
+        "duration_s": 2210.3,
+        "n_words": 4884,
+        "n_speakers": 4,
+        "n_turns": 404,
+        "speaker_time_s": 1820.5
+      },
+      "TS3003c": {
+        "duration_s": 2566.84,
+        "n_words": 4637,
+        "n_speakers": 4,
+        "n_turns": 385,
+        "speaker_time_s": 1894.2
+      },
+      "TS3003d": {
+        "duration_s": 2645.0,
+        "n_words": 5352,
+        "n_speakers": 4,
+        "n_turns": 698,
+        "speaker_time_s": 2070.3
+      }
+    },
+    "hf_check": {
+      "hf_test_meetings": [
+        "EN2002a",
+        "EN2002b",
+        "EN2002c",
+        "EN2002d",
+        "ES2004a",
+        "ES2004b",
+        "ES2004c",
+        "ES2004d",
+        "IS1009a",
+        "IS1009b",
+        "IS1009c",
+        "IS1009d",
+        "TS3003a",
+        "TS3003b",
+        "TS3003c",
+        "TS3003d"
+      ],
+      "missing_from_hf": [],
+      "extra_in_hf": [],
+      "per_meeting": {
+        "EN2002a": {
+          "xml_words": 7621,
+          "hf_segments": 1367,
+          "word_edits_vs_hf": 0,
+          "edit_rate_vs_hf": 0.0
+        },
+        "EN2002b": {
+          "xml_words": 6064,
+          "hf_segments": 955,
+          "word_edits_vs_hf": 0,
+          "edit_rate_vs_hf": 0.0
+        },
+        "EN2002c": {
+          "xml_words": 10731,
+          "hf_segments": 1469,
+          "word_edits_vs_hf": 1,
+          "edit_rate_vs_hf": 9e-05
+        },
+        "EN2002d": {
+          "xml_words": 7830,
+          "hf_segments": 1332,
+          "word_edits_vs_hf": 0,
+          "edit_rate_vs_hf": 0.0
+        },
+        "ES2004a": {
+          "xml_words": 2631,
+          "hf_segments": 361,
+          "word_edits_vs_hf": 2,
+          "edit_rate_vs_hf": 0.00076
+        },
+        "ES2004b": {
+          "xml_words": 6828,
+          "hf_segments": 688,
+          "word_edits_vs_hf": 0,
+          "edit_rate_vs_hf": 0.0
+        },
+        "ES2004c": {
+          "xml_words": 7046,
+          "hf_segments": 723,
+          "word_edits_vs_hf": 0,
+          "edit_rate_vs_hf": 0.0
+        },
+        "ES2004d": {
+          "xml_words": 6179,
+          "hf_segments": 894,
+          "word_edits_vs_hf": 4,
+          "edit_rate_vs_hf": 0.00065
+        },
+        "IS1009a": {
+          "xml_words": 1995,
+          "hf_segments": 291,
+          "word_edits_vs_hf": 0,
+          "edit_rate_vs_hf": 0.0
+        },
+        "IS1009b": {
+          "xml_words": 6119,
+          "hf_segments": 603,
+          "word_edits_vs_hf": 4,
+          "edit_rate_vs_hf": 0.00065
+        },
+        "IS1009c": {
+          "xml_words": 4506,
+          "hf_segments": 495,
+          "word_edits_vs_hf": 0,
+          "edit_rate_vs_hf": 0.0
+        },
+        "IS1009d": {
+          "xml_words": 4723,
+          "hf_segments": 689,
+          "word_edits_vs_hf": 4,
+          "edit_rate_vs_hf": 0.00085
+        },
+        "TS3003a": {
+          "xml_words": 2531,
+          "hf_segments": 425,
+          "word_edits_vs_hf": 0,
+          "edit_rate_vs_hf": 0.0
+        },
+        "TS3003b": {
+          "xml_words": 4884,
+          "hf_segments": 659,
+          "word_edits_vs_hf": 0,
+          "edit_rate_vs_hf": 0.0
+        },
+        "TS3003c": {
+          "xml_words": 4637,
+          "hf_segments": 630,
+          "word_edits_vs_hf": 0,
+          "edit_rate_vs_hf": 0.0
+        },
+        "TS3003d": {
+          "xml_words": 5352,
+          "hf_segments": 1062,
+          "word_edits_vs_hf": 2,
+          "edit_rate_vs_hf": 0.00037
+        }
+      }
+    },
+    "segment_stats": {
+      "ihm": {
+        "test": {
+          "segments": 12643,
+          "hours": 8.681,
+          "meetings": 16,
+          "speakers": 16,
+          "median_duration_s": 1.5,
+          "max_duration_s": 26.17,
+          "duration_buckets": {
+            "<2": 7349,
+            "2-5": 3418,
+            "5-15": 1843,
+            ">15": 33
+          }
+        },
+        "train": {
+          "segments": 108502,
+          "hours": 77.895,
+          "meetings": 137,
+          "speakers": 155,
+          "median_duration_s": 1.62,
+          "max_duration_s": 33.18,
+          "duration_buckets": {
+            "<2": 61107,
+            "2-5": 29675,
+            "5-15": 17470,
+            ">15": 250
+          }
+        },
+        "validation": {
+          "segments": 13098,
+          "hours": 8.942,
+          "meetings": 18,
+          "speakers": 21,
+          "median_duration_s": 1.6,
+          "max_duration_s": 24.22,
+          "duration_buckets": {
+            "<2": 7468,
+            "2-5": 3657,
+            "5-15": 1968,
+            ">15": 5
+          }
+        },
+        "train_text_inventory": {
+          "n_tokens": 802893,
+          "n_types": 11883,
+          "charset": " '*-.@ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+          "filler_counts": {
+            "YEAH": 23343,
+            "UH": 21161,
+            "UM": 10147,
+            "OKAY": 8246,
+            "RIGHT": 3085,
+            "MM-HMM": 3658,
+            "MM": 3310,
+            "HMM": 1165,
+            "OH": 2632,
+            "YEP": 849,
+            "UH-HUH": 330,
+            "AH": 515
+          },
+          "spelled_letter_tokens": 9749,
+          "tokens_with_other_chars": {
+            "MM-HMM": 3658,
+            "UH-HUH": 330,
+            "HMM-HMM": 13,
+            "HUH-HUH": 4,
+            "UH-HUHS": 1,
+            "@'S": 1,
+            "MELP*'S": 1,
+            "MMM-HMM": 1
+          }
+        },
+        "train_filter": {
+          "total": 108502,
+          "kept": 108498,
+          "too_long_audio": 4,
+          "too_many_tokens": 0,
+          "empty_text": 0
+        },
+        "speaker_overlap_train_test": 0
+      },
+      "sdm": {
+        "test": {
+          "segments": 12643,
+          "hours": 8.681,
+          "meetings": 16,
+          "speakers": 16,
+          "median_duration_s": 1.5,
+          "max_duration_s": 26.17,
+          "duration_buckets": {
+            "<2": 7349,
+            "2-5": 3418,
+            "5-15": 1843,
+            ">15": 33
+          }
+        },
+        "train": {
+          "segments": 107319,
+          "hours": 76.915,
+          "meetings": 135,
+          "speakers": 155,
+          "median_duration_s": 1.62,
+          "max_duration_s": 33.18,
+          "duration_buckets": {
+            "<2": 60506,
+            "2-5": 29344,
+            "5-15": 17224,
+            ">15": 245
+          }
+        },
+        "validation": {
+          "segments": 13098,
+          "hours": 8.942,
+          "meetings": 18,
+          "speakers": 21,
+          "median_duration_s": 1.6,
+          "max_duration_s": 24.22,
+          "duration_buckets": {
+            "<2": 7468,
+            "2-5": 3657,
+            "5-15": 1968,
+            ">15": 5
+          }
+        }
+      }
+    }
+  },
+  "runtime_s": 347.0,
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "packages": {
+      "torch": "2.16.0",
+      "torchaudio": "2.11.1",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {}
+}

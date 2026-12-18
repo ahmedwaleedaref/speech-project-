@@ -54,7 +54,28 @@ are kept). See DESIGN.md §2.3.
 
 ## Results
 
-Every number in this section comes from a run record in `reports/runs/`. No results have been produced yet.
+Every number in this section comes from a run record in `reports/runs/`.
+
+### Datasets
+
+English, AMI Meeting Corpus (source: `reports/runs/20261218T223845Z_prepare_en_longform.json`).
+
+| Config | Split | Segments | Hours | Meetings | Speakers | Median seg. (s) | Max seg. (s) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| ihm | train | 108,502 | 77.89 | 137 | 155 | 1.62 | 33.18 |
+| ihm | validation | 13,098 | 8.94 | 18 | 21 | 1.60 | 24.22 |
+| ihm | test | 12,643 | 8.68 | 16 | 16 | 1.50 | 26.17 |
+| sdm | train | 107,319 | 76.92 | 135 | 155 | 1.62 | 33.18 |
+| sdm | validation | 13,098 | 8.94 | 18 | 21 | 1.60 | 24.22 |
+| sdm | test | 12,643 | 8.68 | 16 | 16 | 1.50 | 26.17 |
+
+Training filter (IHM train): 108,498 of 108,502 segments kept; dropped 4 longer than 30 s, 0 over 448 label tokens, 0 empty. Train/test speaker overlap: 0.
+
+Long-form test set: 16 full AMI test meetings, 9.07 h, 89,677 reference words (Mix-Headset audio; references rebuilt from the manual word annotations v1.6.2).
+
+### Zero-shot baselines
+
+Pending: full runs via `notebooks/kaggle_eval_en.ipynb`.
 
 ## Repository layout
 
