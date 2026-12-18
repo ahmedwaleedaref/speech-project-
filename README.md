@@ -14,7 +14,7 @@ audio (16 kHz) → VAD frame scores (pyannote) → Cut & Merge (≤30 s chunks)
 
 The official `whisperx` package is used **only** as a reference baseline in evaluation; it is not a dependency of the pipeline.
 
-> Status: Phase 0 (project setup). See `DESIGN.md` for architecture and decisions.
+> Status: Phase 1 (English data, normalization, zero-shot baselines). See `DESIGN.md` for architecture and decisions.
 
 ## Setup
 
@@ -35,6 +35,22 @@ environment only and is never written to disk.
 
 `make help` prints the commands. Training and full evaluation run on Kaggle (T4 ×2) or Colab via the
 notebooks in `notebooks/`, which clone this repository, install it and call the scripts.
+
+### Phase 1: English data and zero-shot baselines
+
+```bash
+make prepare-en         # AMI annotations + 16 full test meetings (Mix-Headset) -> data/en/longform/
+                        # also records dataset statistics and checks the refs against the HF test split
+make eval-short-smoke   # 50 IHM test segments, whisper-tiny, CPU
+```
+
+Full baselines (whisper-small and whisper-large-v3 × IHM/SDM × greedy/beam 5): run
+`notebooks/kaggle_eval_en.ipynb` on Kaggle (GPU T4 ×2, internet on), download `phase1_runs.zip`,
+and unzip it into the repository so the run records land in `reports/runs/`.
+
+Scoring uses two normalizations, always applied to both reference and hypothesis: `standard`
+(Whisper's English normalizer, which removes fillers) and `verbatim` (same, but fillers and backchannels
+are kept). See DESIGN.md §2.3.
 
 ## Results
 
