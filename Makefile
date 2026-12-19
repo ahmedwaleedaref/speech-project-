@@ -21,7 +21,7 @@ setup:            ## local venv (Python 3.11) with pinned deps + editable instal
 
 lock:             ## re-resolve requirements.in and freeze the result into requirements.txt
 	VIRTUAL_ENV=.venv uv pip install -r requirements.in
-	VIRTUAL_ENV=.venv uv pip freeze --exclude-editable > requirements.txt
+	VIRTUAL_ENV=.venv uv pip freeze --exclude-editable | grep -vE "^(setuptools|pip|wheel)==" > requirements.txt
 
 test:             ## all unit tests (CPU, no HF token needed)
 	$(PY) -m pytest -q

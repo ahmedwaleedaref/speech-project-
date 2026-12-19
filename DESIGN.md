@@ -148,9 +148,12 @@ Choices that the task description or the paper did not dictate. Each lists the a
    to exist and `forced_align` was run on CPU and CUDA. pyannote.audio 4.x takes `token=` (not
    `use_auth_token=`). transformers 5 warns when generation arguments are mixed with a model's
    `generation_config`; Phase 2 will build an explicit `GenerationConfig`.
-7. **Kaggle/Colab installs will not reinstall torch.** The notebooks (Phase 1+) will install
-   `requirements.txt` minus the torch/torchaudio/NVIDIA lines, keeping the platform's CUDA build, and
-   record the versions actually used in each run record. *Revisit if a version mismatch breaks something.*
+7. **Kaggle/Colab installs keep the platform's torch.** The notebooks install `requirements.txt` minus the
+   torch/torchaudio/torchvision/torchcodec/triton/NVIDIA/`cuda-*` lines and build tools, with the platform's
+   installed `torch`, `torchaudio` and `torchvision` versions passed to pip as constraints, and record the
+   versions actually used in each run record. *Lesson from the first Kaggle run:* without the constraint,
+   the frozen `setuptools==84.2.1` (torch 2.11 requires `setuptools<82`) made pip silently upgrade Kaggle's
+   torch 2.11 to 2.16. Build tools are no longer frozen into `requirements.txt` (`make lock` filters them).
 
 ### Phase 1
 
