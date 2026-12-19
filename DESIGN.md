@@ -171,3 +171,17 @@ Choices that the task description or the paper did not dictate. Each lists the a
     identical to Whisper's published normalizer.
 16. **Short-form predictions are saved** (gzipped JSONL under `reports/runs/predictions/`) so the Phase 3 error
     analysis can compare zero-shot and fine-tuned outputs without re-decoding.
+17. **Confidence = teacher-forced mean token log-prob.** After generation, one decoder pass over the emitted
+    tokens (reusing the batch's encoder output) gives each token's log-probability under the model. Same
+    definition for greedy and beam. Generation runs without `output_scores`, which for beam = 5 × batch 16
+    would store 80 × 51,865 logits per step: on a 4 GB GPU this made whisper-small greedy 1.8× faster and
+    cut its peak memory from 2.3 to 1.4 GiB. The log-probs come from the raw model distribution, before
+    Whisper's token-suppression rules.
+18. **Long evaluations are resumable.** `eval_shortform.py` appends each finished batch to
+    `reports/runs/partial/<run>.jsonl` (fsync'ed), skips combinations that already have a run record, and stops
+    cleanly at `--time-budget-h` (exit code 3). Decode time accumulates across sessions, so RTF stays correct.
+    An interrupted and resumed run gave hypotheses identical to an uninterrupted one (160/160 segments, beam 5).
+19. **CUDA out-of-memory halves the batch size and keeps it.** Beam search caches cross-attention keys and values
+    over all 1,500 encoder frames for every beam: about 20 GB for large-v3 at beam 5 × batch 16, more than a
+    T4 has. Segments are decoded longest first, so any reduction happens at the start. The final batch size is
+    stored in the run record (`batch_size_final`), since RTF depends on it.

@@ -4,9 +4,12 @@ Each input is one ≤30 s audio array (an AMI segment, or a Cut & Merge chunk in
 is forced to the configured language and task, without timestamp tokens and without
 previous-text conditioning: every chunk is decoded independently, as in WhisperX.
 
-Confidence is the mean log-probability of the generated tokens (EOS included, padding excluded).
-For beam search it is the beam's length-normalized score (``length_penalty=1``), i.e. the same
-quantity. ``exp(confidence)`` is the geometric-mean token probability, in [0, 1].
+Confidence is the mean log-probability of the emitted tokens (EOS included, padding excluded) under
+the model, computed by one teacher-forced decoder pass over the final sequences. The definition is
+the same for greedy and beam search, and generation never has to keep per-step vocabulary scores
+(which for beam = 5 × batch 16 would hold 80 × 51,865 logits per step). The encoder runs once per
+batch; its output is shared by generation and scoring. ``exp(confidence)`` is the geometric-mean
+token probability, in [0, 1].
 """
 
 from __future__ import annotations
@@ -75,8 +78,8 @@ class WhisperTranscriber:
         # generated tokens only; setting max_new_tokens as well triggers a warning on every call.
         gc.max_new_tokens = None
         gc.max_length = max_new_tokens
-        gc.output_scores = True
-        gc.return_dict_in_generate = True
+        gc.output_scores = False
+        gc.return_dict_in_generate = False
         return gc
 
     def features(self, audios: Sequence[np.ndarray]) -> torch.Tensor:
@@ -93,31 +96,48 @@ class WhisperTranscriber:
         """Decode a batch of ≤30 s, 16 kHz mono arrays."""
         if not audios:
             return []
+        feats = self.features(audios)
+        encoded = self.model.get_encoder()(feats)
         gc = self.generation_config(num_beams, max_new_tokens)
-        out = self.model.generate(self.features(audios), generation_config=gc)
-        texts = self.processor.batch_decode(out.sequences, skip_special_tokens=True)
-        logprobs, counts = self._token_logprobs(out, num_beams)
+        sequences = self.model.generate(input_features=feats, encoder_outputs=encoded, generation_config=gc)
+        generated = self._strip_prefix(sequences)
+        texts = self.processor.batch_decode(generated, skip_special_tokens=True)
+        logprobs, counts = self._score(encoded, generated)
         return [
             Transcription(text=t.strip(), avg_logprob=lp, n_tokens=n)
             for t, lp, n in zip(texts, logprobs, counts)
         ]
 
-    def _token_logprobs(self, out, num_beams: int) -> tuple[list[float], list[int]]:
-        """Mean log-prob of generated tokens per sequence, plus the number of tokens."""
-        n_gen = len(out.scores)
-        gen_tokens = out.sequences[:, -n_gen:] if n_gen else out.sequences[:, :0]
-        pad_id = self.model.generation_config.pad_token_id
+    @property
+    def prefix_ids(self) -> list[int]:
+        """Decoder prompt: <|startoftranscript|> <|lang|> <|task|> <|notimestamps|>."""
+        tok = self.processor.tokenizer
+        tok.set_prefix_tokens(language=self.language, task=self.task, predict_timestamps=False)
+        return list(tok.prefix_tokens)
+
+    def _strip_prefix(self, sequences: torch.Tensor) -> torch.Tensor:
+        """Drop the decoder prompt if generate() returned it (transformers 5 does not)."""
+        prefix = torch.tensor(self.prefix_ids, device=sequences.device)
+        n = len(prefix)
+        if sequences.shape[1] >= n and torch.all(sequences[:, :n] == prefix):
+            return sequences[:, n:]
+        return sequences
+
+    def _score(self, encoded, generated: torch.Tensor) -> tuple[list[float], list[int]]:
+        """Teacher-forced mean log-prob of the generated tokens, and their count, per sequence."""
         eos_id = self.model.generation_config.eos_token_id
-        # A token is real up to and including the first EOS.
-        is_eos = gen_tokens == eos_id
-        after_eos = torch.cumsum(is_eos.int(), dim=1) - is_eos.int() > 0
-        mask = ~after_eos
+        pad_id = self.model.generation_config.pad_token_id
+        # A token counts up to and including the first EOS (Whisper pads with EOS after it).
+        is_eos = generated == eos_id
+        mask = (torch.cumsum(is_eos.int(), dim=1) - is_eos.int()) == 0
         if pad_id is not None and pad_id != eos_id:
-            mask &= gen_tokens != pad_id
-        counts = mask.sum(dim=1).tolist()
-        if num_beams > 1 and getattr(out, "sequences_scores", None) is not None:
-            return out.sequences_scores.float().tolist(), counts
-        scores = self.model.compute_transition_scores(out.sequences, out.scores, normalize_logits=True)
-        scores = scores.float().masked_fill(~mask, 0.0)
-        sums = scores.sum(dim=1).tolist()
-        return [s / max(c, 1) for s, c in zip(sums, counts)], counts
+            mask &= generated != pad_id
+        prefix = torch.tensor(self.prefix_ids, device=generated.device).expand(generated.shape[0], -1)
+        full = torch.cat([prefix, generated], dim=1)
+        logits = self.model(encoder_outputs=encoded, decoder_input_ids=full[:, :-1]).logits
+        logits = logits[:, prefix.shape[1] - 1:].float()  # positions that predict the generated tokens
+        token_lp = logits.gather(-1, generated.unsqueeze(-1)).squeeze(-1) - torch.logsumexp(logits, dim=-1)
+        token_lp = token_lp.masked_fill(~mask, 0.0)
+        counts = mask.sum(dim=1)
+        means = token_lp.sum(dim=1) / counts.clamp(min=1)
+        return means.tolist(), counts.tolist()
