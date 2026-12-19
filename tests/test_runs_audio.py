@@ -3,7 +3,7 @@ import json
 import numpy as np
 import soundfile as sf
 
-from asrx.audio import load_audio, to_mono_16k
+from asrx.audio import load_audio
 from asrx.runs import write_run_record
 
 
@@ -17,16 +17,6 @@ def test_run_record_contents(tmp_path):
     assert record["model_id"] == "m"
     assert "git_commit" in record and "environment" in record
     assert record["environment"]["packages"]["torch"]
-
-
-def test_to_mono_16k_downmix_and_resample():
-    sr = 8000
-    t = np.arange(sr) / sr
-    stereo = np.stack([np.sin(2 * np.pi * 440 * t), np.zeros(sr)], axis=1).astype(np.float32)
-    out = to_mono_16k(stereo, sr)
-    assert out.dtype == np.float32 and out.ndim == 1
-    assert abs(len(out) - 16000) <= 1
-    assert np.max(np.abs(out)) <= 0.6  # averaged with a silent channel
 
 
 def test_load_audio_roundtrip(tmp_path):

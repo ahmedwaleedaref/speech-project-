@@ -24,9 +24,8 @@ from pathlib import Path
 from typing import Iterable, Iterator
 
 import numpy as np
-import soundfile as sf
 
-from asrx.audio import to_mono_16k
+from asrx.audio import load_audio
 
 HF_DATASET = "edinburghcstr/ami"
 SEGMENT_COLUMNS = ["meeting_id", "audio_id", "text", "begin_time", "end_time", "microphone_id", "speaker_id"]
@@ -56,8 +55,7 @@ def load_segments(config: str, split: str, streaming: bool = False, max_samples:
 
 def decode_segment_audio(example: dict) -> np.ndarray:
     """Return 16 kHz mono float32 samples for one segment row."""
-    audio, sr = sf.read(io.BytesIO(example["audio"]["bytes"]), dtype="float32")
-    return to_mono_16k(audio, sr)
+    return load_audio(io.BytesIO(example["audio"]["bytes"]))
 
 
 def read_segment_metadata(config: str, splits: Iterable[str] = ("train", "validation", "test"), workers: int = 6):

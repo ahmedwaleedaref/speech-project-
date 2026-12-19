@@ -15,7 +15,7 @@ import argparse
 import torch
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
-from asrx.audio import SAMPLE_RATE, load_audio, to_mono_16k
+from asrx.audio import SAMPLE_RATE, load_audio
 from asrx.runs import Timer, write_run_record
 
 SAMPLE_DATASET = "hf-internal-testing/librispeech_asr_dummy"
@@ -33,10 +33,7 @@ def load_sample(audio_path: str | None) -> tuple:
     row = ds[0]
     import io
 
-    import soundfile as sf
-
-    audio, sr = sf.read(io.BytesIO(row["audio"]["bytes"]), dtype="float32")
-    return to_mono_16k(audio, sr), row["text"], f"{SAMPLE_DATASET}/clean/validation[0] (id={row['id']})"
+    return load_audio(io.BytesIO(row["audio"]["bytes"])), row["text"], f"{SAMPLE_DATASET}/clean/validation[0] (id={row['id']})"
 
 
 def main() -> None:
