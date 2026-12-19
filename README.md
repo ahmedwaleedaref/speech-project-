@@ -14,7 +14,7 @@ audio (16 kHz) → VAD frame scores (pyannote) → Cut & Merge (≤30 s chunks)
 
 The official `whisperx` package is used **only** as a reference baseline in evaluation; it is not a dependency of the pipeline.
 
-> Status: Phase 1 (English data, normalization, zero-shot baselines). See `DESIGN.md` for architecture and decisions.
+> Status: Phase 1 done (English data, normalization, zero-shot baselines); Phase 2 (the WhisperX pipeline) next. See `DESIGN.md` for architecture and decisions.
 
 ## Setup
 
@@ -75,7 +75,58 @@ Long-form test set: 16 full AMI test meetings, 9.07 h, 89,677 reference words (M
 
 ### Zero-shot baselines
 
-Pending: full runs via `notebooks/kaggle_eval_en.ipynb`.
+Pretrained Whisper, no fine-tuning, on the full AMI test split (12,643 segments, 8.68 h per mic), run on
+Kaggle (one T4 per mic, fp16) with `notebooks/kaggle_eval_en.ipynb`. No previous-text conditioning, no
+timestamps, at most 225 new tokens. Rates are in %, corpus-level. WER/CER use the `standard`
+normalization unless marked verbatim (DESIGN.md §2.3). RTF = decoding time / audio duration on one T4;
+large-v3 with beam 5 ran out of memory at batch 16 and finished at batch 4, which raises its RTF.
+
+| Model | Mic | Decoding | WER | Sub | Del | Ins | CER | WER verbatim | CER verbatim | Backchannel recall | RTF | Batch |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| whisper-small | IHM | greedy | 19.7 | 6.7 | 9.0 | 4.0 | 13.0 | 21.8 | 14.6 | 50.1 | 0.030 | 16 |
+| whisper-small | IHM | beam 5 | 42.8 | 6.6 | 8.2 | 27.9 | 35.8 | 44.1 | 36.8 | 51.8 | 0.173 | 16 |
+| whisper-small | SDM | greedy | 41.8 | 16.6 | 15.1 | 10.1 | 31.4 | 42.8 | 32.3 | 26.0 | 0.029 | 16 |
+| whisper-small | SDM | beam 5 | 134.8 | 17.1 | 12.6 | 105.1 | 124.9 | 131.8 | 122.8 | 26.5 | 0.274 | 16 |
+| whisper-large-v3 | IHM | greedy | 16.4 | 5.4 | 8.4 | 2.7 | 10.9 | 18.8 | 12.5 | 55.0 | 0.121 | 16 |
+| whisper-large-v3 | IHM | beam 5 | 21.5 | 5.3 | 7.8 | 8.3 | 16.1 | 24.6 | 18.5 | 56.1 | 0.527 | 4 |
+| whisper-large-v3 | SDM | greedy | 35.6 | 13.8 | 12.4 | 9.4 | 27.0 | 37.1 | 28.0 | 33.2 | 0.113 | 16 |
+| whisper-large-v3 | SDM | beam 5 | 48.6 | 14.1 | 10.5 | 23.9 | 39.2 | 49.7 | 40.2 | 34.1 | 0.423 | 4 |
+
+Sources: `20261219T131831Z_shortform_whisper-small_ihm_test_greedy.json`, `20261219T144853Z_shortform_whisper-small_ihm_test_beam.json`, `20261219T131758Z_shortform_whisper-small_sdm_test_greedy.json`, `20261219T154113Z_shortform_whisper-small_sdm_test_beam.json`, `20261219T155221Z_shortform_whisper-large-v3_ihm_test_greedy.json`, `20261219T202828Z_shortform_whisper-large-v3_ihm_test_beam.json`, `20261219T164021Z_shortform_whisper-large-v3_sdm_test_greedy.json`, `20261219T202156Z_shortform_whisper-large-v3_sdm_test_beam.json`
+
+**Backchannels and fillers** (greedy, `verbatim` normalization; recall in %, reference count in brackets).
+Whisper drops most fillers: `uh` and `um` are rarely transcribed, so the verbatim WER is always higher
+than the standard WER.
+
+| Model | Mic | `yeah` | `okay` | `right` | `mmhmm` | `um` | `uh` |
+|---|---|---:|---:|---:|---:|---:|---:|
+| whisper-small | IHM | 76.9 (3137) | 89.3 (907) | 76.5 (388) | 66.4 (464) | 10.7 (1291) | 1.4 (1778) |
+| whisper-small | SDM | 41.5 (3137) | 48.4 (907) | 39.4 (388) | 16.8 (464) | 6.9 (1291) | 0.7 (1778) |
+| whisper-large-v3 | IHM | 82.3 (3137) | 92.5 (907) | 85.6 (388) | 82.1 (464) | 11.5 (1291) | 5.6 (1778) |
+| whisper-large-v3 | SDM | 51.5 (3137) | 57.3 (907) | 49.0 (388) | 37.5 (464) | 8.5 (1291) | 1.7 (1778) |
+
+**Beam search loops on short segments.** With beam 5, some segments decode into a repetition loop that runs
+to the 225-token limit (e.g. "Ha ha ha ha …" for a 4.9 s segment whose reference is "YEAH"). Beam search
+ranks hypotheses by average log-probability per token, and a loop scores well on that. This explains the
+large insertion rates in the beam rows. The table counts segments with at least 5 repeated 5-grams and
+re-scores both decodings on the segments where neither loops (so its WER columns cover fewer segments
+than the table above). Even without the loops, beam 5 is not better than greedy here, so greedy is the
+default decoding (`configs/en_ami.yaml`). Produced by `scripts/analyze_shortform.py`.
+
+| Model | Mic | Looping segments, greedy | Looping segments, beam | of which < 2 s | Segments excluded | WER greedy | WER beam |
+|---|---|---:|---:|---:|---:|---:|---:|
+| whisper-small | IHM | 5 | 149 | 128 | 150 | 18.3 | 18.7 |
+| whisper-small | SDM | 6 | 552 | 516 | 554 | 39.8 | 41.4 |
+| whisper-large-v3 | IHM | 1 | 53 | 40 | 53 | 16.4 | 16.4 |
+| whisper-large-v3 | SDM | 0 | 83 | 62 | 83 | 35.5 | 36.1 |
+
+Source: `20261219T235016Z_shortform_loop_analysis.json`
+
+**Summary**
+- whisper-large-v3 beats whisper-small with greedy decoding: 16.4 vs 19.7 % WER on IHM, 35.6 vs 41.8 % on SDM.
+- The single distant microphone (SDM) roughly doubles the WER of the headset microphones (IHM).
+- Beam 5, as run here, is worse than greedy in all four cases, mostly through repetition loops (insertions).
+- These are the numbers fine-tuning on AMI (Phase 3) has to beat, especially on fillers and backchannels.
 
 ## Repository layout
 

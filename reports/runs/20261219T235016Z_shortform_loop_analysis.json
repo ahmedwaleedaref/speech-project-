@@ -1,0 +1,194 @@
+{
+  "name": "shortform_loop_analysis",
+  "timestamp_utc": "2026-12-19T23:50:16+00:00",
+  "git_commit": "7d620d4d92cfac609ae2a777c82330d8d12e0b8b",
+  "model_id": null,
+  "dataset": {
+    "hf_dataset": "edinburghcstr/ami",
+    "split": "test",
+    "subset": "full"
+  },
+  "config": {
+    "min_repeats": 5,
+    "ngram": 5,
+    "normalization": "standard",
+    "duration_buckets_s": [
+      2,
+      5,
+      15
+    ],
+    "config_file": "configs/en_ami.yaml"
+  },
+  "metrics": {
+    "whisper-large-v3_ihm": {
+      "greedy": {
+        "hyp_words": 81394,
+        "looping_segments": 1,
+        "looping_by_duration": {
+          "5-15s": 1
+        },
+        "words_in_looping_segments": 27,
+        "without_loops": {
+          "wer": 0.16397326717181876,
+          "sub_rate": 0.05378975837636067,
+          "del_rate": 0.08349538434028476,
+          "ins_rate": 0.026688124455173337,
+          "cer": 0.10899682897476552
+        }
+      },
+      "beam": {
+        "hyp_words": 87702,
+        "looping_segments": 53,
+        "looping_by_duration": {
+          "0-2s": 40,
+          "2-5s": 9,
+          "5-15s": 4
+        },
+        "words_in_looping_segments": 5549,
+        "without_loops": {
+          "wer": 0.16370504481548537,
+          "sub_rate": 0.052884507923735447,
+          "del_rate": 0.07845503922751962,
+          "ins_rate": 0.03236549766423032,
+          "cer": 0.10929291868039503
+        }
+      },
+      "segments": 12643,
+      "excluded_segments": 53
+    },
+    "whisper-large-v3_sdm": {
+      "greedy": {
+        "hyp_words": 83010,
+        "looping_segments": 0,
+        "looping_by_duration": {},
+        "words_in_looping_segments": 0,
+        "without_loops": {
+          "wer": 0.35460231150493965,
+          "sub_rate": 0.13734769912395528,
+          "del_rate": 0.12358607726647199,
+          "ins_rate": 0.09366853511451236,
+          "cer": 0.2685312211700709
+        }
+      },
+      "beam": {
+        "hyp_words": 96724,
+        "looping_segments": 83,
+        "looping_by_duration": {
+          "0-2s": 62,
+          "2-5s": 21
+        },
+        "words_in_looping_segments": 10682,
+        "without_loops": {
+          "wer": 0.3608677653587532,
+          "sub_rate": 0.13992101052820013,
+          "del_rate": 0.10547220264267892,
+          "ins_rate": 0.11547455218787411,
+          "cer": 0.2735335873155482
+        }
+      },
+      "segments": 12643,
+      "excluded_segments": 83
+    },
+    "whisper-small_ihm": {
+      "greedy": {
+        "hyp_words": 81920,
+        "looping_segments": 5,
+        "looping_by_duration": {
+          "0-2s": 2,
+          "2-5s": 3
+        },
+        "words_in_looping_segments": 1013,
+        "without_loops": {
+          "wer": 0.1831041081480321,
+          "sub_rate": 0.06574603565393525,
+          "del_rate": 0.08966080641009859,
+          "ins_rate": 0.027697266083998254,
+          "cer": 0.1215199434012773
+        }
+      },
+      "beam": {
+        "hyp_words": 103567,
+        "looping_segments": 149,
+        "looping_by_duration": {
+          "0-2s": 128,
+          "2-5s": 14,
+          "5-15s": 7
+        },
+        "words_in_looping_segments": 21407,
+        "without_loops": {
+          "wer": 0.1867187412571761,
+          "sub_rate": 0.06495148781879834,
+          "del_rate": 0.08231963204601662,
+          "ins_rate": 0.03944762139236115,
+          "cer": 0.12716069448162454
+        }
+      },
+      "segments": 12643,
+      "excluded_segments": 150
+    },
+    "whisper-small_sdm": {
+      "greedy": {
+        "hyp_words": 80888,
+        "looping_segments": 6,
+        "looping_by_duration": {
+          "0-2s": 3,
+          "2-5s": 2,
+          "5-15s": 1
+        },
+        "words_in_looping_segments": 925,
+        "without_loops": {
+          "wer": 0.39800933336339245,
+          "sub_rate": 0.16125977861442387,
+          "del_rate": 0.1507766530649052,
+          "ins_rate": 0.0859729016840634,
+          "cer": 0.29819539394872435
+        }
+      },
+      "beam": {
+        "hyp_words": 165997,
+        "looping_segments": 552,
+        "looping_by_duration": {
+          "0-2s": 516,
+          "2-5s": 33,
+          "5-15s": 3
+        },
+        "words_in_looping_segments": 82094,
+        "without_loops": {
+          "wer": 0.4143878080122641,
+          "sub_rate": 0.1642243614311157,
+          "del_rate": 0.12685709132718623,
+          "ins_rate": 0.12330635525396218,
+          "cer": 0.3145167110080488
+        }
+      },
+      "segments": 12643,
+      "excluded_segments": 554
+    }
+  },
+  "runtime_s": 15.992696394969244,
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "packages": {
+      "torch": "2.16.0",
+      "torchaudio": "2.11.1",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "sources": [
+      "20261219T155221Z_shortform_whisper-large-v3_ihm_test_greedy.json",
+      "20261219T202828Z_shortform_whisper-large-v3_ihm_test_beam.json",
+      "20261219T164021Z_shortform_whisper-large-v3_sdm_test_greedy.json",
+      "20261219T202156Z_shortform_whisper-large-v3_sdm_test_beam.json",
+      "20261219T131831Z_shortform_whisper-small_ihm_test_greedy.json",
+      "20261219T144853Z_shortform_whisper-small_ihm_test_beam.json",
+      "20261219T131758Z_shortform_whisper-small_sdm_test_greedy.json",
+      "20261219T154113Z_shortform_whisper-small_sdm_test_beam.json"
+    ]
+  }
+}

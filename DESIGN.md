@@ -133,9 +133,11 @@ Choices that the task description or the paper did not dictate. Each lists the a
 2. **`requirements.txt` is a frozen resolve, not hand-written pins.** `requirements.in` lists the direct
    dependencies; `make lock` installs them and freezes the exact set that actually installed. `pyproject.toml`
    keeps unpinned direct dependencies so `pip install -e .` doesn't fight a platform's preinstalled torch.
-3. **Audio I/O uses `soundfile` + `librosa` (soxr resampler), not `torchaudio.load`.** Recent torchaudio
-   releases moved decoding to `torchcodec` and deprecated their I/O functions; `soundfile` reads WAV/FLAC/OGG
-   with no extra system dependency. MP3 input in the demo may need `librosa`'s `audioread` fallback (Phase 4).
+3. **Audio I/O is one function, `load_audio`, built on `librosa.load` (soxr resampler), not `torchaudio.load`.**
+   Recent torchaudio releases moved decoding to `torchcodec` and deprecated their I/O functions. `librosa.load`
+   reads WAV/FLAC/OGG through `soundfile`, down-mixes to mono and resamples to 16 kHz in one call. It accepts a
+   path or a file object, so AMI segments (WAV bytes inside the dataset rows) go through the same function via
+   `io.BytesIO`. There is no helper for raw sample arrays (e.g. microphone input); add one when it is needed.
 4. **Three modules beyond the given layout:** `asrx/config.py` (YAML loader with `key=value` overrides),
    `asrx/runs.py` (run-record writer: every reported number traces to a JSON in `reports/runs/`, with the
    git commit, suffixed `-dirty` if there are uncommitted changes), and `asrx/audio.py` (loading/resampling,
@@ -186,5 +188,13 @@ Choices that the task description or the paper did not dictate. Each lists the a
     An interrupted and resumed run gave hypotheses identical to an uninterrupted one (160/160 segments, beam 5).
 19. **CUDA out-of-memory halves the batch size and keeps it.** Beam search caches cross-attention keys and values
     over all 1,500 encoder frames for every beam: about 20 GB for large-v3 at beam 5 × batch 16, more than a
-    T4 has. Segments are decoded longest first, so any reduction happens at the start. The final batch size is
+    T4 has. Segments are decoded longest first, so most reductions happen at the start, but a long repetition loop can
+    also trigger one later: in Phase 1, large-v3 beam went 16 → 8 at the start and 8 → 4 later in the run. The final batch size is
     stored in the run record (`batch_size_final`), since RTF depends on it.
+20. **Greedy decoding is the default; beam search needs a loop guard.** In the Phase 1 baselines, beam 5 was worse
+    than greedy for both models and both mics, mostly because some segments (most under 2 s) decode into a
+    repetition loop that runs to the 225-token limit; beam search ranks by average log-probability per token,
+    which a loop maximizes. Without the looping segments, beam 5 was still no better than greedy
+    (`reports/runs/*_shortform_loop_analysis.json`). The beam results are reported as run. Phase 3 adds a guard
+    to the decoder (OpenAI-style fallback: re-decode when the output's compression ratio is too high) and
+    tests it on the fine-tuned model.
