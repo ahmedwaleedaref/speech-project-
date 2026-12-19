@@ -113,3 +113,13 @@ def score_normalized(
     refs = [normalizer(r) for r in refs_raw]
     hyps = [normalizer(h) for h in hyps_raw]
     return score(refs, hyps), refs, hyps
+
+
+def repeated_ngrams(words: Sequence[str], n: int = 5) -> int:
+    """Number of word n-grams in ``words`` that repeat an earlier n-gram of the same text.
+
+    A hallucination loop ("or a like or a like or a like ...") scores high; normal speech scores
+    0 or close to it. ``n`` = 5 follows the WhisperX paper's repetition measure.
+    """
+    grams = [tuple(words[i : i + n]) for i in range(len(words) - n + 1)]
+    return len(grams) - len(set(grams))
