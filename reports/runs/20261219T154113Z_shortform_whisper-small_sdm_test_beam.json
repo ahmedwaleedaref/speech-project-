@@ -1,0 +1,120 @@
+{
+  "name": "shortform_whisper-small_sdm_test_beam",
+  "timestamp_utc": "2026-12-19T15:41:13+00:00",
+  "git_commit": "de5e9364bc985902425ece5fd32d3a6072806566",
+  "model_id": "openai/whisper-small",
+  "dataset": {
+    "hf_dataset": "edinburghcstr/ami",
+    "config": "sdm",
+    "split": "test",
+    "n_segments": 12643,
+    "audio_hours": 8.6815,
+    "subset": "full"
+  },
+  "config": {
+    "decoding": "beam",
+    "num_beams": 5,
+    "batch_size_final": 16,
+    "batch_size_requested": 16,
+    "device": "cuda",
+    "dtype": "torch.float16",
+    "language": "en",
+    "condition_on_previous_text": false,
+    "timestamps": false,
+    "normalizations": [
+      "standard",
+      "verbatim"
+    ],
+    "config_file": "configs/en_ami.yaml"
+  },
+  "metrics": {
+    "standard": {
+      "wer": 1.3479154105535829,
+      "sub_rate": 0.17079788303074964,
+      "del_rate": 0.1258346173600411,
+      "ins_rate": 1.0512829101627923,
+      "hits": 62995,
+      "substitutions": 15297,
+      "deletions": 11270,
+      "insertions": 94155,
+      "ref_words": 89562,
+      "cer": 1.248926966948912,
+      "n_segments": 12643,
+      "n_empty_refs": 990,
+      "insertions_on_empty_refs": 17267,
+      "wer_nonempty": 1.1551215917464996
+    },
+    "verbatim": {
+      "wer": 1.3175742812269624,
+      "sub_rate": 0.17740953235680632,
+      "del_rate": 0.14722694103443487,
+      "ins_rate": 0.9929378078357213,
+      "hits": 63212,
+      "substitutions": 16605,
+      "deletions": 13780,
+      "insertions": 92936,
+      "ref_words": 93597,
+      "cer": 1.2275023312747155,
+      "n_segments": 12643,
+      "n_empty_refs": 0,
+      "insertions_on_empty_refs": 0,
+      "wer_nonempty": 1.3175742812269624
+    },
+    "backchannel_recall": {
+      "recall": 0.2645323289391086,
+      "ref_count": 7965,
+      "matched": 2107,
+      "per_token": {
+        "mmhmm": {
+          "ref_count": 464,
+          "matched": 96,
+          "recall": 0.20689655172413793
+        },
+        "okay": {
+          "ref_count": 907,
+          "matched": 441,
+          "recall": 0.4862183020948181
+        },
+        "right": {
+          "ref_count": 388,
+          "matched": 172,
+          "recall": 0.44329896907216493
+        },
+        "uh": {
+          "ref_count": 1778,
+          "matched": 25,
+          "recall": 0.0140607424071991
+        },
+        "um": {
+          "ref_count": 1291,
+          "matched": 98,
+          "recall": 0.07591014717273431
+        },
+        "yeah": {
+          "ref_count": 3137,
+          "matched": 1275,
+          "recall": 0.40643927319094675
+        }
+      }
+    },
+    "rtf": 0.2744729465660953,
+    "mean_confidence": 0.6121542074274708
+  },
+  "runtime_s": 8578.19,
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "device": "Tesla T4",
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "predictions": "20261219T154113_shortform_whisper-small_sdm_test_beam.jsonl.gz"
+  }
+}
