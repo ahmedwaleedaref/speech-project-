@@ -229,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     log.info("%s: %d/%d meetings to decode", name, len(todo), len(meetings))
     settings: dict = {"system": args.system, "model_id": model_id, "batch_size": batch_size}
     if todo and args.system in ("A", "B"):
-        token = os.environ.get("HF_TOKEN") or None
+        token = (os.environ.get("HF_TOKEN") or "").strip() or None
         if args.system == "B":
             from asrx.pipeline import WhisperXPipeline
 
