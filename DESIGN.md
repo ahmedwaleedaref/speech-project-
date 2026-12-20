@@ -164,7 +164,20 @@ Runs: A, B (τ 30, batch 16), C, and the ablations B τ 15 and B batch 1 (4 meet
 
 ## 5. Training (Phase 3)
 
-*To be written.*
+| Item | Choice | Where |
+|---|---|---|
+| Base model | `openai/whisper-small`, all weights trained | `model.base` |
+| Data | AMI IHM train segments (108,502; 4 longer than 30 s dropped), audio decoded and turned into log-Mel features on the fly in the data-loader workers | `train.SegmentTransform` |
+| Targets | `<\|startoftranscript\|><\|en\|><\|transcribe\|><\|notimestamps\|>` + lightly cased text (§2.2) + `<\|endoftext\|>`; the collator drops the start token (the model prepends it) and pads with -100 | `train.SpeechSeq2SeqCollator` |
+| Optimisation | AdamW, lr 1e-5, linear decay after 500 warm-up steps, effective batch 16, fp16, SpecAugment (time-mask probability 0.05) | `train` section |
+| Steps | chosen from a 100-step timing run: 1 epoch (6,781 steps) if its estimated time fits the budget, else 4,000 | `notebooks/colab_train_en.ipynb` |
+| Model selection | greedy WER (`standard` normalization) on a fixed random 2,000-segment validation subset, every 500 steps and at step 0 (zero-shot); the 2 best checkpoints are kept and the best is loaded at the end | `data.in_training_eval_subset`, `train.make_compute_metrics` |
+| Test evaluation | after training only, with the Phase 1 and Phase 2 scripts: IHM and SDM test segments (greedy), and the 16 full meetings through system B | `eval_shortform.py`, `eval_longform.py` |
+| Outputs | best model in `<output-dir>/whisper-small-ami-en`, its CTranslate2 export, pushed to `model.hub_repo` with a model card generated from the run records | `train.py`, `export_ct2.py`, `push_model.py` |
+
+Each training run writes a record with the evaluation curve, the sampled training loss, the zero-shot and best
+validation-subset WER, the step count, the epochs, seconds per step and peak GPU memory; timing runs write
+`train_timing_*` records with the last two.
 
 ## 6. Arabic (Phase 5)
 
@@ -300,3 +313,34 @@ Choices that the task description or the paper did not dictate. Each lists the a
     byte-level comparison with the official files (the mirror would not serve them). `prepare_en.py` writes the
     WAV bytes unchanged and records the dataset revision and each file's SHA-256 in its run record. References still
     come from the official annotations. `data.longform.audio_source: official` restores the mirror.
+
+### Phase 3
+
+34. **Features are computed on the fly, not precomputed.** 108k segments × 80 × 3000 float32 features would take
+    about 100 GB; decoding the WAV bytes and computing log-Mel features in the data-loader workers costs CPU time
+    that overlaps with the GPU step. *Cheap to change* (`datasets.map` to precompute, if disk allows).
+35. **In-training evaluation on a fixed 2,000-segment validation subset**, not the full validation split (13,098
+    segments). Decoding the full split every 500 steps would add roughly 15 minutes per evaluation. The subset is
+    chosen with the config seed and its segment ids are fingerprinted (SHA-256) in the run record. The test split is
+    never used for model selection. *Cheap to change* (`data.in_training_eval_subset`).
+36. **Step-0 evaluation (`eval_on_start`).** Gives the zero-shot WER on exactly the same subset, so the training
+    curve starts from a measured baseline. It is never chosen as the best checkpoint (it is not a saved checkpoint).
+37. **Batch 16 on one GPU (L4, Google Colab) instead of 8 × 2 accumulation on two T4s.** Same effective batch; the
+    L4 has 24 GB. Gradient checkpointing is switched off only if the timing run shows it fits and is faster; the
+    choice is stored on Drive and in the run records. *Cheap to change.*
+38. **Step count from a timing run: 1 epoch if it fits, else the task's 4,000 steps.** 4,000 × 16 = 64,000
+    segments is 0.59 of an epoch, so about 44,000 training segments would never be seen. A full epoch shows every
+    segment once, so it cannot overfit by repetition. *Decided with the user, 2026-12-20; cheap to change before
+    training.*
+39. **Training examples are single segments; no joining into ~30 s examples** (decided with the user,
+    2026-12-20). The pipeline feeds Whisper merged chunks of up to 30 s from the mixed recording, so the long-form
+    gain may be smaller than the segment-level gain; the evaluation measures both.
+40. **The Hub repo is created private** (`model.hub_private`). Making it public is one click on the Hub; publishing
+    by default is not reversible in practice. The model card is generated only from run records, each number naming
+    its record.
+41. **Phase 2's VAD and diarization cache is committed** (`reports/runs/longform/cache/`, 1.9 MB). The fine-tuned
+    model's full-meeting run reuses the exact same speech regions and speaker turns, so only the ASR model differs
+    from Phase 2's system B, and the run needs no pyannote access.
+42. **The CTranslate2 export runs in the main environment** (`ctranslate2` 4.9 converts transformers 5 checkpoints;
+    checked locally by exporting a fine-tuned whisper-tiny and decoding a LibriSpeech clip with CTranslate2). The
+    export is uploaded under `ctranslate2/` in the same Hub repo.

@@ -73,6 +73,20 @@ Long-form evaluation on the 16 test meetings (systems A: plain Hugging Face long
 C: official `whisperx`; ablations τ = 15 s and batch 1): run `notebooks/kaggle_longform_en.ipynb` on Kaggle
 (GPU T4 ×2, internet on, Kaggle secret `HF_TOKEN` with access accepted on the three pyannote model pages) and
 download `phase2_runs.zip`. `python scripts/check_hf_access.py` checks the token without downloading anything.
+
+### Phase 3: fine-tuning whisper-small on AMI
+
+Run `notebooks/colab_train_en.ipynb` on Google Colab (L4 GPU, Colab secret `HF_TOKEN` with the **Write** role).
+It runs a 100-step timing run, picks the step count (1 epoch if it fits, else 4,000), trains with checkpoints on
+Google Drive (a disconnected session resumes), scores the best model on the IHM/SDM test segments and the 16 full
+meetings, exports it to CTranslate2 and pushes both to the Hub (`model.hub_repo`, private). Download
+`MyDrive/whisperx-asr/phase3_runs.zip` and unzip its `runs/` into `reports/runs/`.
+
+```bash
+make train-smoke                                   # 4 steps of whisper-tiny on 32 segments (laptop)
+python scripts/train.py --timing-steps 100         # seconds per step and peak memory on the GPU
+python scripts/train.py --output-dir /content/drive/MyDrive/whisperx-asr/train_en train.max_steps=6781
+```
 Pipeline and metric details: DESIGN.md §3–4.
 
 ## Results
