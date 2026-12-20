@@ -76,54 +76,95 @@ record on paper. **Every visual effect must trace back to this idea.** If an eff
 
 ## 5. The landing page, section by section
 
-Desktop. Lengths are scroll distances.
+Desktop. Lengths are scroll distances. The page is told in six chapters:
+**01 The room · 02 The voice · 03 The voices · 04 The record · 05 How it works · 06 Yours.**
 
-**0 · Top bar** (stays on screen, transparent over the hero): the `● on record` wordmark on the left, a quiet
-**Drop a recording** button on the right. Uploading is possible from anywhere on the page at all times.
+### 5.0 The recording frame (on screen for the whole landing page)
 
-**1 · Hero: the film (≈ 350 vh, pinned).** The base layer is our footage
-(`assets/video/clip1_b_to_a_glide.mp4` + `clip2_a_to_c_pushin.mp4`), scrubbed by scroll as an image sequence on
-`<canvas>`. It's one continuous move: the empty boardroom at night → glide down the table to the one live mic → push
-into its grille. Over it, on the left:
+The whole site is framed as **a recording in progress**. It's a thin HUD in Geist Mono, 11–12 px, in `ink-muted` on
+paper and 40% white on dark:
 
-- Load-in: black, then a single red dot appears **exactly where the mic's red ring will be**, then the first frame
-  fades up around it. The logo dot *becomes* the live microphone.
-- Headline (Instrument Serif, very large): **Every voice, on record.** Line-by-line reveal with
-  [SplitText](https://gsap.com/docs/v3/Plugins/SplitText/) masks. Subline: *Drop a meeting recording. Get back who
-  said what, and when.* Then the **Put it on record** button.
-- As you scroll, short lines come and go in the dark space, timed to the camera: *Every meeting has a record.* →
-  *Most of it is never written down.* → *Not anymore.*
-- **A live layer on top of the film** (WebGL or 2D canvas): animated grain, plus a soft bloom on the red ring that
-  responds to the cursor. When the pointer comes near the mic, the glow swells slightly, as if the mic picked you up.
-  Keep it subtle.
+- **Corners:** small registration crosses (`+`) at the four corners of the viewport, inset 24 px. They're the marks a
+  printer uses to align a page, and our output *is* a printed record.
+- **Top left:** the `● on record` wordmark. **Top right:** **Drop a recording**, a `Sound off` toggle, and
+  **Skip the film**, which jumps straight to the drop area. The product is always one click away.
+- **Top centre: a running timecode** `● REC 00:00:12:04`, driven by scroll position: scrolling is time passing in
+  the meeting. When scrolling stops, the timecode stops and the dot stops blinking.
+- **Right edge:** a hairline vertical progress rail with one tick per chapter. The current chapter's name appears
+  next to its tick (`03 The voices`).
+- **Bottom left:** the current chapter as `03 — Chapter` (the number in red) above a large chapter title, which
+  changes with a masked line reveal.
 
-**2 · Through the grille (≈ 150 vh).** The film ends on the extreme macro of the mesh grille. That mesh becomes a
-**field of dots in a WebGL layer** (each hole in the grille is one particle). The dots ripple, then gather into a
-**horizontal waveform**. Research: particle sampling from an image or text (Codrops *3D Typing Effects with
-Three.js*, *Interactive Particles Slideshow*), driven by ScrollTrigger.
+The HUD is the frame of the experience, not decoration. Keep it hairline-thin, in two colours at most.
 
-**3 · Voices become threads (≈ 150 vh).** The waveform splits into **three coloured threads**, one per speaker
-(speaker-1…3), drifting apart like lanes. Labels appear in Geist Mono: `SPEAKER 1 · SPEAKER 2 · SPEAKER 3`.
-This shows diarization (telling voices apart) without a word of jargon.
+### 01 · The room: the opening and the film (≈ 350 vh, pinned)
 
-**4 · Threads become the record (≈ 200 vh).** The background crossfades from black to **paper**. The threads
-straighten into ruled lines and become a real transcript with speaker names and timestamps.
+- **The preload is the first shot.** The hero needs about 380 frames. While they load, the screen is black with only
+  the HUD showing: the REC dot blinking, and a centred mono line *Setting up the room* over a **segmented 12-cell bar**
+  that fills as frames really arrive (`128 / 383`). When it's ready, the bar collapses into one red dot, placed
+  **exactly where the microphone's ring sits in the first frame**, and the boardroom fades up around it. The logo dot
+  becomes the live microphone. Load the first frame and every 4th frame first; never hold the user longer than about
+  3 s. Start with what's loaded and fill in the rest.
+- **The film.** Our footage (`assets/video/clip1_b_to_a_glide.mp4` + `clip2_a_to_c_pushin.mp4`), scrubbed by scroll
+  as an image sequence on `<canvas>`. It's one continuous move: the empty boardroom at night → a glide down the table
+  to the one live mic → a push into its grille.
+- **The red signal never leaves the screen.** A small reticle (a thin `tally-red` ring with a dot) locks onto the
+  microphone's red light throughout the film. `assets/video/ring_track.json` gives its position in every frame. After
+  the film, the reticle detaches and becomes the anchor of every later chapter: the cursor of the waveform, then the
+  playhead of the record. One red signal runs through the whole page.
+- **Copy, in the dark space on the left:** the headline (Instrument Serif, very large) **Every voice, on record.**
+  revealed line by line with [SplitText](https://gsap.com/docs/v3/Plugins/SplitText/) masks. Subline: *Drop a
+  meeting recording. Get back who said what, and when.* Then the **Put it on record** button. As the camera moves,
+  short lines come and go: *Every meeting has a record.* → *Most of it is never written down.* → *Not anymore.*
+- **A live layer over the film**, in the shared WebGL canvas: animated grain, plus a soft bloom on the ring that swells
+  slightly when the cursor comes near, as if the mic picked you up.
+- **Sound** (off by default; toggled in the HUD): room tone, the faint air of an empty room, that gets closer and
+  warmer as the camera nears the mic (the "proximity effect" of real microphones), with a low hum at the grille.
+  No music.
 
-- **Live sample:** a ▶ *Play a real meeting* control plays a 30–45 s excerpt from the public AMI Meeting Corpus.
-  The real output of our pipeline is shown in sync: **each word lights up as it's spoken** (we have word-level
-  timestamps), and the speaking thread pulses with the actual audio level (Web Audio `AnalyserNode`). Sound is off
-  until the user presses play. We'll supply the excerpt and its JSON; until then use mock data in the shape from §8.
-- Credit line under it: *Sample: AMI Meeting Corpus, CC BY 4.0.*
+### 02 · The voice: film becomes print (≈ 150 vh)
 
-**5 · How it works (≈ 100 vh, on paper).** Four honest steps that match the real pipeline, each with a tiny looping
-illustration made in the same visual language (thin lines, the dot, the threads):
-**Listen** (find the speech) · **Write** (transcribe it) · **Time** (place every word) · **Attribute** (tell
-voices apart). **Don't invent numbers.** If figures appear later, we'll supply them from our evaluation.
+The film ends on the macro of the grille. That last frame is then **re-rendered live as an ordered-dither halftone**
+(Bayer 8×8, a shader in the shared canvas). The photograph resolves into a screen of dots whose pattern *is* the
+grille's mesh: sound turning into print. The dots then lift off into a free **dot field** and gather into a
+horizontal waveform, with the red reticle riding its crest.
 
-**6 · Last call.** A large drop area on paper: *Put it on record.* Accepted formats are listed quietly underneath.
+- **Send a wave:** clicking or tapping anywhere on the dot field sends a ripple through it, like a pressure wave from
+  a voice (with a soft tick if sound is on). Moving the pointer displaces nearby dots gently.
 
-**7 · Footer.** The wordmark, *Every voice, on record.*, the AMI credit, and a one-line note on what happens to
-uploads (wording to come from the backend team; leave a placeholder and don't promise anything).
+### 03 · The voices: threads (≈ 150 vh)
+
+The waveform splits into **three coloured threads**, one per speaker (speaker-1…3), drifting apart like lanes,
+labelled in Geist Mono `SPEAKER 1 · SPEAKER 2 · SPEAKER 3`. Hovering a thread brightens it and lets the others
+recede. This shows diarization (telling voices apart) without a word of jargon.
+
+### 04 · The record: paper (≈ 200 vh)
+
+- **The halftone inverts.** Light dots on black become ink dots on paper as the background turns to `paper`. It's the
+  cleanest possible dark-to-light transition, and it's still the same dots. The threads straighten into ruled lines
+  and become a real transcript: speaker names, mono timestamps, text.
+- **Live sample:** a ▶ *Play a real meeting* control plays a 30–45 s excerpt from the public AMI Meeting Corpus, shown
+  with our pipeline's real output. **Each word lights up as it's spoken** (we have word-level timestamps), the red
+  reticle is the playhead, and the speaking thread pulses with the actual audio level (Web Audio `AnalyserNode`). We'll
+  supply the excerpt and its JSON; until then, use mock data in the §8 shape. Under it: *Sample: AMI Meeting Corpus,
+  CC BY 4.0.*
+- **The page's only typographic ornament:** in body copy, the words *who*, *what* and *when* are set in Geist Mono
+  inside hairline boxes with tiny registration crosses at their corners.
+
+### 05 · How it works (≈ 100 vh, on paper)
+
+A numbered list over hairline rules: `01 Listen` (find the speech), `02 Write` (transcribe it), `03 Time` (place
+every word), `04 Attribute` (tell voices apart). As each row scrolls into focus it opens to show a tiny looping
+illustration in the page's own language: dots, threads, the reticle. **Don't invent numbers**; if figures appear
+later, we'll supply them from our evaluation.
+
+### 06 · Yours: the last call
+
+A large drop area on paper framed by registration crosses: *Put it on record.* Accepted formats are listed quietly
+underneath.
+
+**Footer:** the wordmark, *Every voice, on record.*, the AMI credit, and a one-line note on what happens to uploads
+(wording to come from the backend team; leave a placeholder and don't promise anything).
 
 ## 6. The app: three states and the failures
 
@@ -157,6 +198,9 @@ between them.
 
 - Show elapsed time and the file's duration. **No fake percentages and no made-up time remaining.** A long meeting can
   take minutes, so this screen must hold attention calmly. The logo dot breathes the whole time.
+- People switch tabs while they wait, so **the browser tab shows the status too**. The title changes with the stage
+  (`● Writing it down · 03:12 — Onrecord`, then `● On record — meeting.m4a`), and the favicon's dot breathes while
+  working and turns solid when done.
 
 ### Result: the record
 
@@ -192,17 +236,21 @@ result transcript full-width with the speaker ribbon on top. Drag and drop becom
 
 - **Stack:** [GSAP](https://gsap.com) 3.15 (all plugins now free, commercial use included: ScrollTrigger, SplitText,
   MorphSVG), [Lenis](https://lenis.darkroom.engineering) for smooth scrolling, [three.js](https://threejs.org) r187 or
-  plain WebGL only for the dot field. CSS scroll-driven animations now work in all major browsers, so use them for
+  plain WebGL for the effects layer. CSS scroll-driven animations now work in all major browsers, so use them for
   simple fades and parallax and keep GSAP for choreography.
+- **One shared WebGL canvas** draws the grain, the ring bloom, the halftone and the dot field. Hand the scene from one
+  effect to the next rather than stacking canvases.
 - **Easing:** slow out, gentle in (`power3.out`, `expo.out` for reveals). Nothing bounces or wobbles.
 - **Durations:** micro-interactions 150–250 ms; reveals 600–900 ms; nothing loops faster than 4 s on screen.
 - **The scrubbed film:** map scroll to frames by *accumulated camera motion*, not linearly, so the speed feels even.
   The camera is faster early in clip 1 and slower at the end of clip 2. The last frame of clip 1 and the first of
   clip 2 are the same shot; keep only one.
-- **Reduced motion** (`prefers-reduced-motion`): no scrubbing, no particles. Show the three stills
-  (`hero_b`, `hero_a`, `hero_c`) as a simple crossfade, with all copy visible.
+- **Reduced motion** (`prefers-reduced-motion`): no scrubbing, no particles, no halftone animation, the timecode
+  static. Show the three stills (`hero_b`, `hero_a`, `hero_c`) as a simple crossfade, with all copy visible.
+  **Skip the film** in the HUD does the same for anyone, at any time.
 - **Performance budget:** above-the-fold content usable within 2 s on a mid-range laptop. Load hero frames gradually
-  (every 4th frame first, fill in the rest). ≤ 1 WebGL context. Pause any canvas that's off-screen.
+  (every 4th frame first, fill in the rest). One WebGL context. Pause anything that's off-screen. If WebGL isn't
+  available, fall back to the stills and a static halftone image.
 
 ## 8. Data the result screen receives (real shape from our pipeline)
 
@@ -250,6 +298,7 @@ For mock data, build a realistic 3-speaker, about 6-minute meeting in this exact
 | `assets/video/clip1_b_to_a_glide.mp4` | B → A camera move, 8 s, 24 fps, 1280×720 |
 | `assets/video/clip2_a_to_c_pushin.mp4` | A → C push-in, 8 s, 24 fps, 1280×720 |
 | `assets/video/hero_full_sequence_preview.mp4` | Both clips joined, for reference only |
+| `assets/video/ring_track.json` | The red ring's position in all 383 frames of the joined film (clip 2's first frame dropped as the duplicate): `[x, y, radius]` as fractions of the frame width/height. Drives the reticle. Checked by eye at 12 points from the 5-pixel speck in the wide shot to the full ring in the macro. |
 | `assets/video/README.md` | How the clips were made and checked |
 
 All three stills have deep blacks that may look slightly grey on some screens. Darken them toward `hero-black`
@@ -257,19 +306,27 @@ instead of brightening the page to match.
 
 ## 11. Research before you design
 
-Look these up and use what you learn. Take the quality bar and the techniques; **don't copy the look of any site**.
+We studied these live, in December 2026. They're recent and mostly by independent studios and solo design
+engineers, not big brands. Learn from the craft and the techniques; **don't copy the look of any of them**.
 
-- **Scroll-scrubbed product films:** Apple's AirPods Pro page; GSAP's
-  [image-sequence scrub helper](https://gsap.com/docs/v3/HelperFunctions/helpers/imageSequenceScrub); Codrops'
-  OPTIKKA case study (why frame sequences beat `<video>` for scrubbing).
-- **Cinematic scroll + WebGL:** Codrops *Cinematic 3D Scroll Experiences with GSAP*; darkroom.engineering (the Lenis
-  studio); Awwwards' *storytelling scroll* and *GSAP* collections; Site of the Day winners from 2026.
-- **Voice products with a living visual:** Elva (an AI video editor whose WebGL persona reacts to voice). Study how
-  restraint keeps it premium. Search Awwwards for other voice and audio products too.
-- **Kinetic typography:** GSAP SplitText demos (Codrops, *From SplitText to MorphSVG*). Use editorial line reveals, not
-  letter confetti.
-- **Transcript UIs:** search for how professional transcript and caption editors lay out speaker turns, timestamps and
-  playback. Ours should read like a well-set document, not a chat log.
+| Site | What it does well | What we took |
+|---|---|---|
+| [Yogi Suria — One Thread](https://ysuriadesign.co/) (Awwwards Site of the Day) | A portfolio told as one continuous scroll-driven 3D story in six chapters, joined by a single glowing red thread. Chapter index, `05 / 06` counter and tick rail; a fixed centre reticle; a sound toggle and an *Enter with sound / muted* gate; a link to a basic version. | The chapter HUD, the red signal that never leaves the screen, sound as part of the story, and "Skip the film". |
+| [AstroDither](https://astrodither.robertborghesi.is/) by Robert Borghesi | A three.js / WebGPU experiment combining dithering and a fluid simulation. A running timecode and mono micro-labels in the corners; the browser tab's title changes with state. | Halftone/dither as a rendering style (film → print), the timecode HUD, and a tab title that shows status. *Its neon look is exactly what we avoid.* |
+| [Continuance](https://continuance.ai/) | An immersive site for a novel. Its preloader is a typed "system boot" with labelled panels and a segmented progress bar. | Turning the necessary frame preload into the opening shot. |
+| [booleanSequence](https://booleansequence.niceunderground.xyz/) by niceunderground | A two-colour (red/black) generative grid of `+`/`−` cells. Scroll zooms into giant type, and you click the pixels to send a wave through the grid. Key words are boxed inline in mono, and there's a real "Skip to content" link. | Click-to-send-a-wave, boxed key words, and how much strength two colours can carry. |
+| [Ethiack](https://ethiack.com/) (Awwwards Site of the Day) | A B2B AI-security product that still gets the award. It uses a pixel display face, crosshair registration marks on framed panels, a mono `01 / 04` counter and scan-line textures. | Proof that a business product can be this crafted; registration crosses as a framing device. |
+| [Augen](https://augen.pro/) | A premium AI-hardware brand with no WebGL at all: Lenis smooth scroll, product renders sliding in from the sides, backgrounds switching white → grey → black, numbered sections over hairline rules, superscript product names. | Restraint and typographic precision for "How it works" and the result screen. |
+
+**Techniques to read up on:** Codrops *Efecto: building real-time ASCII and dithering effects with WebGL shaders*
+(Jan 2026) and *Animating 160,000 cubes in three.js to visualize dithering* (Apr 2026) for the halftone; Codrops
+*3D Typing Effects with Three.js* for sampling an image into particles; GSAP's
+[image-sequence scrub helper](https://gsap.com/docs/v3/HelperFunctions/helpers/imageSequenceScrub) and Codrops'
+OPTIKKA case study for the film; GSAP SplitText demos for editorial line reveals.
+
+**Then find your own.** Before designing, browse Awwwards Sites of the Day from the last three months and
+[recent.design](https://recent.design) (formerly Godly), especially its micro-interaction posts: buttons, loaders,
+transitions. Pick at least five more references that fit *this* concept, and tell us what you took from each.
 
 ## 12. Do not
 
@@ -280,11 +337,22 @@ Look these up and use what you learn. Take the quality bar and the techniques; *
 - Spinners, percentage bars without real data, or exclamation marks.
 - Any settings, options, model pickers, language pickers or account UI.
 - Red used for anything other than the live / on-record meaning.
+- Copying the look of any site in §11. Take the technique, never the style; AstroDither's neon palette especially.
+- A halftone that reads as retro pixel art or a game. It should look like print: fine, even, ink-like.
+- Sound that starts without the visitor turning it on.
 
 ## 13. Done means
 
-- [ ] Landing page with all 7 sections, scroll choreography working in the prototype (a `<video>` scrub is fine for
+- [ ] Landing page with all six chapters, scroll choreography working in the prototype (a `<video>` scrub is fine for
       the prototype; production will use a frame sequence)
+- [ ] The recording frame (§5.0): registration crosses, scroll-driven timecode, chapter rail and chapter titles
+- [ ] The preload as the opening shot, collapsing into the red dot at the ring's position
+- [ ] The reticle following `ring_track.json` through the film, then carried through chapters 02–04 as cursor and
+      playhead
+- [ ] Film → halftone → dot field → threads → halftone inverted onto paper, as one continuous transformation
+- [ ] Click or tap sends a wave through the dot field
+- [ ] Sound off by default, with the toggle in the HUD; **Skip the film** works from anywhere
+- [ ] Tab title and favicon showing the processing stage
 - [ ] Drop, processing and result states, with View Transitions between them
 - [ ] All six failure states
 - [ ] Desktop 1440 and mobile 390
