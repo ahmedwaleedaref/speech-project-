@@ -112,3 +112,33 @@ def test_filter_segments_counts_each_reason():
 def test_spec_augment_config():
     sa = spec_augment_config({"apply_spec_augment": True, "mask_time_prob": 0.05})
     assert sa["apply_spec_augment"] is True and sa["mask_time_prob"] == 0.05
+
+
+def test_extract_meeting_wavs_writes_exact_bytes(tmp_path):
+    import hashlib
+    import io
+
+    import numpy as np
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    import pytest
+    import soundfile as sf
+
+    from asrx.data.ami import extract_meeting_wavs
+
+    def wav(seconds):
+        buf = io.BytesIO()
+        sf.write(buf, np.zeros(int(seconds * 16000), dtype=np.int16), 16000, format="WAV", subtype="PCM_16")
+        return buf.getvalue()
+
+    rows = [{"bytes": wav(1.0), "path": "M1.Mix-Headset.wav"}, {"bytes": wav(2.0), "path": "OTHER.Mix-Headset.wav"},
+            {"bytes": wav(0.5), "path": "M2.Mix-Headset.wav"}]
+    parquet = tmp_path / "test-00000-of-00001.parquet"
+    pq.write_table(pa.table({"audio": rows}), parquet)
+    out = extract_meeting_wavs([parquet], ["M1", "M2"], "Mix-Headset", tmp_path / "audio")
+    assert set(out) == {"M1", "M2"}
+    assert (tmp_path / "audio" / "M1.Mix-Headset.wav").read_bytes() == rows[0]["bytes"]
+    assert out["M2"]["sha256"] == hashlib.sha256(rows[2]["bytes"]).hexdigest()
+    assert not (tmp_path / "audio" / "OTHER.Mix-Headset.wav").exists()
+    with pytest.raises(RuntimeError, match="M3"):
+        extract_meeting_wavs([parquet], ["M1", "M3"], "Mix-Headset", tmp_path / "audio2")

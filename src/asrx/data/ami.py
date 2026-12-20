@@ -38,6 +38,64 @@ _KEEP_HYPHEN = {"MM-HMM", "UH-HUH"}
 
 # ----------------------------------------------------------------------------- segments (HF)
 
+HF_AUDIO_DATASET = "diarizers-community/ami"  # re-upload of the official Mix-Headset WAVs (DESIGN decision 33)
+
+
+def extract_meeting_wavs(parquet_paths: Iterable[Path], meetings: Iterable[str], stream: str,
+                         out_dir: Path) -> dict[str, dict]:
+    """Write ``<meeting>.<stream>.wav`` for each meeting found in the parquet files, byte for byte.
+
+    The parquet files hold one row per meeting with an ``audio`` struct ``{bytes, path}``; ``path`` is the
+    original file name (e.g. ``EN2002a.Mix-Headset.wav``). Returns ``{meeting: {"sha256", "bytes", "source_file"}}``
+    for every meeting written (or already present); raises if any meeting is missing.
+    """
+    import hashlib
+
+    import pyarrow.parquet as pq
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    wanted = {f"{m}.{stream}.wav": m for m in meetings}
+    found: dict[str, dict] = {}
+    for parquet in parquet_paths:
+        if len(found) == len(wanted):
+            break
+        pf = pq.ParquetFile(parquet)
+        for batch in pf.iter_batches(batch_size=1, columns=["audio"]):
+            for audio in batch.column("audio").to_pylist():
+                name = Path(audio["path"]).name
+                if name not in wanted or wanted[name] in found:
+                    continue
+                data = audio["bytes"]
+                dest = out_dir / name
+                tmp = dest.with_suffix(".part")
+                tmp.write_bytes(data)
+                tmp.replace(dest)
+                found[wanted[name]] = {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
+                                       "source_file": Path(parquet).name}
+    missing = sorted(set(wanted.values()) - set(found))
+    if missing:
+        raise RuntimeError(f"meetings not found in the parquet files: {missing}")
+    return found
+
+
+def download_hf_meeting_audio(meetings: Iterable[str], stream: str, out_dir: Path, dataset: str = HF_AUDIO_DATASET,
+                              config: str = "ihm", split: str = "test", cache_dir: Path | None = None) -> dict:
+    """Fetch the meetings' WAVs from a Hugging Face dataset at its current revision (recorded in the result)."""
+    from huggingface_hub import HfApi, hf_hub_download
+
+    api = HfApi()
+    revision = api.dataset_info(dataset).sha
+    files = sorted(f for f in api.list_repo_files(dataset, repo_type="dataset", revision=revision)
+                   if f.startswith(f"{config}/{split}-") and f.endswith(".parquet"))
+    if not files:
+        raise RuntimeError(f"no {config}/{split} parquet files in {dataset}")
+    paths = [Path(hf_hub_download(dataset, f, repo_type="dataset", revision=revision, cache_dir=cache_dir))
+             for f in files]
+    per_meeting = extract_meeting_wavs(paths, meetings, stream, out_dir)
+    return {"dataset": dataset, "config": config, "split": split, "revision": revision, "files": files,
+            "per_meeting": per_meeting}
+
+
 def load_segments(config: str, split: str, streaming: bool = False, max_samples: int | None = None):
     """Load AMI segments from the HF Hub without decoding audio.
 

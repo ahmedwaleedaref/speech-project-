@@ -40,7 +40,7 @@ notebooks in `notebooks/`, which clone this repository, install it and call the 
 ### Phase 1: English data and zero-shot baselines
 
 ```bash
-make prepare-en         # AMI annotations + 16 full test meetings (Mix-Headset) -> data/en/longform/
+make prepare-en         # AMI annotations + 16 full test meetings (Mix-Headset, from diarizers-community/ami) -> data/en/longform/
                         # also records dataset statistics and checks the refs against the HF test split
 make eval-short-smoke   # 50 IHM test segments, whisper-tiny, CPU
 ```
@@ -94,7 +94,7 @@ English, AMI Meeting Corpus (source: `reports/runs/20261218T223845Z_prepare_en_l
 
 Training filter (IHM train): 108,498 of 108,502 segments kept; dropped 4 longer than 30 s, 0 over 448 label tokens, 0 empty. Train/test speaker overlap: 0.
 
-Long-form test set: 16 full AMI test meetings, 9.07 h, 89,677 reference words (Mix-Headset audio; references rebuilt from the manual word annotations v1.6.2).
+Long-form test set: 16 full AMI test meetings, 9.07 h, 89,677 reference words (Mix-Headset audio; references rebuilt from the manual word annotations v1.6.2). The Mix-Headset WAVs are taken from the Hugging Face copy `diarizers-community/ami`, since the AMI mirror kept answering HTTP 503 (DESIGN decision 33).
 
 ### Zero-shot baselines
 

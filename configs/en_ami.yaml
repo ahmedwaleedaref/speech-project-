@@ -26,6 +26,10 @@ data:
                IS1009a, IS1009b, IS1009c, IS1009d, TS3003a, TS3003b, TS3003c, TS3003d]
     audio_stream: Mix-Headset
     annotations_version: "1.6.2"
+    # Where the Mix-Headset WAVs come from: hf = diarizers-community/ami (the same official files, re-uploaded on
+    # Hugging Face; chosen because the AMI mirror kept answering HTTP 503, DESIGN decision 33) | official = AMI mirror
+    audio_source: hf
+    hf_audio: {dataset: diarizers-community/ami, config: ihm, split: test}
 
 text:
   train_format: null           # decided in Phase 1 after inspecting AMI text (documented in DESIGN.md)

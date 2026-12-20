@@ -290,3 +290,13 @@ Choices that the task description or the paper did not dictate. Each lists the a
     file of `pyannote/speaker-diarization-community-1` (a library default; the 3.1 settings and models are otherwise
     used as published). Access to that repo is therefore required as well. Found on the first Kaggle run (403 on
     `plda/xvec_transform.npz`); `check_hf_access.py` now checks all three, and load errors name the repo that refused.
+33. **Meeting audio comes from the Hugging Face copy `diarizers-community/ami` (approved by the user, 2026-12-20).**
+    The official AMI mirror answered HTTP 503 to every audio request from the laptop and, after one successful
+    download, from Kaggle too. `diarizers-community/ami` (CC-BY-4.0, Hugging Face's `diarizers` project) stores the
+    16 test meetings as the original `<meeting>.Mix-Headset.wav` files. Checks before switching: file names, format
+    (16 kHz, mono, 16-bit PCM), the durations of EN2002a and EN2002b equal to the official files downloaded in the
+    first Kaggle session (2143 s and 1787 s, as logged there), TS3003a/b durations equal to our references to 0.01 s,
+    and per-meeting turn counts equal to those of our references from the official annotations. Not verified: a
+    byte-level comparison with the official files (the mirror would not serve them). `prepare_en.py` writes the
+    WAV bytes unchanged and records the dataset revision and each file's SHA-256 in its run record. References still
+    come from the official annotations. `data.longform.audio_source: official` restores the mirror.

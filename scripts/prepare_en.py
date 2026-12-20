@@ -1,7 +1,9 @@
 """Prepare the English long-form test set: AMI full test meetings + references.
 
 Steps:
-  1. download the AMI manual annotations (v1.6.2) and the Mix-Headset WAV of each test meeting;
+  1. download the AMI manual annotations (v1.6.2) and the Mix-Headset WAV of each test meeting
+     (from the Hugging Face copy ``diarizers-community/ami`` or the official AMI mirror, per
+     ``data.longform.audio_source``);
   2. build, per meeting: reference transcript, per-speaker references (cpWER), RTTM (DER) and
      word timings (segmentation precision/recall), in the HF segment text convention;
   3. check the meeting list against the meeting_ids of the HF test split, and the XML-derived
@@ -23,7 +25,7 @@ import soundfile as sf
 
 from asrx.config import load_config
 from asrx.data.ami import (ANNOTATIONS_SIZE, ANNOTATIONS_URL, AUDIO_URL, build_meeting_reference,
-                           read_segment_metadata)
+                           download_hf_meeting_audio, read_segment_metadata)
 from asrx.data.download import download
 from asrx.runs import Timer, write_run_record
 
@@ -152,11 +154,25 @@ def main() -> None:
             stats[mid] = write_references(refs[mid], data_dir / "longform" / "refs")
             log.info("%s: %s", mid, stats[mid])
 
+        audio_dir = data_dir / "longform" / "audio"
+        audio_source = None
         if not args.skip_audio:
+            source = lf.get("audio_source", "official")
+            if source == "hf":
+                h = lf.hf_audio
+                audio_source = download_hf_meeting_audio(lf.meetings, lf.audio_stream, audio_dir, h.dataset, h.config,
+                                                         h.split, cache_dir=data_dir / "raw" / "hf_audio")
+                log.info("audio from %s@%s (%s)", h.dataset, audio_source["revision"][:10], ", ".join(audio_source["files"]))
+            elif source == "official":
+                audio_source = {"url_template": AUDIO_URL}
+                for mid in lf.meetings:
+                    download(AUDIO_URL.format(meeting=mid, stream=lf.audio_stream), audio_dir / f"{mid}.{lf.audio_stream}.wav")
+            else:
+                raise ValueError(f"unknown data.longform.audio_source {source!r}")
             for mid in lf.meetings:
-                url = AUDIO_URL.format(meeting=mid, stream=lf.audio_stream)
-                path = download(url, data_dir / "longform" / "audio" / f"{mid}.{lf.audio_stream}.wav")
-                stats[mid].update(check_audio(path, refs[mid].duration))
+                stats[mid].update(check_audio(audio_dir / f"{mid}.{lf.audio_stream}.wav", refs[mid].duration))
+                if source == "hf":
+                    stats[mid]["sha256"] = audio_source["per_meeting"][mid]["sha256"]
                 log.info("%s audio: %s", mid, {k: stats[mid][k] for k in ("sample_rate", "channels", "audio_duration_s")})
 
         hf_check = None
@@ -178,7 +194,9 @@ def main() -> None:
         "prepare_en_longform",
         config={"meetings": list(lf.meetings), "audio_stream": lf.audio_stream,
                 "annotations": ANNOTATIONS_URL, "transcript_order": "speaker turns by start time",
-                "audio_downloaded": not args.skip_audio},
+                "audio_downloaded": not args.skip_audio,
+                "audio_source": None if audio_source is None else
+                {k: v for k, v in audio_source.items() if k != "per_meeting"}},
         dataset={"name": "AMI full test meetings", **totals},
         metrics={"per_meeting": stats, "hf_check": hf_check, "segment_stats": seg_stats},
         runtime_s=round(timer.elapsed, 1),
