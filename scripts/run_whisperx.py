@@ -91,6 +91,10 @@ def ensure_punkt(directory: Path) -> None:
 
 def main() -> int:
     args = parse_args()
+    # A Jupyter kernel exports MPLBACKEND=module://matplotlib_inline.backend_inline; this venv has no
+    # matplotlib_inline, so matplotlib (imported by pyannote inside whisperx) refuses to load. Force a
+    # non-interactive backend: nothing is plotted here.
+    os.environ["MPLBACKEND"] = "Agg"
     import whisperx
     from whisperx.diarize import DiarizationPipeline
 
