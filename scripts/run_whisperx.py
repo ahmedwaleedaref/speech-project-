@@ -126,10 +126,10 @@ def main() -> int:
     for mid in args.meetings:
         out_path = args.out_dir / f"{mid}.json.gz"
         if out_path.exists():
-            print(f"{mid}: done already")
+            print(f"{mid}: done already", flush=True)
             continue
         if args.deadline_unix and time.time() > args.deadline_unix:
-            print(f"time budget reached before {mid}; rerun to continue")
+            print(f"time budget reached before {mid}; rerun to continue", flush=True)
             return 3
         audio = load_wav(args.audio_dir / f"{mid}.{args.audio_stream}.wav", whisperx)
         timings = {}
@@ -170,7 +170,7 @@ def main() -> int:
         with gzip.open(tmp, "wt", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False)
         tmp.replace(out_path)
-        print(f"{mid}: {len(words)} words, {sum(timings.values()):.1f} s for {out['duration']:.0f} s of audio")
+        print(f"{mid}: {len(words)} words, {sum(timings.values()):.1f} s for {out['duration']:.0f} s of audio", flush=True)
     return 0
 
 
