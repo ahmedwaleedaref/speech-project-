@@ -29,3 +29,24 @@ def test_whisper_tiny_batch_greedy_and_beam():
             assert isinstance(r.text, str)
             assert r.avg_logprob <= 0.0 and 0.0 < r.confidence <= 1.0
             assert 1 <= r.n_tokens <= 20
+
+
+@pytest.mark.network
+def test_whisper_tiny_sequential_longform():
+    import io
+
+    from datasets import Audio, load_dataset
+
+    from asrx.audio import load_audio
+    from asrx.transcribe import WhisperTranscriber
+
+    ds = load_dataset("hf-internal-testing/librispeech_asr_dummy", "clean", split="validation") \
+        .cast_column("audio", Audio(decode=False))
+    audio = np.concatenate([load_audio(io.BytesIO(ds[i]["audio"]["bytes"])) for i in range(6)])
+    assert len(audio) > 30 * 16000
+    out = WhisperTranscriber("openai/whisper-tiny", device="cpu").transcribe_longform(audio)
+    segs = out["segments"]
+    assert len(segs) >= 2 and "quilter" in out["text"].lower()
+    assert all(s["start"] <= s["end"] for s in segs)
+    assert all(a["start"] <= b["start"] for a, b in zip(segs, segs[1:]))
+    assert segs[-1]["end"] <= len(audio) / 16000 + 1.0

@@ -40,6 +40,19 @@ class Transcription:
         return math.exp(self.avg_logprob)
 
 
+# OpenAI transcribe() defaults for sequential long-form decoding (system A). transformers reads these from
+# generate() arguments; it computes the compression ratio on token ids, and documents 1.35 as the
+# equivalent of OpenAI's 2.4 on text.
+LONGFORM_KWARGS = {
+    "return_timestamps": True,
+    "condition_on_prev_tokens": True,
+    "temperature": (0.0, 0.2, 0.4, 0.6, 0.8, 1.0),
+    "compression_ratio_threshold": 1.35,
+    "logprob_threshold": -1.0,
+    "no_speech_threshold": 0.6,
+}
+
+
 def default_device() -> str:
     return "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -107,6 +120,36 @@ class WhisperTranscriber:
             Transcription(text=t.strip(), avg_logprob=lp, n_tokens=n)
             for t, lp, n in zip(texts, logprobs, counts)
         ]
+
+    @torch.inference_mode()
+    def transcribe_longform(self, audio: np.ndarray) -> dict:
+        """Sequential long-form decoding as in OpenAI's ``transcribe()`` (system A in the long-form eval).
+
+        Each 30 s window is conditioned on the previous window's text and uses timestamp tokens to decide
+        where the next window starts; a window is re-decoded at a higher temperature when its output is
+        too repetitive (compression ratio), too unlikely (mean log-prob), or judged silent.
+
+        Returns ``{"text", "segments": [{start, end, text}]}``.
+        """
+        gc = copy.deepcopy(self.model.generation_config)
+        gc.language, gc.task = self.language, self.task
+        gc.num_beams = 1
+        gc.output_scores = False
+        gc.return_dict_in_generate = False
+        long = len(audio) > 30 * SAMPLE_RATE
+        inputs = self.processor.feature_extractor(
+            audio, sampling_rate=SAMPLE_RATE, return_tensors="pt", return_attention_mask=True,
+            **({"truncation": False, "padding": "longest"} if long else {}))
+        out = self.model.generate(
+            input_features=inputs.input_features.to(self.device, dtype=self.dtype),
+            attention_mask=inputs.attention_mask.to(self.device),
+            generation_config=gc, return_segments=True, **LONGFORM_KWARGS)
+        segments = [
+            {"start": round(float(seg["start"]), 3), "end": round(float(seg["end"]), 3),
+             "text": self.processor.decode(seg["tokens"], skip_special_tokens=True).strip()}
+            for seg in out["segments"][0]
+        ]
+        return {"text": " ".join(seg["text"] for seg in segments if seg["text"]), "segments": segments}
 
     @property
     def prefix_ids(self) -> list[int]:
