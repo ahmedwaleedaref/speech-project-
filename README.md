@@ -14,7 +14,7 @@ audio (16 kHz) → VAD frame scores (pyannote) → Cut & Merge (≤30 s chunks)
 
 The official `whisperx` package is used **only** as a reference baseline in evaluation; it is not a dependency of the pipeline.
 
-> Status: Phase 1 done (English data, normalization, zero-shot baselines). Phase 2 (the WhisperX pipeline) code done; long-form evaluation pending on Kaggle. See `DESIGN.md` for architecture and decisions.
+> Status: Phase 1 done (English data, normalization, zero-shot baselines). Phase 2 (the WhisperX pipeline) done: long-form results on the 16 AMI test meetings below. See `DESIGN.md` for architecture and decisions.
 
 ## Setup
 
@@ -153,7 +153,77 @@ Source: `20261219T235016Z_shortform_loop_analysis.json`
 
 ### Long-form pipeline (Phase 2)
 
-Pending: `notebooks/kaggle_longform_en.ipynb`.
+The 16 full AMI test meetings (Mix-Headset recordings, 9.07 h, 89,512 reference words), all with
+`openai/whisper-small`, greedy decoding, no previous-text conditioning, run on Kaggle (one T4 per lane) with
+`notebooks/kaggle_longform_en.ipynb`. The audio comes from the Hugging Face copy `diarizers-community/ami`
+(DESIGN.md, decision 33); both Kaggle sessions logged the same SHA-256 for every file as the laptop download.
+Rates in %, corpus-level, `standard` normalization unless marked verbatim. Word segmentation: a hypothesis word
+counts if both its boundaries are within 200 ms of a reference word (one-to-one). DER: collar 0, overlap scored.
+RTF ASR = VAD + transcription; RTF full adds alignment and diarization (C: whisperx's transcription includes its VAD).
+
+| System | Setup | WER | Sub | Del | Ins | WER verbatim | Repeated 5-grams | Word seg. P | Word seg. R | DER | cpWER | RTF ASR | RTF full |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A | plain HF long-form (sequential, timestamps, temperature fallback) | 35.5 | 6.4 | 27.2 | 1.9 | 38.1 | 1880 | – | – | – | – | 0.0465 | 0.0465 |
+| B | **ours**: VAD → Cut & Merge (τ = 30 s) → batched decoding (16) → alignment → diarization | 28.1 | 6.0 | 20.3 | 1.8 | 31.0 | 1469 | 74.5 | 60.8 | 17.7 | 33.1 | 0.0084 | 0.0639 |
+| B | ours, τ = 15 s | 28.3 | 5.7 | 21.1 | 1.4 | 31.2 | 1092 | 75.0 | 60.3 | 17.7 | 33.2 | 0.0080¹ | 0.0652 |
+| C | official `whisperx` 3.8.6 (same weights in CTranslate2, batch 16) | 27.5 | 5.3 | 20.8 | 1.4 | 30.4 | 725 | 75.8 | 61.2 | 17.7 | 32.2 | 0.0070 | 0.0694 |
+
+¹ VAD reused from the τ = 30 s run (cache), so this is transcription only; RTF full counts the cached VAD and
+diarization time.
+
+**Batch size** (system B, τ = 30 s, same chunks; four meetings, one per series: EN2002a, ES2004a, IS1009a, TS3003a):
+
+| Batch | WER | Repeated 5-grams | Decoding time (s) | Audio (s) |
+|---:|---:|---:|---:|---:|
+| 16 | 31.2 | 201 | 37.1 | 5665 |
+| 1 | 31.0 | 94 | 175.4 | 5665 |
+
+**Per meeting** (WER in %; repeated 5-grams in the hypothesis, and in the reference for comparison):
+
+| Meeting | Audio (min) | WER A | WER B | WER C | Repeated 5-grams A / B / C / ref | DER B |
+|---|---:|---:|---:|---:|---|---:|
+| EN2002a | 35.7 | 56.5 | 39.9 | 40.5 | 44 / 166 / 158 / 93 | 24.0 |
+| EN2002b | 29.8 | 99.3 | 38.7 | 38.3 | 891 / 31 / 28 / 58 | 22.5 |
+| EN2002c | 49.5 | 36.1 | 35.4 | 35.1 | 107 / 206 / 68 / 134 | 23.0 |
+| EN2002d | 36.8 | 47.9 | 42.7 | 40.8 | 69 / 264 / 23 / 55 | 23.4 |
+| ES2004a | 19.8 | 22.9 | 21.7 | 21.7 | 8 / 10 / 11 / 19 | 18.1 |
+| ES2004b | 38.9 | 22.2 | 20.1 | 19.8 | 73 / 46 / 46 / 45 | 11.8 |
+| ES2004c | 37.7 | 23.8 | 21.8 | 22.4 | 36 / 34 / 34 / 48 | 11.7 |
+| ES2004d | 37.0 | 30.9 | 29.9 | 26.8 | 124 / 186 / 31 / 39 | 18.6 |
+| IS1009a | 13.8 | 25.2 | 25.8 | 25.0 | 5 / 2 / 3 / 4 | 19.6 |
+| IS1009b | 34.2 | 18.5 | 19.0 | 19.2 | 64 / 74 / 72 / 72 | 14.1 |
+| IS1009c | 30.1 | 22.1 | 17.1 | 16.9 | 42 / 45 / 50 / 45 | 9.8 |
+| IS1009d | 32.1 | 19.7 | 20.4 | 19.2 | 62 / 129 / 41 / 44 | 16.0 |
+| TS3003a | 25.1 | 23.8 | 18.6 | 19.3 | 21 / 23 / 18 / 19 | 19.0 |
+| TS3003b | 36.8 | 18.5 | 18.6 | 17.9 | 76 / 74 / 70 / 77 | 11.5 |
+| TS3003c | 42.8 | 23.2 | 18.6 | 19.2 | 171 / 40 / 40 / 45 | 13.0 |
+| TS3003d | 44.1 | 31.3 | 27.1 | 25.0 | 87 / 139 / 32 / 31 | 20.6 |
+
+Sources: `20261220T040250Z_longform_A_whisper-small.json`, `20261220T041257Z_longform_B_whisper-small_tau30_bs16.json`,
+`20261220T042129Z_longform_B_whisper-small_tau15_bs16.json`, `20261220T042514Z_longform_B_whisper-small_tau30_bs1_4mtg.json`,
+`20261220T130818Z_longform_C_whisper-small_bs16.json`; audio: `20261220T033701Z_prepare_en_longform.json`,
+`20261220T122738Z_prepare_en_longform.json`
+
+**Summary**
+- Our pipeline (B) beats plain long-form decoding (A): 28.1 vs 35.5 % WER, and transcription is about 5.5× faster
+  (RTF 0.0084 vs 0.0465 with VAD included).
+- A's worst failure is EN2002b: it transcribed the meeting as "No." repeated (891 repeated 5-grams) and scored
+  99.3 % WER, against 38.7 % for B. Sequential decoding can get stuck like this; decoding VAD chunks independently
+  cannot carry a failure from one chunk into the next.
+- The official `whisperx` (C) is 0.6 points better than ours (27.5 vs 28.1 %). The gap is mostly repetition: B has
+  1,469 repeated 5-grams against C's 725 (the reference has 828), concentrated in five meetings (EN2002c/d,
+  ES2004d, IS1009d, TS3003d). The cause is not investigated yet; batch 1 halves B's repeats on the four
+  meetings above (94 vs 201) at the same WER.
+- B and C get the same DER (17.7 %): both use `pyannote/speaker-diarization-3.1` on the same audio. Missed speech
+  is the largest part (9.5 % of 17.7, from the run records).
+- Merge window τ = 15 s instead of 30 s: same WER (28.3 vs 28.1 %), fewer repeats (1,092 vs 1,469).
+- Batching 16 chunks makes transcription 4.7× faster than batch 1 (37.1 vs 175.4 s for 94 min of audio) at the same WER.
+- Most errors are deletions (about 20 of the 28 points for B and C). The mixed recording contains overlapping
+  speech, and Whisper writes at most one speaker at a time; this is a hypothesis for the error analysis, not a
+  measured result.
+- These numbers are not comparable with Phase 1's 19.7 %: Phase 1 decoded annotated segments from each speaker's
+  own headset; here whole mixed recordings are segmented by the pipeline.
+- Diarization dominates the run time (RTF 0.049 of B's 0.064).
 
 ## Repository layout
 

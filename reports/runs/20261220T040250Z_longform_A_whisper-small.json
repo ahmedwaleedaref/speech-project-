@@ -1,0 +1,766 @@
+{
+  "name": "longform_A_whisper-small",
+  "timestamp_utc": "2026-12-20T04:02:50+00:00",
+  "git_commit": "a777b6c336212d17e5236e2ad820830a5feef43e",
+  "model_id": "openai/whisper-small",
+  "dataset": {
+    "corpus": "AMI",
+    "split": "test",
+    "meetings": 16,
+    "audio_stream": "Mix-Headset",
+    "annotations": "AMI manual annotations v1.6.2"
+  },
+  "config": {
+    "system": "A",
+    "model_id": "openai/whisper-small",
+    "batch_size": 16,
+    "meetings": [
+      "EN2002a",
+      "EN2002b",
+      "EN2002c",
+      "EN2002d",
+      "ES2004a",
+      "ES2004b",
+      "ES2004c",
+      "ES2004d",
+      "IS1009a",
+      "IS1009b",
+      "IS1009c",
+      "IS1009d",
+      "TS3003a",
+      "TS3003b",
+      "TS3003c",
+      "TS3003d"
+    ],
+    "audio_stream": "Mix-Headset",
+    "device": null,
+    "vad": {
+      "backend": "pyannote",
+      "pyannote_model": "pyannote/segmentation-3.0",
+      "onset": 0.767,
+      "offset": 0.377,
+      "min_duration_on": 0.136,
+      "min_duration_off": 0.067
+    },
+    "cut_merge": {
+      "max_dur": 30.0,
+      "merge_tau": 30.0
+    },
+    "decoding": {
+      "strategy": "greedy",
+      "num_beams": 5,
+      "batch_size": 16,
+      "condition_on_previous_text": false,
+      "return_timestamps": false,
+      "max_new_tokens": 225
+    },
+    "align": {
+      "model": "WAV2VEC2_ASR_BASE_960H"
+    },
+    "diarize": {
+      "enabled": true,
+      "model": "pyannote/speaker-diarization-3.1",
+      "min_speakers": null,
+      "max_speakers": null
+    },
+    "collar_s": 0.2,
+    "config_file": "configs/en_ami.yaml",
+    "overrides": []
+  },
+  "metrics": {
+    "standard": {
+      "hits": 59483,
+      "substitutions": 5703,
+      "deletions": 24326,
+      "insertions": 1730,
+      "ref_words": 89512,
+      "hyp_words": 66916,
+      "repeated_5grams": 1880,
+      "ref_repeated_5grams": 828,
+      "wer": 0.35480159084815444,
+      "ier": 0.01932701760657789,
+      "sub_rate": 0.06371212798284029,
+      "del_rate": 0.2717624452587363
+    },
+    "verbatim": {
+      "hits": 59508,
+      "substitutions": 5879,
+      "deletions": 28161,
+      "insertions": 1573,
+      "ref_words": 93548,
+      "hyp_words": 66960,
+      "repeated_5grams": 1883,
+      "ref_repeated_5grams": 801,
+      "wer": 0.38069226493351005,
+      "ier": 0.016814897165091717,
+      "sub_rate": 0.0628447428058323,
+      "del_rate": 0.30103262496258604
+    },
+    "audio_hours": 9.072156944444444,
+    "rtf": 0.04645538631401665,
+    "rtf_full": 0.04645538631401665,
+    "stage_rtf": {
+      "transcribe": 0.04645538631401664
+    },
+    "per_meeting": {
+      "EN2002a": {
+        "duration": 2142.762,
+        "text": {
+          "standard": {
+            "wer": 0.5647793930119868,
+            "ier": 0.00408059168579444,
+            "sub_rate": 0.058020913032389695,
+            "del_rate": 0.5026778882938026,
+            "cer": 0.5122851790513941,
+            "hits": 3445,
+            "substitutions": 455,
+            "deletions": 3942,
+            "insertions": 32,
+            "ref_words": 7842,
+            "hyp_words": 3932,
+            "repeated_5grams": 44,
+            "ref_repeated_5grams": 93
+          },
+          "verbatim": {
+            "wer": 0.5740994640408824,
+            "ier": 0.0034899663467530847,
+            "sub_rate": 0.057210519755702356,
+            "del_rate": 0.513398977938427,
+            "cer": 0.5200715315219132,
+            "hits": 3445,
+            "substitutions": 459,
+            "deletions": 4119,
+            "insertions": 28,
+            "ref_words": 8023,
+            "hyp_words": 3932,
+            "repeated_5grams": 44,
+            "ref_repeated_5grams": 83
+          }
+        },
+        "processing_s": 94.072,
+        "processing_s_full": 94.072,
+        "timings": {
+          "transcribe": 94.072
+        }
+      },
+      "EN2002b": {
+        "duration": 1786.922,
+        "text": {
+          "standard": {
+            "wer": 0.992632927610506,
+            "ier": 0.0,
+            "sub_rate": 0.13613068545803972,
+            "del_rate": 0.8565022421524664,
+            "cer": 0.9088843675822312,
+            "hits": 46,
+            "substitutions": 850,
+            "deletions": 5348,
+            "insertions": 0,
+            "ref_words": 6244,
+            "hyp_words": 896,
+            "repeated_5grams": 891,
+            "ref_repeated_5grams": 58
+          },
+          "verbatim": {
+            "wer": 0.9928337747312665,
+            "ier": 0.0,
+            "sub_rate": 0.13241937996572675,
+            "del_rate": 0.8604143947655398,
+            "cer": 0.9106329198124189,
+            "hits": 46,
+            "substitutions": 850,
+            "deletions": 5523,
+            "insertions": 0,
+            "ref_words": 6419,
+            "hyp_words": 896,
+            "repeated_5grams": 891,
+            "ref_repeated_5grams": 55
+          }
+        },
+        "processing_s": 56.303,
+        "processing_s_full": 56.303,
+        "timings": {
+          "transcribe": 56.303
+        }
+      },
+      "EN2002c": {
+        "duration": 2972.33,
+        "text": {
+          "standard": {
+            "wer": 0.3614206759083084,
+            "ier": 0.03723837999456374,
+            "sub_rate": 0.09141976986499954,
+            "del_rate": 0.23276252604874512,
+            "cer": 0.2896905222437137,
+            "hits": 7459,
+            "substitutions": 1009,
+            "deletions": 2569,
+            "insertions": 411,
+            "ref_words": 11037,
+            "hyp_words": 8879,
+            "repeated_5grams": 107,
+            "ref_repeated_5grams": 134
+          },
+          "verbatim": {
+            "wer": 0.3734737214652274,
+            "ier": 0.034418686958060524,
+            "sub_rate": 0.0915767120863564,
+            "del_rate": 0.24747832242081047,
+            "cer": 0.2992093058617806,
+            "hits": 7470,
+            "substitutions": 1035,
+            "deletions": 2797,
+            "insertions": 389,
+            "ref_words": 11302,
+            "hyp_words": 8894,
+            "repeated_5grams": 107,
+            "ref_repeated_5grams": 127
+          }
+        },
+        "processing_s": 198.975,
+        "processing_s_full": 198.975,
+        "timings": {
+          "transcribe": 198.975
+        }
+      },
+      "EN2002d": {
+        "duration": 2209.962,
+        "text": {
+          "standard": {
+            "wer": 0.4785139318885449,
+            "ier": 0.013374613003095975,
+            "sub_rate": 0.08606811145510836,
+            "del_rate": 0.37907120743034056,
+            "cer": 0.4114689205092543,
+            "hits": 4319,
+            "substitutions": 695,
+            "deletions": 3061,
+            "insertions": 108,
+            "ref_words": 8075,
+            "hyp_words": 5122,
+            "repeated_5grams": 69,
+            "ref_repeated_5grams": 55
+          },
+          "verbatim": {
+            "wer": 0.48942853690950827,
+            "ier": 0.011598405219282348,
+            "sub_rate": 0.08517578832910475,
+            "del_rate": 0.3926543433611212,
+            "cer": 0.4206434668417597,
+            "hits": 4322,
+            "substitutions": 705,
+            "deletions": 3250,
+            "insertions": 96,
+            "ref_words": 8277,
+            "hyp_words": 5123,
+            "repeated_5grams": 69,
+            "ref_repeated_5grams": 53
+          }
+        },
+        "processing_s": 124.604,
+        "processing_s_full": 124.604,
+        "timings": {
+          "transcribe": 124.604
+        }
+      },
+      "ES2004a": {
+        "duration": 1186.0,
+        "text": {
+          "standard": {
+            "wer": 0.22869955156950672,
+            "ier": 0.007473841554559043,
+            "sub_rate": 0.05530642750373692,
+            "del_rate": 0.16591928251121077,
+            "cer": 0.18311940879035396,
+            "hits": 2084,
+            "substitutions": 148,
+            "deletions": 444,
+            "insertions": 20,
+            "ref_words": 2676,
+            "hyp_words": 2252,
+            "repeated_5grams": 8,
+            "ref_repeated_5grams": 19
+          },
+          "verbatim": {
+            "wer": 0.2581687612208258,
+            "ier": 0.006463195691202872,
+            "sub_rate": 0.05385996409335727,
+            "del_rate": 0.1978456014362657,
+            "cer": 0.20816695547351766,
+            "hits": 2084,
+            "substitutions": 150,
+            "deletions": 551,
+            "insertions": 18,
+            "ref_words": 2785,
+            "hyp_words": 2252,
+            "repeated_5grams": 8,
+            "ref_repeated_5grams": 17
+          }
+        },
+        "processing_s": 51.568,
+        "processing_s_full": 51.568,
+        "timings": {
+          "transcribe": 51.568
+        }
+      },
+      "ES2004b": {
+        "duration": 2333.0,
+        "text": {
+          "standard": {
+            "wer": 0.2217008797653959,
+            "ier": 0.020674486803519063,
+            "sub_rate": 0.06041055718475073,
+            "del_rate": 0.1406158357771261,
+            "cer": 0.16250371691941717,
+            "hits": 5449,
+            "substitutions": 412,
+            "deletions": 959,
+            "insertions": 141,
+            "ref_words": 6820,
+            "hyp_words": 6002,
+            "repeated_5grams": 73,
+            "ref_repeated_5grams": 45
+          },
+          "verbatim": {
+            "wer": 0.2510913955780876,
+            "ier": 0.018307280664695114,
+            "sub_rate": 0.05970990001408252,
+            "del_rate": 0.17307421489930996,
+            "cer": 0.18569284931032493,
+            "hits": 5448,
+            "substitutions": 424,
+            "deletions": 1229,
+            "insertions": 130,
+            "ref_words": 7101,
+            "hyp_words": 6002,
+            "repeated_5grams": 73,
+            "ref_repeated_5grams": 44
+          }
+        },
+        "processing_s": 122.973,
+        "processing_s_full": 122.973,
+        "timings": {
+          "transcribe": 122.973
+        }
+      },
+      "ES2004c": {
+        "duration": 2264.0,
+        "text": {
+          "standard": {
+            "wer": 0.2379682896029185,
+            "ier": 0.014873018100182406,
+            "sub_rate": 0.04967026799494879,
+            "del_rate": 0.17342500350778728,
+            "cer": 0.17876643073811932,
+            "hits": 5537,
+            "substitutions": 354,
+            "deletions": 1236,
+            "insertions": 106,
+            "ref_words": 7127,
+            "hyp_words": 5997,
+            "repeated_5grams": 36,
+            "ref_repeated_5grams": 48
+          },
+          "verbatim": {
+            "wer": 0.25779229617530963,
+            "ier": 0.012930447801823874,
+            "sub_rate": 0.04818293180890159,
+            "del_rate": 0.1966789165645842,
+            "cer": 0.1954736574766487,
+            "hits": 5548,
+            "substitutions": 354,
+            "deletions": 1445,
+            "insertions": 95,
+            "ref_words": 7347,
+            "hyp_words": 5997,
+            "repeated_5grams": 36,
+            "ref_repeated_5grams": 46
+          }
+        },
+        "processing_s": 113.962,
+        "processing_s_full": 113.962,
+        "timings": {
+          "transcribe": 113.962
+        }
+      },
+      "ES2004d": {
+        "duration": 2220.0,
+        "text": {
+          "standard": {
+            "wer": 0.3087931308634123,
+            "ier": 0.03768484655748132,
+            "sub_rate": 0.07743679440292574,
+            "del_rate": 0.19367148990300526,
+            "cer": 0.24022847275263176,
+            "hits": 4584,
+            "substitutions": 487,
+            "deletions": 1218,
+            "insertions": 237,
+            "ref_words": 6289,
+            "hyp_words": 5308,
+            "repeated_5grams": 124,
+            "ref_repeated_5grams": 39
+          },
+          "verbatim": {
+            "wer": 0.3245546088303641,
+            "ier": 0.034546862896979086,
+            "sub_rate": 0.07792408985282727,
+            "del_rate": 0.2120836560805577,
+            "cer": 0.2527508301321701,
+            "hits": 4583,
+            "substitutions": 503,
+            "deletions": 1369,
+            "insertions": 223,
+            "ref_words": 6455,
+            "hyp_words": 5309,
+            "repeated_5grams": 124,
+            "ref_repeated_5grams": 38
+          }
+        },
+        "processing_s": 121.961,
+        "processing_s_full": 121.961,
+        "timings": {
+          "transcribe": 121.961
+        }
+      },
+      "IS1009a": {
+        "duration": 831.0,
+        "text": {
+          "standard": {
+            "wer": 0.25166581240389546,
+            "ier": 0.03434136340338288,
+            "sub_rate": 0.04356740133264992,
+            "del_rate": 0.17375704766786262,
+            "cer": 0.19431476294221392,
+            "hits": 1527,
+            "substitutions": 85,
+            "deletions": 339,
+            "insertions": 67,
+            "ref_words": 1951,
+            "hyp_words": 1679,
+            "repeated_5grams": 5,
+            "ref_repeated_5grams": 4
+          },
+          "verbatim": {
+            "wer": 0.2788883471477328,
+            "ier": 0.02925402242808386,
+            "sub_rate": 0.050706972208678695,
+            "del_rate": 0.19892735251097027,
+            "cer": 0.2164752870693959,
+            "hits": 1539,
+            "substitutions": 104,
+            "deletions": 408,
+            "insertions": 60,
+            "ref_words": 2051,
+            "hyp_words": 1703,
+            "repeated_5grams": 5,
+            "ref_repeated_5grams": 4
+          }
+        },
+        "processing_s": 41.745,
+        "processing_s_full": 41.745,
+        "timings": {
+          "transcribe": 41.745
+        }
+      },
+      "IS1009b": {
+        "duration": 2051.0,
+        "text": {
+          "standard": {
+            "wer": 0.1851480180632213,
+            "ier": 0.009533366783743101,
+            "sub_rate": 0.028432848302391706,
+            "del_rate": 0.14718180297708647,
+            "cer": 0.14783963158607613,
+            "hits": 4929,
+            "substitutions": 170,
+            "deletions": 880,
+            "insertions": 57,
+            "ref_words": 5979,
+            "hyp_words": 5156,
+            "repeated_5grams": 64,
+            "ref_repeated_5grams": 72
+          },
+          "verbatim": {
+            "wer": 0.22842238381283592,
+            "ier": 0.0075877331647170405,
+            "sub_rate": 0.028295921593423964,
+            "del_rate": 0.1925387290546949,
+            "cer": 0.18263774037682004,
+            "hits": 4929,
+            "substitutions": 179,
+            "deletions": 1218,
+            "insertions": 48,
+            "ref_words": 6326,
+            "hyp_words": 5156,
+            "repeated_5grams": 64,
+            "ref_repeated_5grams": 72
+          }
+        },
+        "processing_s": 92.585,
+        "processing_s_full": 92.585,
+        "timings": {
+          "transcribe": 92.585
+        }
+      },
+      "IS1009c": {
+        "duration": 1806.0,
+        "text": {
+          "standard": {
+            "wer": 0.2208067940552017,
+            "ier": 0.006605331446095777,
+            "sub_rate": 0.027836753951403632,
+            "del_rate": 0.1863647086577023,
+            "cer": 0.16931855081875957,
+            "hits": 3331,
+            "substitutions": 118,
+            "deletions": 790,
+            "insertions": 28,
+            "ref_words": 4239,
+            "hyp_words": 3477,
+            "repeated_5grams": 42,
+            "ref_repeated_5grams": 45
+          },
+          "verbatim": {
+            "wer": 0.2810528605612356,
+            "ier": 0.005655862519034153,
+            "sub_rate": 0.02632151403088971,
+            "del_rate": 0.24907548401131172,
+            "cer": 0.21556440670547555,
+            "hits": 3331,
+            "substitutions": 121,
+            "deletions": 1145,
+            "insertions": 26,
+            "ref_words": 4597,
+            "hyp_words": 3478,
+            "repeated_5grams": 42,
+            "ref_repeated_5grams": 48
+          }
+        },
+        "processing_s": 73.774,
+        "processing_s_full": 73.774,
+        "timings": {
+          "transcribe": 73.774
+        }
+      },
+      "IS1009d": {
+        "duration": 1929.0,
+        "text": {
+          "standard": {
+            "wer": 0.1967032967032967,
+            "ier": 0.02175824175824176,
+            "sub_rate": 0.036483516483516484,
+            "del_rate": 0.13846153846153847,
+            "cer": 0.15427958143278778,
+            "hits": 3754,
+            "substitutions": 166,
+            "deletions": 630,
+            "insertions": 99,
+            "ref_words": 4550,
+            "hyp_words": 4019,
+            "repeated_5grams": 62,
+            "ref_repeated_5grams": 44
+          },
+          "verbatim": {
+            "wer": 0.24448112234371777,
+            "ier": 0.017742933773468125,
+            "sub_rate": 0.03837425211471013,
+            "del_rate": 0.1883639364555395,
+            "cer": 0.19487963316774934,
+            "hits": 3748,
+            "substitutions": 186,
+            "deletions": 913,
+            "insertions": 86,
+            "ref_words": 4847,
+            "hyp_words": 4020,
+            "repeated_5grams": 65,
+            "ref_repeated_5grams": 47
+          }
+        },
+        "processing_s": 99.849,
+        "processing_s_full": 99.849,
+        "timings": {
+          "transcribe": 99.849
+        }
+      },
+      "TS3003a": {
+        "duration": 1505.644,
+        "text": {
+          "standard": {
+            "wer": 0.2384920634920635,
+            "ier": 0.008333333333333333,
+            "sub_rate": 0.05,
+            "del_rate": 0.18015873015873016,
+            "cer": 0.18827899298390424,
+            "hits": 1940,
+            "substitutions": 126,
+            "deletions": 454,
+            "insertions": 21,
+            "ref_words": 2520,
+            "hyp_words": 2087,
+            "repeated_5grams": 21,
+            "ref_repeated_5grams": 19
+          },
+          "verbatim": {
+            "wer": 0.27587504704554006,
+            "ier": 0.0060218291305984195,
+            "sub_rate": 0.04930372600677456,
+            "del_rate": 0.2205494919081671,
+            "cer": 0.2149115819659073,
+            "hits": 1940,
+            "substitutions": 131,
+            "deletions": 586,
+            "insertions": 16,
+            "ref_words": 2657,
+            "hyp_words": 2087,
+            "repeated_5grams": 21,
+            "ref_repeated_5grams": 18
+          }
+        },
+        "processing_s": 46.441,
+        "processing_s_full": 46.441,
+        "timings": {
+          "transcribe": 46.441
+        }
+      },
+      "TS3003b": {
+        "duration": 2210.305,
+        "text": {
+          "standard": {
+            "wer": 0.18528844091786403,
+            "ier": 0.018871970834226894,
+            "sub_rate": 0.040317392236757454,
+            "del_rate": 0.12609907784687968,
+            "cer": 0.13324856403735696,
+            "hits": 3887,
+            "substitutions": 188,
+            "deletions": 588,
+            "insertions": 88,
+            "ref_words": 4663,
+            "hyp_words": 4163,
+            "repeated_5grams": 76,
+            "ref_repeated_5grams": 77
+          },
+          "verbatim": {
+            "wer": 0.24554455445544554,
+            "ier": 0.01485148514851485,
+            "sub_rate": 0.0401980198019802,
+            "del_rate": 0.1904950495049505,
+            "cer": 0.17390036654448518,
+            "hits": 3885,
+            "substitutions": 203,
+            "deletions": 962,
+            "insertions": 75,
+            "ref_words": 5050,
+            "hyp_words": 4163,
+            "repeated_5grams": 76,
+            "ref_repeated_5grams": 73
+          }
+        },
+        "processing_s": 85.407,
+        "processing_s_full": 85.407,
+        "timings": {
+          "transcribe": 85.407
+        }
+      },
+      "TS3003c": {
+        "duration": 2566.84,
+        "text": {
+          "standard": {
+            "wer": 0.2316988147803858,
+            "ier": 0.04462003253544039,
+            "sub_rate": 0.034162212409946546,
+            "del_rate": 0.15291656983499885,
+            "cer": 0.1812890203257757,
+            "hits": 3498,
+            "substitutions": 147,
+            "deletions": 658,
+            "insertions": 192,
+            "ref_words": 4303,
+            "hyp_words": 3837,
+            "repeated_5grams": 171,
+            "ref_repeated_5grams": 45
+          },
+          "verbatim": {
+            "wer": 0.30855715178013743,
+            "ier": 0.036019154694982305,
+            "sub_rate": 0.03539454507599417,
+            "del_rate": 0.23714345200916095,
+            "cer": 0.23382192080507547,
+            "hits": 3494,
+            "substitutions": 170,
+            "deletions": 1139,
+            "insertions": 173,
+            "ref_words": 4803,
+            "hyp_words": 3837,
+            "repeated_5grams": 171,
+            "ref_repeated_5grams": 42
+          }
+        },
+        "processing_s": 90.818,
+        "processing_s_full": 90.818,
+        "timings": {
+          "transcribe": 90.818
+        }
+      },
+      "TS3003d": {
+        "duration": 2645.0,
+        "text": {
+          "standard": {
+            "wer": 0.31287281123725225,
+            "ier": 0.02366750048104676,
+            "sub_rate": 0.056378680007696746,
+            "del_rate": 0.23282663074850876,
+            "cer": 0.25550980867038026,
+            "hits": 3694,
+            "substitutions": 293,
+            "deletions": 1210,
+            "insertions": 123,
+            "ref_words": 5197,
+            "hyp_words": 4110,
+            "repeated_5grams": 87,
+            "ref_repeated_5grams": 31
+          },
+          "verbatim": {
+            "wer": 0.3489469862018882,
+            "ier": 0.019970951343500364,
+            "sub_rate": 0.055374001452432826,
+            "del_rate": 0.27360203340595496,
+            "cer": 0.2806568068009782,
+            "hits": 3696,
+            "substitutions": 305,
+            "deletions": 1507,
+            "insertions": 110,
+            "ref_words": 5508,
+            "hyp_words": 4111,
+            "repeated_5grams": 87,
+            "ref_repeated_5grams": 34
+          }
+        },
+        "processing_s": 102.185,
+        "processing_s_full": 102.185,
+        "timings": {
+          "transcribe": 102.185
+        }
+      }
+    }
+  },
+  "runtime_s": 1544.049707973,
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "device": "Tesla T4",
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "hypotheses": "longform/longform_A_whisper-small/",
+    "whisperx_dir": null
+  }
+}
