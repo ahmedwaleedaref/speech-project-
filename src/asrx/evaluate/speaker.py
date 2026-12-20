@@ -1,4 +1,71 @@
 """Speaker metrics: DER (pyannote.metrics) and cpWER (meeteval).
 
-Planned for Phase 2; not implemented yet.
+* **DER** — diarization error rate of the diarization turns against the reference turns (union of each
+  speaker's word intervals, DESIGN decision 12), scored over the whole recording, no collar, overlap
+  included (the strict setting). Components are summed over meetings for the corpus figure.
+* **cpWER** — concatenated minimum-permutation WER: all words of each reference speaker and of each
+  hypothesis speaker are concatenated, hypothesis speakers are mapped to reference speakers to minimize
+  errors, and the WER is computed under that mapping. Words attributed to the wrong speaker count as errors.
 """
+
+from __future__ import annotations
+
+from typing import Iterable
+
+from asrx.text.normalize_en import normalize
+
+Turn = tuple[float, float, str]
+
+
+def diarization_error(ref_turns: Iterable[Turn], hyp_turns: Iterable[Turn], duration: float,
+                      collar: float = 0.0, skip_overlap: bool = False) -> dict:
+    """DER components (seconds) for one recording."""
+    from pyannote.core import Annotation, Segment, Timeline
+    from pyannote.metrics.diarization import DiarizationErrorRate
+
+    def annotation(turns: Iterable[Turn]) -> Annotation:
+        ann = Annotation()
+        for i, (s, e, spk) in enumerate(turns):
+            if e > s:
+                ann[Segment(s, e), i] = spk
+        return ann
+
+    metric = DiarizationErrorRate(collar=collar, skip_overlap=skip_overlap)
+    d = metric(annotation(ref_turns), annotation(hyp_turns), uem=Timeline([Segment(0, duration)]), detailed=True)
+    return {"der": d["diarization error rate"], "missed": d["missed detection"],
+            "false_alarm": d["false alarm"], "confusion": d["confusion"], "total": d["total"]}
+
+
+def aggregate_der(per_meeting: dict[str, dict]) -> dict:
+    keys = ("missed", "false_alarm", "confusion", "total")
+    s = {k: sum(m[k] for m in per_meeting.values()) for k in keys}
+    s["der"] = (s["missed"] + s["false_alarm"] + s["confusion"]) / s["total"]
+    for k in ("missed", "false_alarm", "confusion"):
+        s[f"{k}_rate"] = s[k] / s["total"]
+    return s
+
+
+def cp_wer(ref_by_speaker: dict[str, str], hyp_by_speaker: dict[str, str], normalization: str = "standard") -> dict:
+    """cpWER for one recording; texts are normalized per speaker before scoring."""
+    from meeteval.wer import cp_word_error_rate
+
+    ref = {s: normalize(t, normalization) for s, t in ref_by_speaker.items()}
+    hyp = {s: normalize(t, normalization) for s, t in hyp_by_speaker.items()} or {"none": ""}
+    r = cp_word_error_rate(ref, hyp)
+    return {"cpwer": r.error_rate, "errors": r.errors, "length": r.length, "insertions": r.insertions,
+            "deletions": r.deletions, "substitutions": r.substitutions, "missed_speaker": r.missed_speaker,
+            "falarm_speaker": r.falarm_speaker, "scored_speaker": r.scored_speaker}
+
+
+def aggregate_cpwer(per_meeting: dict[str, dict]) -> dict:
+    errors = sum(m["errors"] for m in per_meeting.values())
+    length = sum(m["length"] for m in per_meeting.values())
+    return {"cpwer": errors / length, "errors": errors, "length": length}
+
+
+def words_by_speaker(words: Iterable[dict]) -> dict[str, str]:
+    """Concatenate hypothesis words (dicts with ``word`` and ``speaker``) per speaker, in time order."""
+    out: dict[str, list[str]] = {}
+    for w in sorted(words, key=lambda w: w["start"]):
+        out.setdefault(w.get("speaker") or "UNKNOWN", []).append(w["word"])
+    return {s: " ".join(ws) for s, ws in out.items()}
