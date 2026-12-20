@@ -22,6 +22,8 @@ dependencies = [
     "meeteval",
     "librosa",
     "soundfile",
+    "silero-vad",
+    "onnxruntime",
     "pyyaml",
 ]
 

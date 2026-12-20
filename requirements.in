@@ -12,5 +12,7 @@ meeteval
 gradio
 librosa
 soundfile
+silero-vad
+onnxruntime
 pyyaml
 pytest
