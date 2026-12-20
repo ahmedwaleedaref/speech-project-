@@ -10,7 +10,7 @@
     python scripts/eval_longform.py --system A
     python scripts/eval_longform.py --system C --whisperx-dir reports/runs/whisperx/<name>
 
-Per-meeting hypotheses go to ``reports/runs/longform/<run name>/<meeting>.json``; a rerun skips meetings
+Per-meeting hypotheses go to ``reports/runs/longform/<run name>/<meeting>.json.gz``; a rerun skips meetings
 already there, and ``--time-budget-h`` stops cleanly between meetings (exit code 3). VAD scores and
 diarization turns are cached per meeting under ``reports/runs/longform/cache/`` and reused by later B runs,
 so the ablations redo only Cut & Merge, decoding and alignment (the reused stages' original times are
@@ -20,6 +20,7 @@ added back for the full RTF). The run record is written once every requested mee
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import logging
 import os
@@ -55,6 +56,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--no-diarize", action="store_true", help="system B without diarization (no HF token needed)")
     p.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
     p.add_argument("--time-budget-h", type=float, default=None)
+    p.add_argument("--deadline-unix", type=float, default=None,
+                   help="stop between meetings after this wall-clock time (shared by a chain of runs)")
     p.add_argument("--rerun", action="store_true")
     p.add_argument("overrides", nargs="*", help="config overrides, e.g. cut_merge.merge_tau=15")
     return p.parse_args(argv)
@@ -123,11 +126,23 @@ def decode_meeting_a(transcriber, audio) -> dict:
     return out
 
 
+def read_json_gz(path: Path) -> dict:
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def write_json_gz(path: Path, obj: dict) -> None:
+    tmp = path.with_suffix(".tmp")
+    with gzip.open(tmp, "wt", encoding="utf-8") as fh:
+        json.dump(obj, fh, ensure_ascii=False)
+    tmp.replace(path)  # never leave a half-written file that a resume would trust
+
+
 def load_meeting_c(whisperx_dir: Path, mid: str) -> dict:
-    path = whisperx_dir / f"{mid}.json"
+    path = whisperx_dir / f"{mid}.json.gz"
     if not path.exists():
         raise FileNotFoundError(f"{path} missing: run scripts/run_whisperx.py first")
-    return json.loads(path.read_text())
+    return read_json_gz(path)
 
 
 def _sync(device: str) -> None:
@@ -191,6 +206,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     t_start = time.monotonic()
     deadline = t_start + args.time_budget_h * 3600 if args.time_budget_h else None
+    if args.deadline_unix:
+        remaining = args.deadline_unix - time.time()
+        deadline = min(deadline or float("inf"), t_start + remaining)
     cfg = load_config(args.config, args.overrides)
     lf = cfg.data.longform
     all_meetings = list(lf.meetings)
@@ -207,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
     data_dir = Path(cfg.paths.data_dir) / "longform"
     refs = {m: MeetingReference.from_dict(json.loads((data_dir / "refs" / f"{m}.json").read_text())) for m in meetings}
 
-    todo = [m for m in meetings if args.rerun or not (out_dir / f"{m}.json").exists()]
+    todo = [m for m in meetings if args.rerun or not (out_dir / f"{m}.json.gz").exists()]
     log.info("%s: %d/%d meetings to decode", name, len(todo), len(meetings))
     settings: dict = {"system": args.system, "model_id": model_id, "batch_size": batch_size}
     if todo and args.system in ("A", "B"):
@@ -232,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
             transcriber = WhisperTranscriber(model_id, language=cfg.language, task=cfg.task, device=args.device)
 
     for mid in meetings:
-        path = out_dir / f"{mid}.json"
+        path = out_dir / f"{mid}.json.gz"
         if mid not in todo:
             continue
         if deadline and time.monotonic() > deadline:
@@ -244,12 +262,12 @@ def main(argv: list[str] | None = None) -> int:
             audio = load_audio(data_dir / "audio" / f"{mid}.{lf.audio_stream}.wav")
             hyp = decode_meeting_b(pipe, audio, cache_dir, mid) if args.system == "B" else decode_meeting_a(transcriber, audio)
             hyp["meeting_id"], hyp["duration"] = mid, len(audio) / SAMPLE_RATE
-        path.write_text(json.dumps(hyp, ensure_ascii=False))
+        write_json_gz(path, hyp)
         log.info("%s %s: %.0f s audio, %.1f s processing", name, mid, hyp["duration"], sum(hyp["timings"].values()))
 
     per_meeting = {}
     for mid in meetings:
-        hyp = json.loads((out_dir / f"{mid}.json").read_text())
+        hyp = read_json_gz(out_dir / f"{mid}.json.gz")
         settings.update(hyp.get("settings", {}))
         per_meeting[mid] = score_meeting(refs[mid], hyp, float(cfg.evaluate.segmentation_collar_s),
                                          int(cfg.evaluate.duplicate_ngram))

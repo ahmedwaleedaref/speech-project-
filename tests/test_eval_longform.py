@@ -16,6 +16,13 @@ ev = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(ev)
 
 SR = 16000
+
+
+def write_gz(path, obj):
+    import gzip
+
+    with gzip.open(path, "wt") as fh:
+        json.dump(obj, fh)
 REF_WORDS = [RefWord("HELLO", 0.5, 0.9, "A"), RefWord("THERE", 1.0, 1.4, "A"), RefWord("YES", 2.0, 2.3, "B")]
 
 
@@ -88,7 +95,7 @@ def test_system_c_reads_whisperx_outputs(tmp_path):
     data = setup_data(tmp_path, meetings=("M1",))
     wx = tmp_path / "wx"
     wx.mkdir()
-    (wx / "M1.json").write_text(json.dumps({
+    write_gz(wx / "M1.json.gz", {
         "meeting_id": "M1", "duration": 3.0, "text": "hello there yes 2",
         "words": [{"word": "hello", "start": 0.5, "end": 0.9, "speaker": "S0"},
                   {"word": "there", "start": 1.0, "end": 1.4, "speaker": "S0"},
@@ -96,7 +103,7 @@ def test_system_c_reads_whisperx_outputs(tmp_path):
                   {"word": "2", "start": None, "end": None, "speaker": None}],
         "diarization": [[0.5, 1.4, "S0"], [2.0, 2.3, "S1"]],
         "timings": {"transcribe": 0.3, "align": 0.1, "diarize": 0.2, "assign": 0.0},
-        "settings": {"whisperx_version": "x"}}))
+        "settings": {"whisperx_version": "x"}})
     runs = tmp_path / "runs"
     assert ev.main(["--system", "C", "--whisperx-dir", str(wx), "--runs-dir", str(runs),
                     f"paths.data_dir={data}", "data.longform.meetings=[M1]"]) == 0
@@ -124,3 +131,15 @@ def test_run_names():
     cfg = load_config("configs/en_ami.yaml")
     assert ev.run_name("B", "openai/whisper-small", cfg, 1, 4, 16, "") == "longform_B_whisper-small_tau30_bs1_4mtg"
     assert ev.run_name("A", "openai/whisper-small", cfg, 16, 16, 16, "") == "longform_A_whisper-small"
+
+
+def test_shared_deadline_in_the_past_stops_before_decoding(tmp_path, monkeypatch):
+    import time
+
+    import asrx.pipeline
+
+    monkeypatch.setattr(asrx.pipeline, "WhisperXPipeline", FakePipeline)
+    data = setup_data(tmp_path)
+    args = ["--system", "B", "--runs-dir", str(tmp_path / "runs"), "--deadline-unix", str(time.time() - 1),
+            f"paths.data_dir={data}", "data.longform.meetings=[M1, M2]"]
+    assert ev.main(args) == ev.EXIT_TIME_BUDGET
