@@ -71,3 +71,9 @@ def test_aggregate_segmentation():
     agg = aggregate_segmentation({"a": {"true_positives": 1, "hyp_words": 2, "ref_words": 4},
                                   "b": {"true_positives": 3, "hyp_words": 3, "ref_words": 4}})
     assert agg["precision"] == 0.8 and agg["recall"] == 0.5
+
+
+def test_words_without_times_keep_their_place():
+    words = [{"word": "in", "start": 1.0, "speaker": "S1"}, {"word": "2020", "start": None, "speaker": "S1"},
+             {"word": "we", "start": 2.0, "speaker": "S1"}]
+    assert words_by_speaker(words) == {"S1": "in 2020 we"}

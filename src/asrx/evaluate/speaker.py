@@ -64,8 +64,16 @@ def aggregate_cpwer(per_meeting: dict[str, dict]) -> dict:
 
 
 def words_by_speaker(words: Iterable[dict]) -> dict[str, str]:
-    """Concatenate hypothesis words (dicts with ``word`` and ``speaker``) per speaker, in time order."""
+    """Concatenate hypothesis words (dicts with ``word`` and ``speaker``) per speaker, in time order.
+
+    A word without a start time (whisperx leaves digits unaligned) keeps its place by taking the
+    previous word's start.
+    """
+    keyed, last = [], 0.0
+    for i, w in enumerate(words):
+        last = w["start"] if w.get("start") is not None else last
+        keyed.append((last, i, w))
     out: dict[str, list[str]] = {}
-    for w in sorted(words, key=lambda w: w["start"]):
+    for _, _, w in sorted(keyed, key=lambda x: (x[0], x[1])):
         out.setdefault(w.get("speaker") or "UNKNOWN", []).append(w["word"])
     return {s: " ".join(ws) for s, ws in out.items()}
