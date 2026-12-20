@@ -286,3 +286,7 @@ Choices that the task description or the paper did not dictate. Each lists the a
     (one per meeting series), since batch size changes speed, not text, apart from numerical noise.
 31. **Phase 2 uses zero-shot whisper-small** for all three systems: the comparison is between pipelines, so the model
     only has to be the same. Phase 3 re-runs B with the fine-tuned model.
+32. **Three gated pages, not two.** pyannote.audio 4 builds every diarization pipeline, including 3.1, with the PLDA
+    file of `pyannote/speaker-diarization-community-1` (a library default; the 3.1 settings and models are otherwise
+    used as published). Access to that repo is therefore required as well. Found on the first Kaggle run (403 on
+    `plda/xvec_transform.npz`); `check_hf_access.py` now checks all three, and load errors name the repo that refused.

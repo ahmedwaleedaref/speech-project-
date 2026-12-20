@@ -11,7 +11,10 @@ from __future__ import annotations
 import os
 import sys
 
-GATED_MODELS = ("pyannote/segmentation-3.0", "pyannote/speaker-diarization-3.1")
+# pyannote.audio 4 builds every diarization pipeline with the PLDA file of speaker-diarization-community-1,
+# so loading 3.1 needs access to that repo as well.
+GATED_MODELS = ("pyannote/segmentation-3.0", "pyannote/speaker-diarization-3.1",
+                "pyannote/speaker-diarization-community-1")
 
 
 def check(model_ids=GATED_MODELS, token: str | None = None) -> tuple[str | None, list[str]]:

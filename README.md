@@ -27,8 +27,9 @@ make test                  # unit tests, CPU only, no HF token needed
 make smoke                 # Whisper-tiny transcribes one public LibriSpeech clip on CPU
 ```
 
-Gated pyannote models (`pyannote/segmentation-3.0`, `pyannote/speaker-diarization-3.1`) need a Hugging Face
-token with access accepted on both model pages, exported as `HF_TOKEN`. The token is read from the
+Gated pyannote models (`pyannote/segmentation-3.0`, `pyannote/speaker-diarization-3.1`, and
+`pyannote/speaker-diarization-community-1`, whose PLDA file pyannote.audio 4 loads for every diarization pipeline)
+need a Hugging Face token with access accepted on all three model pages, exported as `HF_TOKEN`. The token is read from the
 environment only and is never written to disk.
 
 ## Running each phase
@@ -70,7 +71,7 @@ write_all(result, Path("meeting"))                  # meeting.json, meeting.srt,
 
 Long-form evaluation on the 16 test meetings (systems A: plain Hugging Face long-form decoding, B: ours,
 C: official `whisperx`; ablations τ = 15 s and batch 1): run `notebooks/kaggle_longform_en.ipynb` on Kaggle
-(GPU T4 ×2, internet on, Kaggle secret `HF_TOKEN` with access accepted on both pyannote model pages) and
+(GPU T4 ×2, internet on, Kaggle secret `HF_TOKEN` with access accepted on the three pyannote model pages) and
 download `phase2_runs.zip`. `python scripts/check_hf_access.py` checks the token without downloading anything.
 Pipeline and metric details: DESIGN.md §3–4.
 

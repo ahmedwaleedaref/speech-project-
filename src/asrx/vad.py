@@ -29,7 +29,25 @@ class GatedModelError(RuntimeError):
     """A gated Hugging Face model could not be loaded (token missing or conditions not accepted)."""
 
 
-def gated_model_message(model_id: str, token: str | None) -> str:
+def refused_repo(exc: BaseException | None) -> str | None:
+    """The Hugging Face repo named in a download error (or its causes), e.g. a dependency of a pipeline."""
+    import re
+
+    seen = 0
+    while exc is not None and seen < 10:
+        m = re.search(r"huggingface\.co/([\w.-]+/[\w.-]+)/resolve/", str(exc))
+        if m:
+            return m.group(1)
+        exc, seen = exc.__cause__ or exc.__context__, seen + 1
+    return None
+
+
+def gated_model_message(model_id: str, token: str | None, exc: BaseException | None = None) -> str:
+    repo = refused_repo(exc)
+    if repo and repo != model_id and token:
+        return (f"Could not load {model_id}: it needs files from the gated repo {repo}, which the token in "
+                f"HF_TOKEN cannot access. Accept the user conditions at https://huggingface.co/{repo} with the "
+                f"same Hugging Face account, then retry.")
     if not token:
         return (f"{model_id} is gated and HF_TOKEN is not set. Accept the conditions at "
                 f"https://huggingface.co/{model_id}, create a read token and export it as HF_TOKEN.")
@@ -130,7 +148,7 @@ class PyannoteVAD:
         try:
             model = Model.from_pretrained(model_id, token=token)
         except Exception as exc:  # gated repo, bad token, no network: report, never work around
-            raise GatedModelError(gated_model_message(model_id, token)) from exc
+            raise GatedModelError(gated_model_message(model_id, token, exc)) from exc
         if model is None:
             raise GatedModelError(gated_model_message(model_id, token))
         self.model = model.to(torch.device(device)).eval()

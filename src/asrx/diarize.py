@@ -37,7 +37,7 @@ class PyannoteDiarizer:
         try:
             pipeline = Pipeline.from_pretrained(model_id, token=token)
         except Exception as exc:  # gated repo or bad token: report, never work around
-            raise GatedModelError(gated_model_message(model_id, token)) from exc
+            raise GatedModelError(gated_model_message(model_id, token, exc)) from exc
         if pipeline is None:
             raise GatedModelError(gated_model_message(model_id, token))
         self.pipeline = pipeline.to(torch.device(device))

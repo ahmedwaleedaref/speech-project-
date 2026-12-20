@@ -67,3 +67,18 @@ def test_pipeline_output_and_gated_error(monkeypatch):
     monkeypatch.setattr(pyannote.audio.Pipeline, "from_pretrained", staticmethod(refuse))
     with pytest.raises(GatedModelError, match=r"https://huggingface.co/pyannote/speaker-diarization-3.1"):
         diarize.PyannoteDiarizer(token="hf_dummy")
+
+
+def test_error_names_the_dependency_repo_that_refused(monkeypatch):
+    import pyannote.audio
+
+    def refuse(*a, **k):
+        try:
+            raise OSError("Client error '403 Forbidden' for url 'https://huggingface.co/pyannote/"
+                          "speaker-diarization-community-1/resolve/main/plda/xvec_transform.npz'")
+        except OSError as inner:
+            raise RuntimeError("403 Client Error") from inner
+
+    monkeypatch.setattr(pyannote.audio.Pipeline, "from_pretrained", staticmethod(refuse))
+    with pytest.raises(GatedModelError, match=r"https://huggingface.co/pyannote/speaker-diarization-community-1"):
+        diarize.PyannoteDiarizer(token="hf_dummy")
