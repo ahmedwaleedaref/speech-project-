@@ -3,7 +3,7 @@ PY      ?= python
 EN_CFG  ?= configs/en_ami.yaml
 AR_CFG  ?= configs/ar_cv.yaml
 
-.PHONY: help setup lock test test-offline smoke
+.PHONY: check-access help setup lock test test-offline smoke
 
 help:
 	@echo "Phase 0  make setup | make test | make smoke"
@@ -37,6 +37,9 @@ smoke:            ## Whisper-tiny on one public LibriSpeech clip, CPU
 
 prepare-en:       ## AMI long-form test set: annotations + 16 Mix-Headset meetings + references
 	$(PY) scripts/prepare_en.py --config $(EN_CFG)
+
+check-access:     ## can HF_TOKEN reach the gated pyannote models? (no download)
+	.venv/bin/python scripts/check_hf_access.py
 
 eval-short-smoke: ## 50 AMI IHM test segments, whisper-tiny, CPU (full runs: notebooks/kaggle_eval_en.ipynb)
 	$(PY) scripts/eval_shortform.py --config $(EN_CFG) --models openai/whisper-tiny --mics ihm \

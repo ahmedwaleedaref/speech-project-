@@ -14,7 +14,7 @@ audio (16 kHz) → VAD frame scores (pyannote) → Cut & Merge (≤30 s chunks)
 
 The official `whisperx` package is used **only** as a reference baseline in evaluation; it is not a dependency of the pipeline.
 
-> Status: Phase 1 done (English data, normalization, zero-shot baselines); Phase 2 (the WhisperX pipeline) next. See `DESIGN.md` for architecture and decisions.
+> Status: Phase 1 done (English data, normalization, zero-shot baselines). Phase 2 (the WhisperX pipeline) code done; long-form evaluation pending on Kaggle. See `DESIGN.md` for architecture and decisions.
 
 ## Setup
 
@@ -51,6 +51,28 @@ and unzip it into the repository so the run records land in `reports/runs/`.
 Scoring uses two normalizations, always applied to both reference and hypothesis: `standard`
 (Whisper's English normalizer, which removes fillers) and `verbatim` (same, but fillers and backchannels
 are kept). See DESIGN.md §2.3.
+
+### Phase 2: the WhisperX pipeline on full meetings
+
+```python
+import os
+from pathlib import Path
+
+from asrx.audio import load_audio
+from asrx.config import load_config
+from asrx.output import write_all
+from asrx.pipeline import WhisperXPipeline
+
+pipe = WhisperXPipeline(load_config("configs/en_ami.yaml"), token=os.environ["HF_TOKEN"])
+result = pipe.run(load_audio("meeting.wav"))      # words with times and speakers, turns, chunks, timings
+write_all(result, Path("meeting"))                  # meeting.json, meeting.srt, meeting.txt
+```
+
+Long-form evaluation on the 16 test meetings (systems A: plain Hugging Face long-form decoding, B: ours,
+C: official `whisperx`; ablations τ = 15 s and batch 1): run `notebooks/kaggle_longform_en.ipynb` on Kaggle
+(GPU T4 ×2, internet on, Kaggle secret `HF_TOKEN` with access accepted on both pyannote model pages) and
+download `phase2_runs.zip`. `python scripts/check_hf_access.py` checks the token without downloading anything.
+Pipeline and metric details: DESIGN.md §3–4.
 
 ## Results
 
@@ -127,6 +149,10 @@ Source: `20261219T235016Z_shortform_loop_analysis.json`
 - The single distant microphone (SDM) roughly doubles the WER of the headset microphones (IHM).
 - Beam 5, as run here, is worse than greedy in all four cases, mostly through repetition loops (insertions).
 - These are the numbers fine-tuning on AMI (Phase 3) has to beat, especially on fillers and backchannels.
+
+### Long-form pipeline (Phase 2)
+
+Pending: `notebooks/kaggle_longform_en.ipynb`.
 
 ## Repository layout
 

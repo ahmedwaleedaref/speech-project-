@@ -9,6 +9,8 @@ writes a run record to `reports/runs/`. The `Makefile` at the repo root lists th
 | `prepare_en.py` | 1 | laptop / Kaggle | download AMI long-form audio + annotations, build references |
 | `eval_shortform.py` | 1, 3 | Kaggle (smoke: CPU) | segment-level WER/CER, greedy vs beam, both normalizations |
 | `analyze_shortform.py` | 1, 3 | laptop CPU | repetition loops in saved predictions; greedy vs beam without loops |
-| `eval_longform.py` | 2, 3 | Kaggle | full-meeting comparison: HF Whisper vs our pipeline vs `whisperx` |
+| `eval_longform.py` | 2, 3 | Kaggle | full-meeting comparison: HF Whisper (A) vs our pipeline (B) vs `whisperx` (C) |
+| `run_whisperx.py` | 2, 3 | Kaggle (own venv) | runs the official `whisperx` on the meetings for system C; imports nothing from `asrx` |
+| `check_hf_access.py` | 2 | anywhere | checks that `HF_TOKEN` can reach the gated pyannote models |
 | `train.py` | 3, 5 | Kaggle | fine-tune Whisper-small |
-| `export_ct2.py` | 3 | Kaggle / CPU | CTranslate2 export for the `whisperx` reference baseline |
+| `export_ct2.py` | 2, 3 | Kaggle (whisperx venv) | CTranslate2 export so `whisperx` runs the same weights |

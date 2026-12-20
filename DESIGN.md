@@ -107,11 +107,60 @@ Audio is the Mix-Headset WAV from the official AMI mirror (16 kHz, mono, 16-bit)
 
 ## 3. VAD and Cut & Merge (Phase 2)
 
-*To be written. Will include the discrepancy between the paper's Listing 1 and its §2.2 text.*
+Paper source: arXiv 2303.00747v2, §2.1–2.2 and Listing 1.
+
+**VAD scores** (`asrx/vad.py`). pyannote/segmentation-3.0 is a powerset model: per ~17 ms frame it gives
+log-probabilities over {no speaker, 1, 2, 3, 1+2, 1+3, 2+3}. Speech probability = 1 − P(no speaker). The model
+sees 10 s windows; we slide them with a 1 s hop and average overlapping frames with Hamming weights.
+
+**Cut & Merge** (`asrx/cut_merge.py`), with the paper's settings (onset 0.767, offset 0.377, min. on 0.136 s,
+min. off 0.067 s, `max_dur` 30 s, τ 30 s):
+
+1. Hysteresis: a segment starts above `onset` and ends at the first frame below `offset`.
+2. Min-cut: once a segment reaches `max_dur`, cut at the lowest-scoring frame in
+   `[start + max_dur/2, start + max_dur]`, and continue with a new segment from the cut.
+3. Fill gaps shorter than min. off (only if the result stays ≤ `max_dur`), drop segments shorter than min. on.
+4. Merge consecutive segments into chunks while the chunk span (gaps included) is ≤ τ.
+
+**Listing 1 vs. the text.** The paper's text says the cut is restricted to between half and the full maximum
+duration of the segment. Its Listing 1 differs in two places, and we follow the text:
+
+| Listing 1 | Problem | Ours |
+|---|---|---|
+| `pdx = i + max_len // 2`, `qdx = i + max_len` | `i` is the current frame, which is already `max_len` past `start`, so the search window lies 15–30 s *after* the point where the segment reached 30 s; cutting there yields segments of 45–60 s | `start + max_len // 2` … `start + max_len` |
+| `sc = scores[t]` | the loop variable is `i`; `t` is undefined | `probs[i]` |
+| `is_active = scores[0] > offset_th` | a segment can start below `onset` at frame 0 only | `probs[0] > onset`, consistent with every other frame |
 
 ## 4. Decoding, alignment, diarization (Phase 2)
 
-*To be written.*
+* **Decoding** reuses the Phase 1 decoder: chunks in order, batches of 16, greedy, no previous-text
+  conditioning, no timestamp tokens (paper §2.3).
+* **Alignment** (`asrx/align.py`, paper §2.4): wav2vec2 `WAV2VEC2_ASR_BASE_960H` (characters A–Z and `'`) gives
+  per-frame log-probabilities; each chunk's words, reduced to known characters, are aligned with
+  `torchaudio.functional.forced_align`; a word spans its first to last character.
+* **Diarization** (`asrx/diarize.py`): pyannote/speaker-diarization-3.1 on the whole recording, then each word
+  goes to the speaker whose turns overlap it most (the paper does not specify this step).
+* **Output** (`asrx/output.py`): JSON (words with times, scores, speakers; turns; chunks; timings), SRT, and
+  `SPEAKER_00 [12.40–15.10]: text` lines.
+
+**Long-form evaluation** (`scripts/eval_longform.py`), 16 AMI test meetings, Mix-Headset, whisper-small:
+
+| System | What |
+|---|---|
+| A | Hugging Face sequential long-form decoding with OpenAI's `transcribe()` defaults |
+| B | our pipeline |
+| C | official `whisperx` 3.8.6, own virtual environment, same weights (CTranslate2 export) |
+
+| Metric | Definition |
+|---|---|
+| WER, IER | hypothesis vs. turn-ordered reference (§2.4), `standard` normalization; IER = insertions / ref. words |
+| 5-dup | repeated word 5-grams in the normalized hypothesis (the reference's own count is reported too) |
+| Word segmentation P/R | exact normalized word match with both boundaries within 200 ms |
+| DER | pyannote.metrics, whole recording, no collar, overlap scored |
+| cpWER | meeteval, `standard` normalization |
+| RTF | processing time / audio time, model loading excluded |
+
+Runs: A, B (τ 30, batch 16), C, and the ablations B τ 15 and B batch 1 (4 meetings; speed only).
 
 ## 5. Training (Phase 3)
 
@@ -198,3 +247,42 @@ Choices that the task description or the paper did not dictate. Each lists the a
     (`reports/runs/*_shortform_loop_analysis.json`). The beam results are reported as run. Phase 3 adds a guard
     to the decoder (OpenAI-style fallback: re-decode when the output's compression ratio is too high) and
     tests it on the fine-tuned model.
+
+### Phase 2
+
+21. **Cut & Merge follows the paper's text where Listing 1 disagrees** (§3 table): the min-cut window is
+    measured from the segment start, `scores[t]` is read as `scores[i]`, and frame 0 uses `onset` like every other
+    frame. Following the listing literally would produce chunks longer than Whisper's 30 s input.
+22. **VAD windowing is ours; Silero only when configured.** pyannote provides only the forward pass; windowing (10 s,
+    1 s hop) and Hamming-weighted aggregation are in `vad.py`. If a gated model cannot be loaded, the code raises
+    `GatedModelError` naming the model page. It never falls back to Silero on its own (`vad.backend: silero` must be
+    set explicitly). Silero runs as ONNX, because torch 2.16 (local) no longer has `torch.jit.load`.
+23. **`max_dur` and τ are independent**, as in the paper: τ = 15 merges up to 15 s but a single VAD segment can still
+    be up to 30 s. The official whisperx code ties both to one `chunk_size`. Gap filling never re-joins segments
+    that min-cut separated (it is skipped when the result would exceed `max_dur`).
+24. **Words the aligner cannot place.** The paper gives characters missing from the aligner's dictionary "the
+    timestamp from the next nearest phoneme". We drop unknown characters inside a word (e.g. `don't` aligns as
+    D-O-N-'-T, `mm-hmm` as MMHMM). A word with no known character at all ("2020", "%") gets the gap between its
+    aligned neighbours. If a chunk has fewer frames than its characters need, its words are spread over the chunk
+    by length. Such words are flagged `aligned: false`.
+25. **Word → speaker: largest overlap, else the nearest turn.** Turns in the output are consecutive words of the same
+    speaker, split at pauses longer than 2 s (display only; cpWER uses the words).
+26. **System A uses OpenAI's `transcribe()` defaults**: greedy, previous-text conditioning, temperature fallback
+    0.0–1.0, log-prob threshold −1.0, no-speech threshold 0.6, compression-ratio threshold 1.35 (transformers'
+    token-level equivalent of OpenAI's 2.4). This is "plain Whisper" as most users run it.
+27. **System C is matched where whisperx allows**: same whisper-small weights (`export_ct2.py`), beam 1, no
+    previous-text conditioning, the paper's onset/offset, 30 s chunks, batch 16, same aligner and diarization model.
+    Remaining differences are whisperx's: its VAD is its own bundled pyannote segmentation checkpoint, its min.
+    on/off durations are fixed at 0.1 s, and its temperature-fallback options stay at their defaults. whisperx pins
+    torch 2.8, so it runs in a separate virtual environment and never enters our dependencies.
+28. **Word-segmentation collar on both boundaries.** The paper says a predicted word counts when it "overlaps with a
+    ground truth word segment within a collar" and matches exactly; we require both start and end within 200 ms.
+    Words are normalized one by one (`standard`); a word the normalizer deletes (a filler) is left out on both sides.
+29. **DER is the strict variant** (no collar, overlapping speech scored, whole recording as UEM), against reference
+    turns built from word times (decision 12). Published AMI DERs often use a 0.25 s collar or exclude overlap, so
+    our numbers are not directly comparable to those.
+30. **VAD and diarization are cached per meeting** and reused by the ablation runs, which then report `rtf` (stages
+    actually run) and `rtf_full` (cached stages' original times added back). The batch-1 ablation uses 4 meetings
+    (one per meeting series), since batch size changes speed, not text, apart from numerical noise.
+31. **Phase 2 uses zero-shot whisper-small** for all three systems: the comparison is between pipelines, so the model
+    only has to be the same. Phase 3 re-runs B with the fine-tuned model.
