@@ -32,7 +32,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--records-dirs", type=Path, nargs="+", default=[RUNS_DIR],
                    help="where to look for evaluation records (newest match wins)")
     p.add_argument("--ct2-dir", type=Path, default=None, help="CTranslate2 export, uploaded under ctranslate2/")
-    p.add_argument("--repo", default=None, help="default: model.hub_repo")
+    p.add_argument("--repo", default=None, help="default: model.push_repo, else model.hub_repo")
     p.add_argument("--public", action="store_true", help="create the repo public (default: model.hub_private)")
     p.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
     p.add_argument("--dry-run", action="store_true", help="print the card, push nothing")
@@ -104,7 +104,7 @@ def build_card(repo: str, base_id: str, train: dict, train_name: str, rows) -> s
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     cfg = load_config(args.config)
-    repo = args.repo or cfg.model.hub_repo
+    repo = args.repo or cfg.model.get("push_repo") or cfg.model.hub_repo
     private = not args.public and bool(cfg.model.get("hub_private", True))
     train = json.loads(args.train_record.read_text())
     base_id = train["model_id"]

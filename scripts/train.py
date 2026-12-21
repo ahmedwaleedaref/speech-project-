@@ -67,11 +67,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def model_name(cfg, base: str) -> str:
-    """Name of the fine-tuned model: the Hub repo's name for the configured base, else ``<base>-ami-en``."""
-    repo = cfg.model.get("hub_repo")
+    """Name of the fine-tuned model: the push repo's name (``model.push_repo``, else ``model.hub_repo``) for the
+    configured base, else ``<base>-<model.name_suffix>`` (default suffix ``ami-en``)."""
+    repo = cfg.model.get("push_repo") or cfg.model.get("hub_repo")
     if repo and base == cfg.model.base:
         return repo.split("/")[-1]
-    return base.rstrip("/").split("/")[-1] + "-ami-en"
+    return base.rstrip("/").split("/")[-1] + "-" + cfg.model.get("name_suffix", "ami-en")
 
 
 def load_split(config: str, split: str, max_samples: int | None, streaming: bool):
