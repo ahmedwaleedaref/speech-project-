@@ -354,9 +354,11 @@ def test_colab_notebook_is_valid_json():
     nb = json.loads(nb_path.read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4
     joined = "\n".join("".join(c["source"]) for c in nb["cells"])
-    assert "app.server:app" in joined
-    assert "cloudflared" in joined
-    assert "/api/backend" in joined
-    assert "REGISTER_SECRET" in joined
-    assert "proxyPort" in joined
-    assert "ffprobe" in joined
+    # The notebook is thin: it pulls the repo and calls scripts/colab_serve.py, which does the work.
+    assert "importlib.reload(colab_serve)" in joined
+    for step in ("colab_serve.setup(", "colab_serve.serve(", "colab_serve.stop("):
+        assert step in joined
+    script = (srv.REPO_ROOT / "scripts" / "colab_serve.py").read_text(encoding="utf-8")
+    for needle in ("app.server:app", "cloudflared", "/api/backend", "REGISTER_SECRET", "proxyPort", "ffprobe",
+                   "User-Agent"):
+        assert needle in script
