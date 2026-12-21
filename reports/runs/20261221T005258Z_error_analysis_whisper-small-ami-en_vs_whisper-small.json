@@ -1,7 +1,7 @@
 {
   "name": "error_analysis_whisper-small-ami-en_vs_whisper-small",
-  "timestamp_utc": "2026-12-21T00:15:36+00:00",
-  "git_commit": "ea657a27f07dddb3d2c3a725fa45c84c81fbd135-dirty",
+  "timestamp_utc": "2026-12-21T00:52:58+00:00",
+  "git_commit": "529eb337ad194d835a8981e2f3801dde9d5d9992",
   "model_id": null,
   "dataset": {
     "hf_dataset": "edinburghcstr/ami",
@@ -1758,7 +1758,7 @@
       "segments": 12643
     }
   },
-  "runtime_s": 9.471468933974393,
+  "runtime_s": 9.342819864978082,
   "environment": {
     "python": "3.11.18",
     "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",

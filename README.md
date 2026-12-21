@@ -368,7 +368,7 @@ Per meeting (WER and deletion rate in %; repeated 5-grams zero-shot / fine-tuned
 Sources: `20261220T204226Z_train_timing_whisper-small_bs16_gc1.json`, `20261220T204421Z_train_timing_whisper-small_bs16_gc0.json`,
 `20261220T234733Z_train_whisper-small-ami-en.json`, `20261220T235549Z_shortform_whisper-small-ami-en_ihm_test_greedy_finetuned.json`,
 `20261221T000259Z_shortform_whisper-small-ami-en_sdm_test_greedy_finetuned.json`, `20261221T000844Z_longform_B_whisper-small-ami-en_tau30_bs16.json`,
-`20261221T001536Z_error_analysis_whisper-small-ami-en_vs_whisper-small.json`, `20261221T000945Z_push_whisper-small-ami-en.json`;
+`20261221T005258Z_error_analysis_whisper-small-ami-en_vs_whisper-small.json`, `20261221T000945Z_push_whisper-small-ami-en.json`;
 baselines as in the tables above.
 
 ## Repository layout
