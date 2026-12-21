@@ -17,6 +17,7 @@ import io
 import logging
 import random
 import re
+import time
 import zipfile
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -55,13 +56,29 @@ def _unzip_single(zip_path: Path, expected_name: str, dest: Path) -> Path:
     return dest
 
 
-def fetch_file(path: str, root: Path) -> Path:
-    """Download one release file (e.g. ``train.csv`` or ``batch_1/6k_SBA_100_0.wav``) to ``root/path``; cached."""
+def fetch_file(path: str, root: Path, attempts: int = 6, backoff_s: float = 5.0) -> Path:
+    """Download one release file (e.g. ``train.csv`` or ``batch_1/6k_SBA_100_0.wav``) to ``root/path``; cached.
+
+    Kaggle can answer a burst of parallel requests with a complete reply that is not the zip (an error or
+    rate-limit page). Such a reply is deleted and the download retried after a growing pause; if every attempt
+    fails, the error quotes the start of what the server sent.
+    """
     dest = root / path
     if dest.exists():
         return dest
     zip_path = dest.with_suffix(dest.suffix + ".zip")
-    download(file_url(path), zip_path)
+    for attempt in range(1, attempts + 1):
+        download(file_url(path), zip_path)
+        if zipfile.is_zipfile(zip_path):
+            break
+        size, head = zip_path.stat().st_size, zip_path.read_bytes()[:300]
+        zip_path.unlink()
+        if attempt == attempts:
+            raise RuntimeError(f"{path}: the server sent {size} bytes that are not a zip, {attempts} times; "
+                               f"they start with {head!r}")
+        delay = backoff_s * 2 ** (attempt - 1)
+        log.warning("%s: reply is not a zip (%d bytes, starts %r); retrying in %.0f s", path, size, head[:80], delay)
+        time.sleep(delay)
     _unzip_single(zip_path, Path(path).name, dest)
     zip_path.unlink()
     return dest

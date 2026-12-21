@@ -73,3 +73,37 @@ def test_mgb3_clean_text_and_times():
     assert mgb3.segment_times("abc_def_12.5_17.25") == (12.5, 17.25)
     with pytest.raises(ValueError):
         mgb3.segment_times("no_times_here")
+
+
+def test_fetch_file_retries_a_reply_that_is_not_a_zip(tmp_path, monkeypatch):
+    import io
+    import zipfile
+
+    replies = [b"<html>Too Many Requests</html>"]
+    good = io.BytesIO()
+    with zipfile.ZipFile(good, "w") as z:
+        z.writestr("a.wav", b"RIFF....")
+    replies.append(good.getvalue())
+
+    def fake_download(url, dest):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(replies.pop(0))
+        return dest
+
+    monkeypatch.setattr(sada, "download", fake_download)
+    monkeypatch.setattr(sada.time, "sleep", lambda s: None)
+    out = sada.fetch_file("batch_1/a.wav", tmp_path)
+    assert out.read_bytes() == b"RIFF...." and not replies
+    assert not (tmp_path / "batch_1" / "a.wav.zip").exists()
+
+
+def test_fetch_file_reports_what_the_server_sent(tmp_path, monkeypatch):
+    def fake_download(url, dest):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(b'{"message": "rate limited"}')
+        return dest
+
+    monkeypatch.setattr(sada, "download", fake_download)
+    monkeypatch.setattr(sada.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError, match="rate limited"):
+        sada.fetch_file("batch_1/b.wav", tmp_path, attempts=3)
