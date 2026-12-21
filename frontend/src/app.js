@@ -284,7 +284,8 @@ function renderResult() {
   const turns = d.turns.map((t) => {
     const c = COLORS[spIndex(d, t.speaker) % COLORS.length], name = spName(d, t.speaker);
     const body = t.words.length
-      ? t.words.map((w) => `<button type="button" class="w" tabindex="-1" data-wi="${w.i}" data-t="${w.start}">${esc(w.word)}</button>`).join('')
+      // A real space between word buttons, so selected or read-aloud text keeps its word breaks.
+      ? t.words.map((w) => `<button type="button" class="w" tabindex="-1" data-wi="${w.i}" data-t="${w.start}">${esc(w.word)}</button>`).join(' ')
       : esc(t.text);
     return `<div class="turn"${rtl ? ' dir="rtl"' : ''}>
       <button type="button" class="who" data-t="${t.start}" aria-label="Play from ${name}, ${clock(t.start)}"><b style="font-weight:400"><i class="sw" style="background:${c}"></i>${name}</b><span>${clock(t.start)}</span></button>

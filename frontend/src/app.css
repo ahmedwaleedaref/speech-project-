@@ -83,7 +83,7 @@ html,body{margin:0;height:100%;background:#000}
 .sw{display:inline-block;width:7px;height:7px;margin-right:9px}
 .txt{margin:0;font-size:18px;line-height:1.65;color:rgba(237,237,237,.88)}
 .txt[dir="rtl"],.turn[dir="rtl"] .txt{font-size:20px;line-height:1.9}
-.w{margin:0 .24em 0 0!important;border-radius:2px;transition:color .15s,background-color .15s}
+.w{margin:0!important;border-radius:2px;transition:color .15s,background-color .15s}
 .w:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(237,237,237,.35)}
 .res[data-playing="1"] .w{color:rgba(237,237,237,.34)}
 .res[data-playing="1"] .w.past{color:rgba(237,237,237,.88)}
