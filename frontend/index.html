@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onrecord: every voice, on record</title>
+<meta name="description" content="Drop a meeting recording. Get back who said what, and when.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,200..700&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/landing.css">
+<script src="/media/data.js"></script>
+</head>
+<body>
+<div class="cn" data-k="root" data-intro="0" data-still="0">
+  <div class="cn-scroll" data-k="scroll" tabindex="0" aria-label="Onrecord. Scroll to play the film.">
+    <div class="cn-story" id="top">
+      <div class="cn-stage" data-k="stage">
+        <div class="cn-film" data-k="film" aria-hidden="true">
+          <img data-k="still0" src="/media/still_b.jpg" alt="">
+          <img data-k="still1" src="/media/still_a.jpg" alt="">
+          <img data-k="still2" src="/media/still_c.jpg" alt="">
+          <video data-k="video" src="/media/film.mp4" preload="auto" muted playsinline></video>
+        </div>
+        <div class="cn-vig"></div>
+        <canvas class="cn-gl" data-k="gl" aria-hidden="true"></canvas>
+
+        <div class="cn-title" data-k="title">
+          <h1><span><i>Every voice</i></span><span><i>on record</i></span></h1>
+          <span class="rule" aria-hidden="true"></span>
+          <p>Who said what, and when</p>
+        </div>
+        <div class="cn-cue" data-k="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+        <p class="cn-line cd" data-k="line0">Every meeting has a record</p>
+        <p class="cn-line cd" data-k="line1">Most of it is never written down</p>
+        <p class="cn-line cd" data-k="line2">Not anymore</p>
+        <p class="cn-line cd" data-k="line3">A voice has a shape</p>
+        <div class="cn-subs" data-k="subs">
+          <div class="cn-sub" data-k="sub"><b>Speaker 1 · 14:22</b><span>Okay, so the last thing on the list is the budget.</span></div>
+          <div class="cn-sub" data-k="sub"><b>Speaker 2 · 14:30</b><span>Only if we keep the voice feature. That alone takes four of it.</span></div>
+          <div class="cn-sub" data-k="sub"><b>Speaker 3 · 14:38</b><span>Then we drop the screen. Nobody looked at it.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="cn-sec" aria-label="How it works">
+      <div class="cn-card" data-k="card"><p class="n">I</p><h2 class="cd">Listen</h2><p>We find the stretches where someone is speaking, and set the silence aside.</p></div>
+      <div class="cn-card" data-k="card"><p class="n">II</p><h2 class="cd">Write</h2><p>Every passage is written down, word for word.</p></div>
+      <div class="cn-card" data-k="card"><p class="n">III</p><h2 class="cd">Time</h2><p>Each word gets its own place on the recording's clock.</p></div>
+      <div class="cn-card" data-k="card"><p class="n">IV</p><h2 class="cd">Attribute</h2><p>The voices are told apart, and every line gets a speaker.</p></div>
+    </section>
+
+    <section class="cn-sec cn-end" data-k="end" aria-label="Upload a recording">
+      <a class="cn-drop" href="/app.html">
+        <strong>Drop a recording</strong>
+        <span>or choose a file</span>
+        <span class="cn-fmt">WAV  ·  MP3  ·  M4A  ·  FLAC  ·  OGG  ·  WEBM</span>
+      </a>
+      <div class="cn-foot">
+        <span>Onrecord</span>
+        <span>Sample dialogue from the AMI Meeting Corpus, CC BY 4.0</span>
+        <span>[What happens to uploads: wording from the backend team]</span>
+      </div>
+    </section>
+  </div>
+
+  <header class="cn-head">
+    <a href="#top"><span class="rd" aria-hidden="true"></span>Onrecord</a>
+    <a class="up" href="/app.html">Upload</a>
+  </header>
+
+  <div class="cn-pre" data-k="pre" data-s="load" role="status">
+    <span><span class="rd" aria-hidden="true"></span>Onrecord</span>
+    <div class="cn-bar"><i data-k="bar"></i></div>
+  </div>
+</div>
+<script type="module" src="/src/landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "onrecord-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "mock": "node mock/api.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "pages:dev": "wrangler pages dev dist",
+    "deploy": "vite build && wrangler pages deploy dist --project-name onrecord"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4",
+    "wrangler": "^4.176.0"
+  }
+}
