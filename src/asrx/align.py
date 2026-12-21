@@ -46,8 +46,14 @@ class WordTiming:
 
 
 def word_tokens(word: str, dictionary: dict[str, int], skip: tuple[str, ...] = ("-", "|")) -> list[int]:
-    """Token ids of the characters of ``word`` that the CTC model knows."""
-    return [dictionary[c] for c in word.upper() if c in dictionary and c not in skip]
+    """Token ids of the characters of ``word`` that the CTC model knows (tried as written, then uppercased:
+    the torchaudio English model knows only capitals)."""
+    out = []
+    for c in word:
+        key = c if c in dictionary else c.upper()
+        if key in dictionary and key not in skip:
+            out.append(dictionary[key])
+    return out
 
 
 def _fill_unaligned(timings: list[WordTiming | None], words: list[str], chunk_start: float,
@@ -109,24 +115,44 @@ def align_words(log_probs: torch.Tensor, frame_s: float, words: list[str], dicti
 
 
 class CTCAligner:
-    """wav2vec2 CTC model from a torchaudio pipeline bundle."""
+    """wav2vec2 CTC model: a torchaudio pipeline bundle name (e.g. ``WAV2VEC2_ASR_BASE_960H``) or a Hugging Face
+    ``Wav2Vec2ForCTC`` repo id containing a '/' (e.g. ``jonatasgrosman/wav2vec2-large-xlsr-53-arabic``). For a
+    Hugging Face model the CTC blank is the tokenizer's pad token and the word delimiter is '|'."""
 
     def __init__(self, bundle: str = "WAV2VEC2_ASR_BASE_960H", device: str | torch.device = "cpu") -> None:
+        self.device = torch.device(device)
+        self.bundle = bundle
+        self.processor = None
+        if "/" in bundle:
+            from transformers import AutoProcessor, Wav2Vec2ForCTC
+
+            self.processor = AutoProcessor.from_pretrained(bundle)
+            if self.processor.feature_extractor.sampling_rate != SAMPLE_RATE:
+                raise ValueError(f"{bundle} expects {self.processor.feature_extractor.sampling_rate} Hz audio")
+            # use_safetensors=False: for a .bin-only repo (like the Arabic aligner) transformers otherwise starts a
+            # background thread that asks the Hub for a safetensors conversion and can block interpreter exit.
+            self.model = Wav2Vec2ForCTC.from_pretrained(bundle, use_safetensors=False).to(self.device).eval()
+            self.dictionary = dict(self.processor.tokenizer.get_vocab())
+            self.blank = int(self.processor.tokenizer.pad_token_id)
+            return
         b = getattr(torchaudio.pipelines, bundle)
         if b.sample_rate != SAMPLE_RATE:
             raise ValueError(f"{bundle} expects {b.sample_rate} Hz audio")
-        self.device = torch.device(device)
         self.model = b.get_model().to(self.device).eval()
         labels = b.get_labels()
         self.dictionary = {c: i for i, c in enumerate(labels)}
         self.blank = 0
-        self.bundle = bundle
 
     @torch.inference_mode()
     def emissions(self, audio: np.ndarray) -> tuple[torch.Tensor, float]:
         """``(frames, classes)`` log-probabilities on CPU and the seconds per frame."""
-        wave = torch.from_numpy(audio.astype(np.float32))[None].to(self.device)
-        logits, _ = self.model(wave)
+        if self.processor is not None:
+            values = self.processor.feature_extractor(audio.astype(np.float32), sampling_rate=SAMPLE_RATE,
+                                                      return_tensors="pt").input_values.to(self.device)
+            logits = self.model(values).logits
+        else:
+            wave = torch.from_numpy(audio.astype(np.float32))[None].to(self.device)
+            logits, _ = self.model(wave)
         log_probs = torch.log_softmax(logits[0].float(), dim=-1).cpu()
         return log_probs, len(audio) / SAMPLE_RATE / log_probs.shape[0]
 
