@@ -2,7 +2,7 @@
 
 Our own implementation of the **WhisperX** long-form speech recognition pipeline
 (Bain et al., *WhisperX: Time-Accurate Speech Transcription of Long-Form Audio*, INTERSPEECH 2023),
-with Whisper-small fine-tuned for **English** (AMI Meeting Corpus) and **Arabic** (Mozilla Common Voice).
+with Whisper-small fine-tuned for **English** (AMI Meeting Corpus) and **Arabic** (SADA 2022 Saudi broadcast speech + MGB-3 Egyptian; in progress).
 
 ```
 audio (16 kHz) → VAD frame scores (pyannote) → Cut & Merge (≤30 s chunks)
@@ -375,7 +375,7 @@ baselines as in the tables above.
 
 | Path | Contents |
 |---|---|
-| `configs/` | all hyperparameters and paths (`en_ami.yaml`, `ar_cv.yaml`) |
+| `configs/` | all hyperparameters and paths (`en_ami.yaml`, `ar_sada.yaml`) |
 | `src/asrx/` | the package: data, text normalization, features, VAD, Cut & Merge, decoding, alignment, diarization, evaluation |
 | `scripts/` | command-line entry points (see `scripts/README.md`) |
 | `notebooks/` | Kaggle/Colab notebooks for training and evaluation |
