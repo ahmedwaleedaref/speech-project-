@@ -171,10 +171,11 @@ class WhisperTranscriber:
             sub_enc = copy.copy(encoded)
             sub_enc["last_hidden_state"] = encoded.last_hidden_state.index_select(0, idx)
             gc = self.generation_config(1, max_new_tokens)
-            gc.do_sample, gc.temperature = True, temperature
             torch.manual_seed(guard.seed + int(round(temperature * 100)))
+            # Whisper's generate() sets do_sample from its own ``temperature`` argument (greedy when it is None)
+            # and ignores the temperature on the generation config, so it must be passed here.
             seqs = self._strip_prefix(self.model.generate(input_features=sub_feats, encoder_outputs=sub_enc,
-                                                          generation_config=gc))
+                                                          generation_config=gc, temperature=temperature))
             texts = self.processor.batch_decode(seqs, skip_special_tokens=True)
             logprobs, counts = self._score(sub_enc, seqs)
             still = []
