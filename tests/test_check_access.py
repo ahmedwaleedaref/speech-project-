@@ -22,13 +22,45 @@ def test_missing_token():
     assert account is None and "not set" in problems[0]
 
 
-def test_invalid_token(monkeypatch):
+def _http_error(status):
+    exc = RuntimeError(f"HTTP {status}")
+    exc.response = type("R", (), {"status_code": status})()
+    return exc
+
+
+def test_rejected_token(monkeypatch):
     def bad(token):
-        raise RuntimeError("401")
+        raise _http_error(401)
 
     monkeypatch.setattr(huggingface_hub, "whoami", bad)
     account, problems = ca.check(token="hf_bad")
-    assert account is None and "not valid" in problems[0]
+    assert account is None and "rejected" in problems[0] and "401" in problems[0]
+
+
+def test_rate_limited_whoami_still_checks_the_models(monkeypatch):
+    # Colab shares IPs, so whoami can answer 429 for a perfectly good token.
+    checked = []
+
+    def limited(token):
+        raise _http_error(429)
+
+    monkeypatch.setattr(huggingface_hub, "whoami", limited)
+    monkeypatch.setattr(huggingface_hub, "auth_check", lambda m, token: checked.append(m))
+    account, problems = ca.check(token="hf_good")
+    assert account is None and problems == [] and checked == list(ca.GATED_MODELS)
+
+
+def test_secret_pasted_with_name_or_quotes(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(huggingface_hub, "whoami", lambda token: seen.setdefault("t", token) and {"name": "x"})
+    monkeypatch.setattr(huggingface_hub, "auth_check", lambda m, token: None)
+    ca.check(token=' HF_TOKEN="hf_abc" ')
+    assert seen["t"] == "hf_abc"
+
+
+def test_value_that_is_not_a_token():
+    account, problems = ca.check(token="my token")
+    assert account is None and "start with hf_" in problems[0]
 
 
 def test_valid_token_without_access_names_the_page_and_account(monkeypatch):
