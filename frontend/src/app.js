@@ -292,7 +292,8 @@ function renderResult() {
       <p class="txt" dir="auto">${body}</p></div>`;
   }).join('');
   const nSp = d.speakers.length;
-  const summary = [rtl ? 'العربية' : 'English', ms(D), nSp ? `${nSp} speaker${nSp > 1 ? 's' : ''}` : null, `${d.words.length} words`].filter(Boolean).join('  ·  ');
+  // <bdi> isolates the Arabic label: otherwise the numbers after it join its right-to-left run and the line reverses.
+  const summary = [rtl ? '<bdi lang="ar">العربية</bdi>' : 'English', ms(D), nSp ? `${nSp} speaker${nSp > 1 ? 's' : ''}` : null, `${d.words.length} words`].filter(Boolean).join('  ·  ');
   viewEl.innerHTML = `
     <div class="res-top">
       <div><div class="fname" style="margin-bottom:14px">${summary}</div><h1 class="cd">${esc(f.name)}</h1></div>

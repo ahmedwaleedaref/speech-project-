@@ -319,7 +319,13 @@ async def lifespan(_app: FastAPI):
     preload_env = os.environ.get("PRELOAD", "en")
     for lang in [x.strip() for x in preload_env.split(",") if x.strip()]:
         if lang in _configs and asr_model(lang):
-            pipeline_for(lang)
+            # One language failing to load (a download hiccup, say) must not take the others down: its first job
+            # tries again and reports the error on that job.
+            try:
+                pipeline_for(lang)
+            except Exception as exc:  # noqa: BLE001
+                print(f"PRELOAD: could not load '{lang}' ({type(exc).__name__}: {exc}); it will load on first use.",
+                      flush=True)
     try:
         yield
     finally:

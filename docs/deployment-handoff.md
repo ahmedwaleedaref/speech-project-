@@ -9,7 +9,7 @@ Short version:
 - The English pipeline works.
 - There is no API server and no frontend in the repo yet. You add the server (complete code in Appendix A; it was run
   locally against the real English model).
-- Arabic is not published; the API answers 501 for it.
+- Arabic is published (`WalledExodia1/whisper-small-sada-ar`) and served beside English.
 
 ## 1. Overview
 
@@ -70,9 +70,9 @@ English (in use):
 
 The fine-tuned model: 10.1 % WER vs 19.7 % zero-shot on AMI IHM test segments.
 
-Arabic (planned, not published): ASR `WalledExodia1/whisper-small-sada-ar` (not yet on HF; training data CC BY-NC-SA
-4.0, so non-commercial); alignment `jonatasgrosman/wav2vec2-large-xlsr-53-arabic` (needs `CTCAligner` support for HF
-models, being added in the Arabic work); VAD and diarization as English. Until published, the API answers 501.
+Arabic (published): ASR `WalledExodia1/whisper-small-sada-ar` (public on HF; training data CC BY-NC-SA 4.0, so
+non-commercial); alignment `jonatasgrosman/wav2vec2-large-xlsr-53-arabic` (Hugging Face `Wav2Vec2ForCTC` in
+`CTCAligner`); VAD and diarization as English. A language whose `hub_repo` is null still answers 501.
 
 ## 4. Colab setup (cells)
 
@@ -144,7 +144,7 @@ Errors: 400 language not in en/ar · 404 unknown job (in memory, lost on restart
 - Smoke test: `curl $API/health`; submit `sample.wav` with `language=en`, poll the job; `language=ar` → 501.
 - Colab: at most 12 h per session (24 h on Pro+), idle VMs are deleted, quick-tunnel hostname changes every start,
   at most 200 in-flight requests, no SSE. A named tunnel (`cloudflared tunnel run --token <TUNNEL_TOKEN>`) gives a
-  stable hostname. Cold start downloads about 1.4 GB of English models.
+  stable hostname. Cold start downloads about 3.6 GB of English and Arabic models.
 - Troubleshooting: gated-model errors → accept conditions on the named repo and restart; MPL backend → `MPLBACKEND=Agg`;
   `ModuleNotFoundError: asrx` in the kernel → run as subprocess; CORS → exact origin in `ALLOWED_ORIGINS`;
   530/1033 → tunnel down, restart it; 413 → compress or split; OOM → restart, lower `MAX_DURATION_S` or

@@ -1,7 +1,7 @@
-// A realistic three-speaker meeting in the backend's result shape (docs/deployment-handoff.md §5).
+// Realistic three-speaker meetings, English and Arabic, in the backend's result shape (docs/deployment-handoff.md §5).
 // Used by "Use the sample meeting" and by the mock API, so the UI can be built and demoed without a GPU.
 
-const SCRIPT = [
+const SCRIPT_EN = [
   [0, 'Okay, let us start. Three things today: the launch date, the budget for the pilot, and who signs off on the vendor contract.'],
   [1, 'Before the date, can I give the update on the pilot? It changes the budget conversation.'],
   [0, 'Go ahead.'],
@@ -34,14 +34,40 @@ const SCRIPT = [
   [0, 'Fine. Same time next week. Thank you, everyone.'],
 ];
 
+const SCRIPT_AR = [
+  [0, 'طيب، نبدأ. عندنا ثلاث نقاط اليوم: موعد الإطلاق، وميزانية التجربة، ومن يوقّع عقد المورّد.'],
+  [1, 'قبل الموعد، ممكن أعطيكم آخر أخبار التجربة؟ لأنها تغيّر نقاش الميزانية.'],
+  [0, 'تفضّل.'],
+  [1, 'جرّبناها مع قسمين لمدة ثلاثة أسابيع. الاستخدام كان ثابتًا في الأول، وقلّ في الثاني بعد الأسبوع الأول.'],
+  [2, 'نعرف ليش قلّ؟'],
+  [1, 'غالبًا بسبب التعريف بالخدمة. الناس ما عرفوا وين يلقون التسجيلات بعد الاجتماع، فتوقفوا عن رفعها.'],
+  [2, 'هذا سهل نحلّه. لو الرابط يوصل مع دعوة التقويم، ما أحد يحتاج يدوّر عليه.'],
+  [0, 'ممتاز. نكتبها كمهمة. مين يتولاها؟'],
+  [2, 'أنا آخذها. أكلّم فريق التقويم هالأسبوع وأرجع لكم بموعد.'],
+  [0, 'شكرًا. الحين موعد الإطلاق. قلنا أول مارس. هل ما زال واقعيًا؟'],
+  [1, 'واقعي إذا انوقّع العقد قبل نهاية الشهر. إذا تأخّر، يتأخّر مارس معه.'],
+  [0, 'تمام. إذا الموعد ثابت بشرط التوقيع، ننتقل للميزانية.'],
+  [1, 'التجربة صرفت أقل من المتوقع، تقريبًا الثلثين من المبلغ المخصص.'],
+  [2, 'نقدر نخلي الباقي للتدريب؟ هذي كانت المشكلة من البداية.'],
+  [0, 'تعجبني الفكرة. نربط الفلوس بالمشكلة اللي شفناها فعلًا. فيه اعتراض؟'],
+  [1, 'ما عندي اعتراض.'],
+  [0, 'إذن اتفقنا. نلتقي نفس الموعد الأسبوع الجاي. شكرًا للجميع.'],
+];
+
+const SCRIPTS = {
+  en: { script: SCRIPT_EN, model: 'WalledExodia1/whisper-small-ami-en' },
+  ar: { script: SCRIPT_AR, model: 'WalledExodia1/whisper-small-sada-ar' },
+};
+
 const pad = (n, w = 2) => String(Math.floor(n)).padStart(w, '0');
 const srtTime = (s) => `${pad(s / 3600)}:${pad((s % 3600) / 60)}:${pad(s % 60)},${pad(Math.round((s % 1) * 1000), 3)}`;
 
-export function sampleResult(duration = 376) {
+export function sampleResult(duration = 376, language = 'en') {
+  const { script, model } = SCRIPTS[language] || SCRIPTS.en;
   let t = 4.2;
   const words = [];
   const turns = [];
-  for (const [sp, text] of SCRIPT) {
+  for (const [sp, text] of script) {
     const speaker = `SPEAKER_0${sp}`;
     const start = t;
     const tw = [];
@@ -59,7 +85,7 @@ export function sampleResult(duration = 376) {
   for (const w of words) { w.start = r(w.start); w.end = r(w.end); }
   for (const tn of turns) { tn.start = r(tn.start); tn.end = r(tn.end); }
   return {
-    language: 'en', duration_s: duration, model_id: 'WalledExodia1/whisper-small-ami-en',
+    language: SCRIPTS[language] ? language : 'en', duration_s: duration, model_id: model,
     text: turns.map((x) => x.text).join(' '), turns, words,
     srt: turns.map((x, i) => `${i + 1}\n${srtTime(x.start)} --> ${srtTime(x.end)}\n${x.text}\n`).join('\n'),
     lines: turns.map((x) => `${x.speaker} [${x.start.toFixed(2)}–${x.end.toFixed(2)}]: ${x.text}`).join('\n') + '\n',

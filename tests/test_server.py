@@ -154,22 +154,24 @@ def test_health_shape_and_limits(client):
     assert isinstance(data["cuda"], bool)
     assert data["languages"]["en"]["status"] == "ready"
     assert data["languages"]["en"]["asr_model"] == "WalledExodia1/whisper-small-ami-en"
-    assert data["languages"]["ar"] == {"status": "not_published", "asr_model": None}
+    assert data["languages"]["ar"] == {"status": "available", "asr_model": "WalledExodia1/whisper-small-sada-ar"}
     assert data["limits"] == {"max_upload_mb": 95, "max_duration_s": 3600}
     assert data["queue_length"] == 0
 
 
-def test_error_codes_400_404_415_422_501(client):
+def test_error_codes_400_404_415_422_501(client, monkeypatch):
     wav = _wav_bytes(1.0)
 
     # 400: unsupported language code
     r = client.post("/v1/transcribe", files={"file": ("a.wav", wav, "audio/wav")}, data={"language": "fr"})
     assert r.status_code == 400
 
-    # 501: Arabic not published yet
+    # 501: a language whose hub_repo is null is not published
+    monkeypatch.setitem(srv._configs["ar"]["model"], "hub_repo", None)
     r = client.post("/v1/transcribe", files={"file": ("a.wav", wav, "audio/wav")}, data={"language": "ar"})
     assert r.status_code == 501
     assert "not published yet" in r.json()["detail"]
+    assert client.get("/health").json()["languages"]["ar"] == {"status": "not_published", "asr_model": None}
 
     # 404: unknown job id
     r = client.get("/v1/jobs/does-not-exist")
@@ -362,3 +364,13 @@ def test_colab_notebook_is_valid_json():
     for needle in ("app.server:app", "cloudflared", "/api/backend", "REGISTER_SECRET", "proxyPort", "ffprobe",
                    "User-Agent"):
         assert needle in script
+
+
+def test_arabic_job_uses_the_arabic_pipeline(client):
+    srv._pipelines["ar"] = FakePipeline()
+    r = client.post("/v1/transcribe", files={"file": ("a.wav", _wav_bytes(1.0), "audio/wav")}, data={"language": "ar"})
+    assert r.status_code == 202
+    done = _wait_job(client, r.json()["job_id"])
+    assert done["status"] == "done"
+    assert done["result"]["language"] == "ar"
+    assert client.get("/health").json()["languages"]["ar"]["status"] == "ready"
