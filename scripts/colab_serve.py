@@ -35,6 +35,9 @@ TUNNEL_RE = re.compile(r"https://[-a-z0-9]+\.trycloudflare\.com")
 # Colab ships its own CUDA build of PyTorch; installing the repo's pins over it breaks CUDA (DESIGN.md decision 7).
 KEEP_COLAB = re.compile(r"^(#|torch==|torchaudio==|torchvision==|torchcodec==|triton==|nvidia-|cuda-|setuptools==|"
                         r"pip==|wheel==)")
+# The languages this Colab serves, with their configs (the same map as app/server.py's LANGUAGE_CONFIGS). A language
+# whose config has no model.hub_repo is skipped: nothing to download, and the server answers 501 for it.
+LANGUAGES = {"en": "configs/en_ami.yaml", "ar": "configs/ar_sada.yaml"}
 
 
 # ───────────────────────── small helpers ─────────────────────────
@@ -166,11 +169,16 @@ def setup(use_drive_cache: bool = False, drive_cache_dir: str = "/content/drive/
     if predownload:
         # A fresh process: the editable install isn't importable in the running kernel, and pyannote breaks on
         # Colab's inline matplotlib backend.
+        # Both languages are downloaded here, so the first Arabic recording doesn't wait for ~2 GB of models.
         code = ("import os\nfrom asrx.config import load_config\nfrom asrx.pipeline import WhisperXPipeline\n"
-                "cfg = load_config('configs/en_ami.yaml')\n"
-                "model_id = cfg['model'].get('hub_repo') or cfg['model']['base']\n"
-                "print('Downloading models for', model_id, flush=True)\n"
-                "WhisperXPipeline(cfg, model_id=model_id, token=os.environ.get('HF_TOKEN')).load_models()\n"
+                f"for lang, path in {LANGUAGES!r}.items():\n"
+                "    cfg = load_config(path)\n"
+                "    model_id = cfg['model'].get('hub_repo')\n"
+                "    if not model_id:\n"
+                "        print(f'{lang}: no published model, skipped', flush=True)\n"
+                "        continue\n"
+                "    print(f'{lang}: downloading models for', model_id, flush=True)\n"
+                "    WhisperXPipeline(cfg, model_id=model_id, token=os.environ.get('HF_TOKEN')).load_models()\n"
                 "print('Models ready.')\n")
         _run([sys.executable, "-c", code], env={**os.environ, "MPLBACKEND": "Agg", "PYTHONUNBUFFERED": "1"})
 
@@ -181,7 +189,7 @@ def start_server(port: int, site_url: str, allowed_origins: str = "", allowed_or
                  asrx_overrides: str = "", wait_s: int = 300) -> dict:
     _stop("uvicorn app.server:app")
     time.sleep(1)
-    env = {**os.environ, "MPLBACKEND": "Agg", "PYTHONUNBUFFERED": "1", "PRELOAD": "en",
+    env = {**os.environ, "MPLBACKEND": "Agg", "PYTHONUNBUFFERED": "1", "PRELOAD": ",".join(LANGUAGES),
            "ALLOWED_ORIGINS": ",".join(origins(site_url, allowed_origins)),
            "ALLOWED_ORIGIN_REGEX": allowed_origin_regex.strip(), "ASRX_OVERRIDES": asrx_overrides.strip()}
     log = open(SERVER_LOG, "w")

@@ -41,5 +41,6 @@ answers `/health`, and `DELETE` when it shuts down. Add the Pages domain to the 
 
 ## Arabic
 
-The language switch reads `/health` → `languages.ar.status`. While it is `not_published`, Arabic shows "Soon"
-and can't be chosen. When the Arabic model is published on the backend, it turns on with no change here.
+The language switch reads `/health` → `languages.ar.status`. The backend serves Arabic
+(`WalledExodia1/whisper-small-sada-ar`), so it reports `available`/`ready` and Arabic can be chosen; Arabic transcripts
+render right to left. If a backend ever reports `not_published`, Arabic shows "Soon" and can't be chosen.

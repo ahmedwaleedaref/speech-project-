@@ -58,8 +58,7 @@ model:
   zero_shot_baselines: [openai/whisper-small]
   smoke_test: openai/whisper-tiny
   # hub_repo = the published model the API serves; null means "not published" (the API answers 501 for Arabic).
-  # Set it to push_repo after scripts/push_model.py has pushed the trained model.
-  hub_repo: null
+  hub_repo: WalledExodia1/whisper-small-sada-ar   # fine-tuned on the SADA sample + MGB-3; public on the Hub
   push_repo: WalledExodia1/whisper-small-sada-ar   # where push_model.py pushes; also names the saved model
   name_suffix: sada-ar         # fine-tuned model name for other bases: <base>-sada-ar
   hub_private: true

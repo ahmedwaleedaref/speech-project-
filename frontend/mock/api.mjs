@@ -31,7 +31,7 @@ function run(job) {
     if (i > 0) job.stages_done.push(STAGES[i - 1][0]);
     if (i >= STAGES.length) {
       job.stage = null; job.status = 'done'; job.finished_at = Date.now() / 1000;
-      const r = sampleResult(Math.round(job.duration_s));
+      const r = sampleResult(Math.round(job.duration_s), job.language);
       job.result = process.env.MOCK_SILENT ? { ...r, text: '', words: [], turns: [], srt: '', lines: '' } : r;
       return;
     }
