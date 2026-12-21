@@ -50,3 +50,41 @@ def test_whisper_tiny_sequential_longform():
     assert all(s["start"] <= s["end"] for s in segs)
     assert all(a["start"] <= b["start"] for a, b in zip(segs, segs[1:]))
     assert segs[-1]["end"] <= len(audio) / 16000 + 1.0
+
+
+def test_compression_ratio_flags_loops():
+    from asrx.transcribe import compression_ratio
+
+    assert compression_ratio("") == 0.0
+    assert compression_ratio("the meeting starts at nine") < 2.4
+    assert compression_ratio("يعني " * 40) > 3.0
+
+
+def test_loop_guard_from_config():
+    from asrx.transcribe import LoopGuard
+
+    assert LoopGuard.from_config(None) is None
+    assert LoopGuard.from_config({"enabled": False, "compression_ratio_threshold": 3.0}) is None
+    g = LoopGuard.from_config({"enabled": True, "compression_ratio_threshold": 3.0, "temperatures": [0.5, 1]})
+    assert g == LoopGuard(threshold=3.0, temperatures=(0.5, 1.0), seed=0)
+
+
+@pytest.mark.network
+def test_loop_guard_redecodes_flagged_items_reproducibly():
+    """Threshold -1 flags every output, so every temperature runs; results never get more repetitive."""
+    from asrx.transcribe import LoopGuard, WhisperTranscriber, compression_ratio
+
+    sr = 16000
+    t = np.arange(3 * sr) / sr
+    audios = [(0.1 * np.sin(2 * np.pi * f * t)).astype(np.float32) for f in (220, 440, 660)]
+    plain = WhisperTranscriber("openai/whisper-tiny", device="cpu").transcribe_batch(audios, max_new_tokens=40)
+    guarded = WhisperTranscriber("openai/whisper-tiny", device="cpu",
+                                 loop_guard=LoopGuard(threshold=-1.0, temperatures=(0.6, 1.0), seed=3))
+    a = guarded.transcribe_batch(audios, max_new_tokens=40)
+    b = guarded.transcribe_batch(audios, max_new_tokens=40)
+    assert len(a) == len(audios)
+    assert [x.text for x in a] == [x.text for x in b]
+    for p, g in zip(plain, a):
+        assert compression_ratio(g.text) <= compression_ratio(p.text)
+        assert g.fallback_temperature in (None, 0.6, 1.0)
+        assert (g.fallback_temperature is None) == (g.text == p.text and g.n_tokens == p.n_tokens)
