@@ -1,12 +1,12 @@
 body{margin:0;background:#000}
 a{color:inherit}a:hover{color:inherit}
-.cn{--fg:#EDEDED;--dim:rgba(237,237,237,.5);position:relative;width:100vw;height:100vh;overflow:hidden;background:#000;color:var(--fg);container:cn / size;font-family:"Archivo",system-ui,sans-serif;font-weight:300;-webkit-font-smoothing:antialiased}
+.cn{--fg:#EDEDED;--dim:rgba(237,237,237,.62);position:relative;width:100vw;height:100vh;overflow:hidden;background:#000;color:var(--fg);container:cn / size;font-family:"Archivo",system-ui,sans-serif;font-weight:300;-webkit-font-smoothing:antialiased}
 .cn *{box-sizing:border-box}
 .cn :focus-visible{outline:1px solid var(--fg);outline-offset:6px}
 .cd{font-family:"Archivo",sans-serif;font-stretch:66%;text-transform:uppercase;letter-spacing:-.005em}
 .cn-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;outline:none}
 .cn-scroll::-webkit-scrollbar{display:none}
-.cn-story{position:relative;height:520cqh}
+.cn-story{position:relative;height:365cqh}
 .rd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#E5402F;margin-right:12px;animation:cn-breathe 4s ease-in-out infinite}
 @keyframes cn-breathe{0%,100%{opacity:1}50%{opacity:.35}}
 .cn-stage{position:sticky;top:0;height:100cqh;overflow:hidden;background:#000}
@@ -17,17 +17,16 @@ a{color:inherit}a:hover{color:inherit}
 .cn-vig{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0) 45%)}
 .cn-gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cn-title{position:absolute;left:0;right:0;top:34%;margin:0;pointer-events:none;text-align:center;text-transform:none}
-.cn-title h1{margin:0;font-family:"Archivo",sans-serif;font-stretch:125%;font-weight:200;font-size:clamp(22px,2.6cqw,44px);line-height:1;letter-spacing:.42em;text-transform:uppercase;color:#E6DFD3;mix-blend-mode:screen;text-shadow:0 0 40px rgba(0,0,0,.6)}
-.cn-title h1 span{display:block;padding-left:.42em}
-.cn-title h1 span i{display:inline-block;font-style:normal;opacity:0;filter:blur(8px);letter-spacing:.9em;margin-right:-.48em;transition:opacity 2.2s ease,filter 2.2s ease,letter-spacing 2.6s cubic-bezier(.16,1,.3,1),margin 2.6s cubic-bezier(.16,1,.3,1)}
+.cn-title h1{margin:0;font-family:"Archivo",sans-serif;font-stretch:125%;font-weight:270;font-size:clamp(30px,3.7cqw,62px);line-height:1;letter-spacing:.3em;text-transform:uppercase;color:#E6DFD3;mix-blend-mode:screen;text-shadow:0 0 40px rgba(0,0,0,.6)}
+.cn-title h1 span{display:block;padding-left:.3em}
+.cn-title h1 span i{display:inline-block;font-style:normal;opacity:0;filter:blur(8px);letter-spacing:.7em;margin-right:-.4em;transition:opacity 2.2s ease,filter 2.2s ease,letter-spacing 2.6s cubic-bezier(.16,1,.3,1),margin 2.6s cubic-bezier(.16,1,.3,1)}
 .cn-title h1 span+span{margin-top:.9em}
 .cn-title h1 span+span i{transition-delay:.35s}
 .cn-title .rule{display:block;width:1px;height:46px;margin:26px auto;background:linear-gradient(rgba(230,223,211,0),rgba(230,223,211,.5),rgba(230,223,211,0));opacity:0;transition:opacity 2s ease .6s}
-.cn-title p{margin:0;font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(230,223,211,.5);opacity:0;transition:opacity 1.6s ease 1.2s}
+.cn-title p{margin:0;font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(230,223,211,.72);opacity:0;transition:opacity 1.6s ease 1.2s}
 .cn[data-intro="1"] .cn-title h1 i{opacity:1;filter:none;letter-spacing:inherit;margin-right:0}
 .cn[data-intro="1"] .cn-title .rule,.cn[data-intro="1"] .cn-title p{opacity:1}
-.cn-film{transform-origin:50% 45%;will-change:transform}
-.cn-cue{position:absolute;left:50%;bottom:5cqh;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;color:rgba(230,223,211,.45);opacity:0;transition:opacity 1.4s ease 2s}
+.cn-cue{position:absolute;left:50%;bottom:5cqh;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;color:rgba(230,223,211,.66);opacity:0;transition:opacity 1.4s ease 2s}
 .cn[data-intro="1"] .cn-cue{opacity:1}
 .cn-cue i{position:relative;display:block;width:1px;height:56px;background:rgba(230,223,211,.14);overflow:hidden}
 .cn-cue i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:linear-gradient(rgba(230,223,211,0),#E6DFD3);animation:cn-drip 2.4s cubic-bezier(.65,0,.35,1) infinite}
@@ -35,6 +34,8 @@ a{color:inherit}a:hover{color:inherit}
 @media (prefers-reduced-motion: reduce){.cn-cue i::after{animation:none}}
 .cn-vig{background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(0,0,0,0) 0%,rgba(0,0,0,.35) 70%,rgba(0,0,0,.8) 100%),linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0) 35%)!important}
 .cn-line{position:absolute;left:0;right:0;bottom:12cqh;margin:0;text-align:center;font-weight:400;font-size:clamp(18px,1.7cqw,26px);letter-spacing:.22em;opacity:0;pointer-events:none}
+.cn-line span{display:block}
+.cn-line span+span{margin-top:.6em;opacity:0;color:#E6DFD3}
 .cn-subs{position:absolute;left:12cqw;right:12cqw;bottom:13cqh;display:flex;flex-direction:column;gap:22px;pointer-events:none}
 .cn-sub b{white-space:nowrap;letter-spacing:.1em!important;font-size:12px!important}
 .cn-sub{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:baseline;opacity:0}
@@ -46,13 +47,17 @@ a{color:inherit}a:hover{color:inherit}
 .cn-head a.up{color:var(--dim);transition:color .3s}
 .cn-head a.up:hover{color:var(--fg)}
 .cn-sec{position:relative;background:#000}
-.cn-card{min-height:100cqh;display:flex;flex-direction:column;justify-content:center;padding:0 6cqw}
+/* The four steps share one screen, side by side, and arrive one after another. */
+.cn-steps{min-height:100cqh;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4cqw;align-content:center;padding:0 6cqw}
+.cn-card{display:flex;flex-direction:column;border-top:1px solid rgba(237,237,237,.16);padding-top:28px}
 .cn-card .n{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.32em;color:var(--dim);margin:0 0 18px}
-.cn-card h2{margin:0;font-weight:500;font-size:clamp(56px,10cqw,170px);line-height:.86}
-.cn-card p{margin:26px 0 0;max-width:30em;font-size:17px;line-height:1.6;color:var(--dim)}
-.cn-card>*{opacity:0;transform:translateY(24px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.16,1,.3,1)}
-.cn-card[data-in="1"]>*{opacity:1;transform:none}
-.cn-card[data-in="1"] p{transition-delay:.2s}
+.cn-card h2{margin:0;font-weight:500;font-size:clamp(40px,4.6cqw,84px);line-height:.9}
+.cn-card p{margin:22px 0 0;max-width:22em;font-size:16px;line-height:1.6;color:var(--dim)}
+.cn-card{opacity:0;transform:translateY(24px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.16,1,.3,1)}
+.cn-steps[data-in="1"] .cn-card{opacity:1;transform:none}
+.cn-steps .cn-card:nth-child(2){transition-delay:.12s}
+.cn-steps .cn-card:nth-child(3){transition-delay:.24s}
+.cn-steps .cn-card:nth-child(4){transition-delay:.36s}
 .cn-end{min-height:100cqh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 6cqw}
 .cn-drop{display:inline-flex;flex-direction:column;align-items:center;gap:18px;text-decoration:none;padding:40px 60px}
 .cn-drop strong{font-family:"Archivo",sans-serif;font-stretch:66%;font-weight:500;font-size:clamp(48px,7.5cqw,128px);line-height:.9;text-transform:uppercase;border-bottom:1px solid rgba(237,237,237,.25);padding-bottom:14px;transition:border-color .4s}
@@ -66,10 +71,16 @@ a{color:inherit}a:hover{color:inherit}
 .cn-pre span{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.42em;color:var(--dim);text-transform:uppercase}
 .cn-bar{width:160px;height:1px;background:rgba(237,237,237,.14)}
 .cn-bar i{display:block;height:1px;width:0;background:var(--fg);transition:width .3s linear}
-@media (prefers-reduced-motion: reduce){.cn-title h1 span i,.cn-card>*{transition:none}}
+@media (prefers-reduced-motion: reduce){.cn-title h1 span i,.cn-card{transition:none}}
+@container cn (max-width: 1000px){
+  .cn-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 6cqw}
+}
 @container cn (max-width: 720px){
   .cn-title{left:16px;right:16px;top:38%}
-  .cn-title h1{font-size:5.6cqw;letter-spacing:.3em}
+  .cn-title h1{font-size:7cqw;letter-spacing:.24em}
+  .cn-steps{grid-template-columns:1fr;gap:34px;padding:12cqh 22px}
+  .cn-card h2{font-size:12cqw}
+  .cn-card p{margin-top:12px;font-size:15px}
   .cn-line{left:22px;right:22px;font-size:15px;letter-spacing:.16em}
   .cn-subs{left:22px;right:22px}
   .cn-sub{grid-template-columns:1fr;gap:4px}

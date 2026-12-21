@@ -130,7 +130,7 @@ class Landing extends Mini {
     function q(k) { return root.querySelector('[data-k="' + k + '"]'); }
     function qa(k) { return Array.prototype.slice.call(root.querySelectorAll('[data-k="' + k + '"]')); }
     var E = this.E = { scroll: q('scroll'), stage: q('stage'), video: q('video'), stills: [q('still0'), q('still1'), q('still2')], gl: q('gl'),
-      film: q('film'), cue: q('cue'), title: q('title'), lines: [q('line0'), q('line1'), q('line2'), q('line3')], subs: qa('sub'), cards: qa('card'), pre: q('pre'), bar: q('bar') };
+      film: q('film'), cue: q('cue'), title: q('title'), lines: [q('line0'), q('line1')], answer: q('answer'), subs: qa('sub'), steps: q('steps'), pre: q('pre'), bar: q('bar') };
     E.scroll.tabIndex = 0;
     var ring = (typeof RING !== 'undefined' && RING) ? RING.slice() : null;
     this.focusSrc = ring;
@@ -208,16 +208,32 @@ class Landing extends Mini {
     return r;
   }
 
+  // The film plays forward instead of jumping frame to frame: seeking on every scroll step makes the decoder
+  // stutter, so it chases the scroll position with a playback rate, and only seeks when going backwards.
+  followFilm(v, fidx, dt) {
+    this.ff = this.ff == null ? fidx : this.ff + (fidx - this.ff) * Math.min(1, dt * 6);
+    var tg = (this.ff + 0.5) / 24, d = tg - v.currentTime;
+    if (d > 0.05 && d < 2.5) {
+      v.playbackRate = cnClamp(d * 3, 0.25, 4);
+      if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    } else {
+      if (!v.paused) v.pause();
+      if (Math.abs(d) > 0.05 && !v.seeking) { try { v.currentTime = tg; } catch (e) {} }
+    }
+  }
+
   tick(now) {
     var E = this.E, W = this.W, H = this.H; if (!W || !H) return;
     var still = this.isStill(), t = still ? 0 : (now - this.t0) / 1000;
+    var dt = Math.min(0.1, (now - (this.lastNow || now)) / 1000); this.lastNow = now;
     var st = E.scroll.scrollTop, s = st / H;
-    var fp = cnClamp((s - 0.05) / 2.0, 0, 1), si = fp < 0.34 ? 0 : (fp < 0.72 ? 1 : 2);
+    // Timeline in screens scrolled: one screen of film, then the dot sequence, then the steps and the call to action.
+    var fp = cnClamp((s - 0.05) / 1.0, 0, 1), si = fp < 0.34 ? 0 : (fp < 0.72 ? 1 : 2);
     var fidx = still ? [0, 191, 382][si] : Math.round(this.frameAt(fp));
     var rect = this.rectFor(fidx);
     var A, B, C, D, G, EE;
-    if (still) { A = s >= 2.05 ? 1 : 0; B = 0; C = 0; D = s >= 3.05 ? 1 : 0; G = s >= 3.4 ? 1 : 0; EE = G; }
-    else { A = cnSmooth(2.05, 2.35, s); B = cnSmooth(2.4, 2.65, s); C = cnSmooth(2.65, 2.95, s); D = cnSmooth(3.05, 3.35, s); G = cnSmooth(3.4, 3.75, s); EE = cnSmooth(3.95, 4.2, s); }
+    if (still) { A = s >= 1.1 ? 1 : 0; B = 0; C = 0; D = s >= 1.75 ? 1 : 0; G = s >= 2.0 ? 1 : 0; EE = G; }
+    else { A = cnSmooth(1.1, 1.3, s); B = cnSmooth(1.3, 1.45, s); C = cnSmooth(1.45, 1.65, s); D = cnSmooth(1.75, 1.95, s); G = cnSmooth(2.0, 2.25, s); EE = cnSmooth(2.45, 2.65, s); }
     this.wavesOn = !still && A > 0.6 && G < 0.3;
     var v = E.video;
     if (still || !this.G) {
@@ -227,38 +243,33 @@ class Landing extends Mini {
     } else {
       v.style.opacity = (1 - A).toFixed(3);
     }
-    if (!still && A < 1 && v.readyState >= 1) {
-      var tg = (fidx + 0.5) / 24;
-      if (!v.seeking && Math.abs(v.currentTime - tg) > 0.02) { try { v.currentTime = tg; } catch (e) {} }
-    }
+    if (!still && A < 1 && v.readyState >= 1) this.followFilm(v, fidx, dt);
+    else if (!v.paused) v.pause();
     var ho = 1 - cnSmooth(0.08, 0.4, s);
-    // the room breathes while you wait: a slow push-in that hands back to the scroll as soon as you move
-    var push = still ? 0 : (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 16)) * 0.055 * (1 - cnSmooth(0.02, 0.5, s));
-    E.film.style.transform = push > 0.0005 ? 'scale(' + (1 + push).toFixed(4) + ')' : '';
     E.cue.style.visibility = ho < 0.02 ? 'hidden' : 'visible'; E.cue.style.filter = 'opacity(' + ho.toFixed(3) + ')';
     E.title.style.opacity = ho.toFixed(3); E.title.style.transform = 'translateY(' + (-40 * (1 - ho)).toFixed(1) + 'px)';
-    var centers = [0.3, 0.57, 0.84];
-    for (var i = 0; i < 3; i++) {
-      var c0 = centers[i], o = cnSmooth(c0 - 0.12, c0 - 0.05, fp) * (i < 2 ? 1 - cnSmooth(c0 + 0.05, c0 + 0.12, fp) : 1 - A);
-      E.lines[i].style.opacity = o.toFixed(3); E.lines[i].style.letterSpacing = (0.22 + (1 - o) * 0.12).toFixed(3) + 'em';
-    }
-    var o3 = cnSmooth(2.5, 2.7, s) * (1 - cnSmooth(3.0, 3.2, s));
-    E.lines[3].style.opacity = o3.toFixed(3);
+    // One statement over the film; its answer ("Now they are.") arrives a beat later.
+    var o = cnSmooth(0.38, 0.5, s) * (1 - cnSmooth(0.9, 1.04, s));
+    E.lines[0].style.opacity = o.toFixed(3); E.lines[0].style.letterSpacing = (0.2 + (1 - o) * 0.1).toFixed(3) + 'em';
+    E.answer.style.opacity = cnSmooth(0.58, 0.7, s).toFixed(3);
+    var o3 = cnSmooth(1.4, 1.55, s) * (1 - cnSmooth(1.7, 1.85, s));
+    E.lines[1].style.opacity = o3.toFixed(3);
     E.subs.forEach(function (el, k) {
-      var so = cnSmooth(3.6 + k * 0.15, 3.75 + k * 0.15, s);
+      var so = cnSmooth(2.15 + k * 0.08, 2.25 + k * 0.08, s);
       el.style.opacity = so.toFixed(3); el.style.transform = 'translateY(' + ((1 - so) * 14).toFixed(1) + 'px)';
     });
-    if (s > 3.0 && s < 4.4) {
+    if (s > 1.7 && s < 2.9) {
       var sb = E.stage.getBoundingClientRect(), ys = [];
       E.subs.forEach(function (el) { var r = el.getBoundingClientRect(); ys.push(r.bottom - sb.top + 10); });
       var cr = E.subs[0].parentNode.getBoundingClientRect();
       this.lines = ys; this.lineX = [cr.left - sb.left, cr.right - sb.left];
     }
-    if (s > 3.8) {
-      var rb = this.root.getBoundingClientRect();
-      E.cards.forEach(function (c) { var r = c.getBoundingClientRect(), on = (r.top < rb.top + H * 0.7 && r.bottom > rb.top + H * 0.3) ? '1' : '0'; if (c.getAttribute('data-in') !== on) c.setAttribute('data-in', on); });
+    if (s > 2.3) {
+      var rb = this.root.getBoundingClientRect(), r = E.steps.getBoundingClientRect();
+      var on = (r.top < rb.top + H * 0.75 && r.bottom > rb.top + H * 0.25) ? '1' : '0';
+      if (E.steps.getAttribute('data-in') !== on) E.steps.setAttribute('data-in', on);
     }
-    if (!this.G || st > 5.3 * H) return;
+    if (!this.G || st > 3.7 * H) return;
     if (still) { var key = [A, D, G, W, H].join(','); if (key === this.key) return; this.key = key; }
     var mOn = (!still && now - this.mouse.t < 1500) ? 1 : 0;
     this.mouse.on += (mOn - this.mouse.on) * 0.08;
