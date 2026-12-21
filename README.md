@@ -2,7 +2,7 @@
 
 Our own implementation of the **WhisperX** long-form speech recognition pipeline
 (Bain et al., *WhisperX: Time-Accurate Speech Transcription of Long-Form Audio*, INTERSPEECH 2023),
-with Whisper-small fine-tuned for **English** (AMI Meeting Corpus) and **Arabic** (SADA 2022 Saudi broadcast speech + MGB-3 Egyptian; in progress).
+with Whisper-small fine-tuned for **English** (AMI Meeting Corpus) and **Arabic** (SADA 2022 Saudi broadcast speech + MGB-3 Egyptian).
 
 ```
 audio (16 kHz) → VAD frame scores (pyannote) → Cut & Merge (≤30 s chunks)
@@ -14,7 +14,7 @@ audio (16 kHz) → VAD frame scores (pyannote) → Cut & Merge (≤30 s chunks)
 
 The official `whisperx` package is used **only** as a reference baseline in evaluation; it is not a dependency of the pipeline.
 
-> Status: Phase 1 done (English data, normalization, zero-shot baselines). Phase 2 (the WhisperX pipeline) done: long-form results on the 16 AMI test meetings below. Phase 3 (fine-tuning whisper-small on AMI) done: 19.7 → 10.1 % WER on the IHM test segments, results below. See `DESIGN.md` for architecture and decisions.
+> Status: Phase 1 done (English data, normalization, zero-shot baselines). Phase 2 (the WhisperX pipeline) done: long-form results on the 16 AMI test meetings below. Phase 3 (fine-tuning whisper-small on AMI) done: 19.7 → 10.1 % WER on the IHM test segments, results below. Phase 5 (Arabic): whisper-small fine-tuned on 14.2 h of SADA + 4.2 h of MGB-3, 68.0 → 48.4 % WER on the SADA test segments and 62.3 → 39.3 % on MGB-3 test; the Arabic long-form run is still to come. See `DESIGN.md` for architecture and decisions.
 
 ## Setup
 
@@ -392,6 +392,158 @@ Sources: `20261220T204226Z_train_timing_whisper-small_bs16_gc1.json`, `20261220T
 `20261221T000259Z_shortform_whisper-small-ami-en_sdm_test_greedy_finetuned.json`, `20261221T000844Z_longform_B_whisper-small-ami-en_tau30_bs16.json`,
 `20261221T005258Z_error_analysis_whisper-small-ami-en_vs_whisper-small.json`, `20261221T000945Z_push_whisper-small-ami-en.json`;
 baselines as in the tables above.
+
+### Arabic (Phase 5)
+
+Short-form results only so far. The long-form pipeline on the full SADA test recordings and the loop-guard
+ablation (`--no-loop-guard`) are not run yet.
+
+**Data** (source: `20261221T032809Z_prepare_ar.json`). SADA 2022, official Kaggle release v23:
+
+| Split | Segments | Hours | Recordings | Shows |
+|---|---:|---:|---:|---:|
+| train | 241,834 | 417.63 | 4,358 | 64 |
+| valid | 5,139 | 9.17 | 89 | 25 |
+| test | 6,193 | 10.75 | 116 | 33 |
+
+No recording is in two splits, but 31 of the 33 test shows also appear in train. The training sample is therefore
+drawn only from the 33 train shows that are not in test (decision 46): 10,555 segments of 1–30 s, 14.19 h, from 552
+recordings, aiming for 40 % female speech. Hours per dialect and gender (Najdi, Hijazi, Khaliji and MSA have a target;
+the smaller dialects are taken whole; segments labelled "more than 1 speaker" or "unknown" are not sampled):
+
+| Dialect | Najdi | Hijazi | Khaliji | MSA | Egyptian | Levantine | Shamali | Yemeni | Janubi | Maghrebi |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Female | 1.80 | 1.20 | 1.20 | 0.29 | 0.33 | 0.19 | 0.02 | 0.01 | 0.01 | 0.01 |
+| Male | 2.70 | 1.80 | 1.80 | 1.71 | 0.47 | 0.47 | 0.07 | 0.07 | 0.03 | 0.01 |
+
+MSA has only 0.29 h of female speech in these shows, so all of it is used. MGB-3 train (Egyptian TV, 2,075
+segments, 4.24 h) is added, which gives 12,630 training segments, all kept by the length and token filter.
+Validation during training uses a fixed 1,000-segment subset of SADA valid (1.59 h).
+
+The test sets are:
+- **SADA test, short-form:** 6,038 segments, 9.47 h. We dropped 149 segments longer than 30 s and 6 with an empty
+  reference. The 76 segments flagged unclear are kept and reported separately below.
+- **MGB-3 test:** 2,467 segments, 5.18 h, each with four annotators' references. WER is the mean over the four
+  annotators, with the range from min to max.
+
+**Training.** `openai/whisper-small` was trained for 4,000 steps at batch size 16 (64,000 examples, 5.06 passes over
+the 12,630 segments). Learning rate 1e-5, with 500 warm-up steps and then linear decay, fp16 and SpecAugment. It ran
+on Google Colab (one NVIDIA L4) with `notebooks/colab_train_ar.ipynb`.
+
+A 100-step timing run chose gradient checkpointing off: 0.877 s/step at 17.6 GiB peak memory, against 1.130 s/step at
+6.1 GiB with it on. Training took 6,059 s, median 0.868 s/step. The training loss averaged over the whole run was 0.498.
+
+**Validation curve** (the 1,000 SADA valid segments, greedy without the loop guard, `normalized`; step 0 is the
+model before fine-tuning). WER in %:
+
+| Step | 0 | 500 | 1000 | 1500 | 2000 | 2500 | 3000 | 3500 | 4000 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| WER | 102.9 | 57.9 | 53.9 | 56.1 | 48.6 | 47.8 | 44.1 | 45.7 | **43.9** |
+| Loss | 1.496 | 0.850 | 0.767 | 0.731 | 0.729 | 0.731 | 0.725 | 0.736 | 0.734 |
+
+- **The last checkpoint (step 4000) is the released model.** It has the lowest WER.
+- **The zero-shot WER is above 100 %** because of insertions: the insertion rate is 34.9 % at step 0.
+- **The rise at step 1500 also comes with more insertions:** 13.2 % against 3.9 % at step 4000 (from the training
+  log, `reports/runs/logs/20261221T054926Z_train_whisper-small-sada-ar.log`).
+- **The validation loss stays flat after step 1500,** between 0.725 and 0.736, while the logged training loss keeps
+  falling, from 0.595 at step 1225 to 0.245 at step 3625. The WER still improves over that span.
+
+Model: [`WalledExodia1/whisper-small-sada-ar`](https://huggingface.co/WalledExodia1/whisper-small-sada-ar)
+(private, CC BY-NC-SA 4.0 like SADA), with a CTranslate2 copy under `ctranslate2/`.
+
+**Test segments** (greedy, loop guard on with compression-ratio threshold 3.0, both models on the L4). Rates in %,
+`normalized` unless the column says otherwise. "Re-decoded" counts the segments whose greedy output went over the
+threshold and was replaced by a sampled decode. On MGB-3, WER is the mean over the four annotators, with the range in
+brackets, and the per-annotator S/D/I rates are in the run records.
+
+| Model | Test set | WER | Sub | Del | Ins | CER | WER `raw` | WER `no_diacritics` | Re-decoded | RTF |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| whisper-small, zero-shot | SADA | 68.0 | 42.3 | 22.5 | 3.1 | 38.5 | 72.8 | 70.2 | 473 | 0.048 |
+| **whisper-small, fine-tuned** | SADA | **48.4** | 36.7 | 6.3 | 5.4 | 21.5 | 54.2 | 51.3 | 38 | 0.016 |
+| whisper-small, zero-shot | MGB-3 | 62.3 (62.1–62.7) | | | | 33.4 | 65.6 | 64.1 | 61 | 0.022 |
+| **whisper-small, fine-tuned** | MGB-3 | **39.3** (37.9–40.8) | | | | 16.1 | 41.0 | 40.3 | 4 | 0.012 |
+
+**Error analysis** (zero-shot vs fine-tuned, same segments, `normalized`; `scripts/analyze_finetune.py`). MGB-3 is
+compared against its first annotator here.
+
+| | SADA zero-shot | SADA fine-tuned | MGB-3 zero-shot | MGB-3 fine-tuned |
+|---|---:|---:|---:|---:|
+| Substitutions | 32,170 | 27,902 | 17,618 | 14,586 |
+| Deletions | 17,132 | 4,827 | 10,564 | 2,343 |
+| Insertions | 2,379 | 4,105 | 551 | 1,609 |
+| WER < 2 s segments (SADA 2,107) | 90.9 | 63.2 | | |
+| WER 2–5 s segments (SADA 1,868; MGB-3 161) | 73.1 | 52.0 | 63.2 | 41.2 |
+| WER 5–15 s segments (SADA 1,494; MGB-3 2,305) | 67.6 | 47.4 | 62.5 | 40.3 |
+| WER > 15 s segments (SADA 569) | 60.3 | 44.2 | | |
+| Looping segments (≥ 5 repeated 5-grams) | 13 | 16 | 0 | 2 |
+| Segments better / worse than zero-shot | | 4,080 / 663 | | 2,109 / 181 |
+
+**WER by speaker and recording group** (SADA test, `normalized`, in %; * marks groups under 50 segments). The
+dialect, gender, age and environment labels come from SADA's metadata.
+
+| Group | Value | Segments | WER zero-shot | WER fine-tuned | Del zero-shot | Del fine-tuned |
+|---|---|---:|---:|---:|---:|---:|
+| Dialect | Najdi | 1,684 | 65.4 | 43.8 | 21.9 | 5.3 |
+| Dialect | Hijazi | 805 | 63.8 | 44.2 | 19.2 | 5.3 |
+| Dialect | Khaliji | 1,148 | 72.5 | 50.8 | 19.8 | 6.0 |
+| Dialect | MSA | 139 | 38.5 | 29.7 | 9.0 | 2.8 |
+| Dialect | Egyptian | 96 | 68.6 | 48.4 | 15.6 | 5.2 |
+| Dialect | Shamali* | 18 | 69.3 | 37.6 | 12.4 | 4.5 |
+| Dialect | Yemeni* | 7 | 91.3 | 76.1 | 41.3 | 6.5 |
+| Dialect | more than 1 speaker | 1,214 | 70.0 | 50.5 | 26.6 | 7.6 |
+| Dialect | unknown | 761 | 75.0 | 59.2 | 19.3 | 6.3 |
+| Dialect | not applicable | 166 | 76.7 | 61.5 | 21.4 | 6.4 |
+| Gender | Female | 714 | 68.8 | 44.7 | 20.0 | 5.1 |
+| Gender | Male | 3,349 | 64.6 | 45.2 | 19.6 | 5.3 |
+| Dialect × gender | Najdi / Female | 255 | 75.3 | 45.9 | 25.4 | 5.3 |
+| Dialect × gender | Najdi / Male | 1,429 | 64.2 | 43.5 | 21.4 | 5.2 |
+| Dialect × gender | Hijazi / Female | 127 | 69.6 | 49.0 | 20.3 | 4.5 |
+| Dialect × gender | Hijazi / Male | 678 | 62.8 | 43.4 | 19.0 | 5.5 |
+| Dialect × gender | Khaliji / Female | 308 | 65.6 | 43.0 | 17.3 | 5.3 |
+| Dialect × gender | Khaliji / Male | 840 | 75.3 | 53.9 | 20.9 | 6.3 |
+| Age | Adult | 3,885 | 64.9 | 44.8 | 19.8 | 5.3 |
+| Age | Elderly | 120 | 67.9 | 46.9 | 15.2 | 3.6 |
+| Age | Young Adult* | 47 | 84.5 | 65.0 | 21.0 | 7.5 |
+| Age | Child* | 11 | 121.8 | 92.3 | 15.4 | 3.8 |
+| Environment | Clean | 2,207 | 62.3 | 43.2 | 19.1 | 5.5 |
+| Environment | Music | 1,715 | 69.8 | 51.2 | 22.2 | 7.0 |
+| Environment | Noisy | 2,114 | 72.1 | 51.5 | 26.2 | 6.7 |
+| Reference | clean | 5,962 | 67.7 | 48.0 | 22.5 | 6.4 |
+| Reference | unclear or bleeped | 76 | 79.4 | 67.7 | 22.3 | 4.8 |
+
+- **Most of the gain comes from deletions.** On SADA, deletions fall from 17,132 to 4,827. Zero-shot Whisper leaves
+  out the interjections and fixed phrases of spoken Gulf Arabic: its most deleted words are يا (475), الله (358),
+  ما (356) and شاء (139, as in ما شاء الله). After fine-tuning these fall to 127, 87 and 74, and شاء is no longer
+  in the top 20. The deletion rate falls in every group in the table, to between 2.8 and 7.6 %.
+- **Insertions rise** (SADA 2,379 → 4,105; MGB-3 551 → 1,609). The fine-tuned model's most inserted words are the
+  same short interjections, for example يا (215), ما (152) and لا (105). One guess, not tested: the references
+  sometimes leave out repeated interjections.
+- **Zero-shot Whisper turns dialect into MSA:** الحين → الان (22), اللي → الذي (18). After fine-tuning, many of the
+  most frequent substitutions are two spellings of the same word, in both directions: شيء → شي (71) and
+  شي → شيء (64), هذه → هذي (58) and هذي → هذه (53). These are spelling differences, not misheard words; the
+  `normalized` scoring does not merge them.
+- **On MGB-3, the top substitution is a hesitation sound:** ا → اا (240) and ا → ااا (77). The MGB-3 training
+  references mostly write it اا or ااا, which the model learned, while annotator 1 mostly writes ا. The four
+  annotators disagree on this spelling too, which is one reason their WERs range from 37.9 to 40.8 %.
+- **The gap between female and male speakers closes.** Zero-shot, female speakers had a WER 4.2 points higher
+  (68.8 vs 64.6 %); fine-tuned, the two are within half a point (44.7 vs 45.2 %). Of the groups with at least 50 segments,
+  Najdi female speakers gain the most (75.3 → 45.9 %). The training sample aimed for 40 % female speech, but we have not tested
+  whether that is the reason.
+- **Khaliji is still the hardest named dialect with at least 50 segments** (50.8 %), mostly because of Khaliji male speakers
+  (53.9 %, against 43.0 % for Khaliji female). MSA is the easiest (29.7 %).
+- **Music and noise cost about 8 points** (51.2 and 51.5 % against 43.2 % clean). Segments under 2 s are still the
+  hardest (63.2 %). Segments whose reference is marked unclear or bleeped are at 67.7 %, but they are only 1,555 of
+  the 76,045 reference words.
+- **The loop guard re-decodes far fewer segments after fine-tuning:** 473 → 38 on SADA and 61 → 4 on MGB-3. The
+  zero-shot run's higher RTF includes those re-decodes. The number of segments that still loop changes little
+  (13 → 16 on SADA). How much the guard changes WER will be measured in the ablation run.
+
+Sources: `20261221T032809Z_prepare_ar.json`, `20261221T040621Z_train_timing_whisper-small_bs16_gc1_ar.json`,
+`20261221T040810Z_train_timing_whisper-small_bs16_gc0_ar.json`, `20261221T054926Z_train_whisper-small-sada-ar.json`,
+`20261221T035703Z_shortform_whisper-small_sada_test_greedy.json`, `20261221T040404Z_shortform_whisper-small_mgb3_test_greedy.json`,
+`20261221T055921Z_shortform_whisper-small-sada-ar_sada_test_greedy_finetuned.json`,
+`20261221T060312Z_shortform_whisper-small-sada-ar_mgb3_test_greedy_finetuned.json`,
+`20261221T060321Z_error_analysis_whisper-small-sada-ar_vs_whisper-small.json`, `20261221T060439Z_push_whisper-small-sada-ar.json`.
 
 ## Repository layout
 
