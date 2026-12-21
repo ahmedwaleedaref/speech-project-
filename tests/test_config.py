@@ -40,7 +40,7 @@ def test_override_rejects_malformed():
         apply_override({"a": 1}, "a.b=2")
 
 
-@pytest.mark.parametrize("name", ["en_ami.yaml", "ar_cv.yaml"])
+@pytest.mark.parametrize("name", ["en_ami.yaml", "ar_sada.yaml"])
 def test_shipped_configs_load(name):
     cfg = load_config(CONFIG_DIR / name, overrides=["decoding.strategy=beam"])
     assert cfg.decoding.strategy == "beam"

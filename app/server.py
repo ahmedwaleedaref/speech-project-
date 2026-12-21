@@ -50,7 +50,7 @@ from asrx.pipeline import WhisperXPipeline
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Language routing: the only place that maps a language to its config. The ASR model is
 # `model.hub_repo` in that file; a language whose hub_repo is null is "not_published" (501).
-LANGUAGE_CONFIGS = {"en": "configs/en_ami.yaml", "ar": "configs/ar_cv.yaml"}
+LANGUAGE_CONFIGS = {"en": "configs/en_ami.yaml", "ar": "configs/ar_sada.yaml"}
 
 MAX_UPLOAD_MB = float(os.environ.get("MAX_UPLOAD_MB", 95))
 MAX_DURATION_S = float(os.environ.get("MAX_DURATION_S", 3600))

@@ -1,7 +1,7 @@
 # Commands per phase. GPU-heavy targets are meant for Kaggle/Colab (see notebooks/).
 PY      ?= python
 EN_CFG  ?= configs/en_ami.yaml
-AR_CFG  ?= configs/ar_cv.yaml
+AR_CFG  ?= configs/ar_sada.yaml
 
 .PHONY: check-access help setup lock test test-offline smoke
 

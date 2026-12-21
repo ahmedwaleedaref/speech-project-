@@ -19,6 +19,7 @@ from pathlib import Path
 
 from asrx.config import load_config
 from asrx.runs import RUNS_DIR, write_run_record
+from asrx.text import main_normalization
 
 MODEL_FILES = ("config.json", "generation_config.json", "model.safetensors", "preprocessor_config.json",
                "processor_config.json", "tokenizer.json", "tokenizer_config.json")
@@ -32,7 +33,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--records-dirs", type=Path, nargs="+", default=[RUNS_DIR],
                    help="where to look for evaluation records (newest match wins)")
     p.add_argument("--ct2-dir", type=Path, default=None, help="CTranslate2 export, uploaded under ctranslate2/")
-    p.add_argument("--repo", default=None, help="default: model.hub_repo")
+    p.add_argument("--repo", default=None, help="default: model.push_repo, else model.hub_repo")
     p.add_argument("--public", action="store_true", help="create the repo public (default: model.hub_private)")
     p.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
     p.add_argument("--dry-run", action="store_true", help="print the card, push nothing")
@@ -49,11 +50,24 @@ def pct(x: float | None) -> str:
     return "–" if x is None else f"{100 * x:.1f}"
 
 
-def results_rows(dirs: list[Path], base: str, tuned: str) -> list[tuple[str, str, str, list[str]]]:
+def result_specs(language: str, base: str, tuned: str) -> list[tuple[str, str, str]]:
+    """(label, base record name, fine-tuned record name) of the evaluations shown in the card."""
+    if language == "ar":
+        return [("SADA test segments (greedy)", f"shortform_{base}_sada_test_greedy",
+                 f"shortform_{tuned}_sada_test_greedy_finetuned"),
+                ("MGB-3 test segments (greedy, mean over 4 annotators)", f"shortform_{base}_mgb3_test_greedy",
+                 f"shortform_{tuned}_mgb3_test_greedy_finetuned"),
+                ("SADA full test recordings, our WhisperX pipeline (transcribed regions)",
+                 f"longform_B_{base}_tau30_bs16", f"longform_B_{tuned}_tau30_bs16")]
+    return [("AMI IHM test segments (greedy)", f"shortform_{base}_ihm_test_greedy", f"shortform_{tuned}_ihm_test_greedy_finetuned"),
+            ("AMI SDM test segments (greedy)", f"shortform_{base}_sdm_test_greedy", f"shortform_{tuned}_sdm_test_greedy_finetuned"),
+            ("AMI 16 full test meetings, our WhisperX pipeline", f"longform_B_{base}_tau30_bs16", f"longform_B_{tuned}_tau30_bs16")]
+
+
+def results_rows(dirs: list[Path], base: str, tuned: str, language: str = "en") -> list[tuple[str, str, str, list[str]]]:
     """(evaluation, base WER, fine-tuned WER, source records) for each evaluation found in ``dirs``."""
-    specs = [(f"AMI IHM test segments (greedy)", f"shortform_{base}_ihm_test_greedy", f"shortform_{tuned}_ihm_test_greedy_finetuned"),
-             (f"AMI SDM test segments (greedy)", f"shortform_{base}_sdm_test_greedy", f"shortform_{tuned}_sdm_test_greedy_finetuned"),
-             ("AMI 16 full test meetings, our WhisperX pipeline", f"longform_B_{base}_tau30_bs16", f"longform_B_{tuned}_tau30_bs16")]
+    specs = result_specs(language, base, tuned)
+    head = main_normalization(language)
     rows = []
     for label, base_name, tuned_name in specs:
         recs = [find_record(dirs, base_name), find_record(dirs, tuned_name)]
@@ -65,22 +79,41 @@ def results_rows(dirs: list[Path], base: str, tuned: str) -> list[tuple[str, str
                 wers.append(None)
                 continue
             m = json.loads(r.read_text())["metrics"]
-            wers.append(m["standard"]["wer"])
+            wers.append(m[head]["wer"])
         rows.append((label, pct(wers[0]), pct(wers[1]), [r.name for r in recs if r]))
     return rows
 
 
-def build_card(repo: str, base_id: str, train: dict, train_name: str, rows) -> str:
+def card_header(language: str, base_id: str, train: dict) -> list[str]:
+    """Card metadata and the one-paragraph description, per language."""
+    kept = train["dataset"]["train_filter"]["kept"]
+    if language == "ar":
+        src = train["dataset"].get("train_sources", {})
+        return [
+            "---", "language: ar", "license: cc-by-nc-sa-4.0", f"base_model: {base_id}",
+            "datasets: [ArabicSpeech/MGB-3]", "pipeline_tag: automatic-speech-recognition",
+            "tags: [whisper, arabic, dialects, broadcast]", "---", "",
+            f"`{base_id}` fine-tuned on Arabic broadcast speech: a sample of SADA 2022 (Saudi TV, official Kaggle "
+            "release `sdaiancai/sada2022`, CC BY-NC-SA 4.0) drawn only from shows absent from SADA's test split, "
+            f"plus MGB-3 train (Egyptian); {kept:,} segments ({src.get('sada', 0):,} SADA, {src.get('mgb3', 0):,} "
+            "MGB-3). Transcripts keep hamza forms and punctuation; diacritics and annotation marks are removed. "
+            "Because SADA is licensed CC BY-NC-SA 4.0, this model is released under the same licence "
+            "(non-commercial, share-alike).", ""]
+    return [
+        "---", "language: en", "license: apache-2.0", f"base_model: {base_id}", "datasets: [edinburghcstr/ami]",
+        "pipeline_tag: automatic-speech-recognition", "tags: [whisper, ami, meetings]", "---", "",
+        f"`{base_id}` fine-tuned on the AMI meeting corpus (individual headset microphones, train split, "
+        f"{kept:,} segments). Transcripts are lowercased except *I* and spelled "
+        "letters, with fillers (uh, um, mm-hmm) kept and no punctuation added.", ""]
+
+
+def build_card(repo: str, base_id: str, train: dict, train_name: str, rows, language: str = "en") -> str:
     """Model card markdown: metadata, training setup and results, every number with its source record."""
     t, m = train["config"]["train"], train["metrics"]
     zs, best = m.get("zero_shot_eval") or {}, m.get("best_eval") or {}
-    lines = [
-        "---", "language: en", "license: apache-2.0", f"base_model: {base_id}", "datasets: [edinburghcstr/ami]",
-        "pipeline_tag: automatic-speech-recognition", "tags: [whisper, ami, meetings]", "---", "",
-        f"# {repo.split('/')[-1]}", "",
-        f"`{base_id}` fine-tuned on the AMI meeting corpus (individual headset microphones, train split, "
-        f"{train['dataset']['train_filter']['kept']:,} segments). Transcripts are lowercased except *I* and spelled "
-        "letters, with fillers (uh, um, mm-hmm) kept and no punctuation added.", "",
+    header = card_header(language, base_id, train)
+    sep = header.index("---", 1) + 1
+    lines = header[:sep] + ["", f"# {repo.split('/')[-1]}"] + header[sep:] + [
         "## Training", "",
         f"- {m['global_step']:,} steps, effective batch {m['effective_batch']}, {m['epoch']:.2f} epochs; "
         f"learning rate {t['learning_rate']} ({t['lr_scheduler_type']}, {t['warmup_steps']} warm-up steps)",
@@ -91,25 +124,29 @@ def build_card(repo: str, base_id: str, train: dict, train_name: str, rows) -> s
         f"Source: `{train_name}`", "",
     ]
     if rows:
-        lines += ["## Results (WER %, Whisper English normalization)", "",
+        norm = ("Arabic normalization: no diacritics or punctuation, alef forms and digits unified"
+                if language == "ar" else "Whisper English normalization")
+        lines += [f"## Results (WER %, {norm})", "",
                   f"| Evaluation | {base_id} | this model | Run records |", "|---|---:|---:|---|"]
         lines += [f"| {label} | {b} | {f} | {', '.join(f'`{n}`' for n in names)} |" for label, b, f, names in rows]
         lines.append("")
     lines += ["## Usage", "", "```python", "from transformers import pipeline",
               f'asr = pipeline("automatic-speech-recognition", model="{repo}")',
-              'print(asr("meeting.wav", generate_kwargs={"language": "en", "task": "transcribe"})["text"])', "```", ""]
+              f'print(asr("{"meeting" if language == "en" else "audio"}.wav", generate_kwargs={{"language": "{language}", "task": "transcribe"}})["text"])',
+              "```", ""]
     return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     cfg = load_config(args.config)
-    repo = args.repo or cfg.model.hub_repo
+    repo = args.repo or cfg.model.get("push_repo") or cfg.model.hub_repo
     private = not args.public and bool(cfg.model.get("hub_private", True))
     train = json.loads(args.train_record.read_text())
     base_id = train["model_id"]
-    rows = results_rows(args.records_dirs + [args.train_record.parent], base_id.split("/")[-1], args.model_dir.name)
-    card = build_card(repo, base_id, train, args.train_record.name, rows)
+    rows = results_rows(args.records_dirs + [args.train_record.parent], base_id.split("/")[-1], args.model_dir.name,
+                        cfg.language)
+    card = build_card(repo, base_id, train, args.train_record.name, rows, cfg.language)
     if args.dry_run:
         print(card)
         return 0

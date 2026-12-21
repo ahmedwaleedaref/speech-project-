@@ -1,4 +1,10 @@
-"""Segment-level (short-form) evaluation on AMI: WER/CER under both normalizations, backchannel recall, RTF.
+"""Segment-level (short-form) evaluation: WER/CER under every configured normalization, RTF (+ backchannel recall
+for English).
+
+English: AMI configs (``--mics ihm sdm``). Arabic: the prepared test sets (``--mics sada mgb3``, from
+``scripts/prepare_ar.py``); MGB-3 is scored against each of its four references and the mean is reported.
+The loop guard (``decoding.loop_guard``) is used when the config enables it; ``--no-loop-guard`` turns it off
+for an ablation (run names get ``_noguard``).
 
 Runs every combination of --models × --mics × --decoding and writes one run record per combination
 to the runs directory, plus the per-segment predictions (gzipped JSONL) under predictions/.
@@ -15,6 +21,8 @@ Examples:
     python scripts/eval_shortform.py --models openai/whisper-tiny --mics ihm --max-samples 50 --streaming --device cpu
     # full zero-shot baselines (GPU)
     python scripts/eval_shortform.py --mics ihm --decoding greedy beam --time-budget-h 11
+    # Arabic zero-shot baseline on SADA test and MGB-3 test
+    python scripts/eval_shortform.py --config configs/ar_sada.yaml --decoding greedy
 """
 
 from __future__ import annotations
@@ -35,8 +43,8 @@ from asrx.config import load_config
 from asrx.data.ami import decode_segment_audio, load_segments
 from asrx.evaluate.metrics import backchannel_recall, score_normalized
 from asrx.runs import RUNS_DIR, write_run_record
-from asrx.text.normalize_en import get_normalizer, normalize_vocabulary
-from asrx.transcribe import Transcription, WhisperTranscriber
+from asrx.text import get_normalizer, main_normalization
+from asrx.transcribe import LoopGuard, Transcription, WhisperTranscriber
 
 log = logging.getLogger("eval_shortform")
 EXIT_TIME_BUDGET = 3
@@ -50,7 +58,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--config", default="configs/en_ami.yaml")
     p.add_argument("--models", nargs="+", default=None, help="default: model.zero_shot_baselines")
-    p.add_argument("--mics", nargs="+", default=None, help="AMI configs, default: data.eval_configs")
+    p.add_argument("--mics", "--eval-sets", dest="mics", nargs="+", default=None,
+                   help="English: AMI configs (default data.eval_configs); Arabic: sada/mgb3 (default data.eval_sets)")
     p.add_argument("--split", default="test")
     p.add_argument("--decoding", nargs="+", default=["greedy", "beam"], choices=["greedy", "beam"])
     p.add_argument("--max-samples", type=int, default=None, help="first N segments only (smoke tests)")
@@ -61,6 +70,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--runs-dir", type=Path, default=RUNS_DIR, help="where run records, predictions and partial files go")
     p.add_argument("--rerun", action="store_true", help="redo combinations that already have a run record")
     p.add_argument("--time-budget-h", type=float, default=None, help="stop cleanly after this many hours")
+    p.add_argument("--no-loop-guard", action="store_true", help="ablation: decode without the loop guard")
+    p.add_argument("--data-dir", type=Path, default=None, help="Arabic prepared data root, default: paths.data_dir")
     p.add_argument("overrides", nargs="*", help="config overrides key=value")
     return p.parse_args(argv)
 
@@ -96,15 +107,16 @@ def load_partial(path: Path) -> tuple[dict[str, Transcription], float, int | Non
             except json.JSONDecodeError:
                 break
             for item in entry["items"]:
-                done[item["audio_id"]] = Transcription(item["text"], item["avg_logprob"], item["n_tokens"])
+                done[item["audio_id"]] = Transcription(item["text"], item["avg_logprob"], item["n_tokens"],
+                                                       fallback_temperature=item.get("fallback_temperature"))
             elapsed, batch_size = entry["elapsed"], entry["batch_size"]
     return done, elapsed, batch_size
 
 
 def append_partial(path: Path, ids: list[str], results: list[Transcription], elapsed: float, batch_size: int) -> None:
     entry = {"elapsed": elapsed, "batch_size": batch_size,
-             "items": [{"audio_id": i, "text": r.text, "avg_logprob": r.avg_logprob, "n_tokens": r.n_tokens}
-                       for i, r in zip(ids, results)]}
+             "items": [{"audio_id": i, "text": r.text, "avg_logprob": r.avg_logprob, "n_tokens": r.n_tokens,
+                        "fallback_temperature": r.fallback_temperature} for i, r in zip(ids, results)]}
     with path.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
         fh.flush()
@@ -113,13 +125,37 @@ def append_partial(path: Path, ids: list[str], results: list[Transcription], ela
 
 # ----------------------------------------------------------------------------- decoding
 
-def load_rows(mic: str, split: str, max_samples: int | None, streaming: bool) -> list[dict]:
+# Hugging Face source of each Arabic evaluation set (for the run record).
+AR_SOURCES = {"sada": "sdaiancai/sada2022 (Kaggle, v23)", "mgb3": "ArabicSpeech/MGB-3"}
+# Per-segment metadata copied into the predictions file (bias analysis groups on these).
+META_FIELDS = {"en": ("meeting_id", "speaker_id", "microphone_id"),
+               "ar": ("source", "file", "show", "speaker", "dialect", "gender", "age", "environment",
+                      "unclear", "censored")}
+
+
+def prepared_path(data_dir: Path, eval_set: str, split: str) -> Path:
+    """Where ``scripts/prepare_ar.py`` stores an Arabic evaluation set."""
+    return Path(data_dir) / "prepared" / f"{eval_set}_{split}"
+
+
+def load_rows(mic: str, split: str, max_samples: int | None, streaming: bool,
+              language: str = "en", data_dir: Path | None = None) -> list[dict]:
     """Segments as a list of dicts (audio still encoded), sorted by duration, longest first.
 
     Longest first means the most memory-hungry batch comes first, so an out-of-memory error
     (and the batch-size reduction it triggers) happens at the start, not hours in.
     """
-    ds = load_segments(mic, split, streaming=streaming, max_samples=max_samples)
+    if language == "en":
+        ds = load_segments(mic, split, streaming=streaming, max_samples=max_samples)
+    else:
+        from datasets import load_from_disk
+
+        path = prepared_path(data_dir, mic, split)
+        if not path.exists():
+            raise FileNotFoundError(f"{path} not found: run scripts/prepare_ar.py first")
+        ds = load_from_disk(str(path))
+        if max_samples:
+            ds = ds.select(range(min(max_samples, len(ds))))
     rows = [dict(r) for r in ds]
     for r in rows:
         r["duration"] = float(r["end_time"] - r["begin_time"])
@@ -189,46 +225,88 @@ def decode_all(tr: WhisperTranscriber, rows: list[dict], num_beams: int, batch_s
 
 # ----------------------------------------------------------------------------- scoring and output
 
-def compute_metrics(refs: list[str], hyps: list[str], normalizations, backchannels) -> dict:
+def compute_metrics(refs: list[str], hyps: list[str], normalizations, backchannels, language: str = "en") -> dict:
     metrics: dict = {}
     for name in normalizations:
-        m, nrefs, nhyps = score_normalized(refs, hyps, get_normalizer(name))
+        m, nrefs, nhyps = score_normalized(refs, hyps, get_normalizer(language, name))
         metrics[name] = m
         if name == "verbatim":
+            from asrx.text.normalize_en import normalize_vocabulary
+
             metrics["backchannel_recall"] = backchannel_recall(nrefs, nhyps, normalize_vocabulary(backchannels))
     return metrics
 
 
-def save_predictions(path: Path, rows: list[dict], results) -> None:
+def compute_multiref_metrics(refs: list[list[str]], hyps: list[str], normalizations, language: str) -> dict:
+    """Score against each reference set separately (e.g. MGB-3's four annotators) and average.
+
+    Segments where an annotator's text is empty are left out of that annotator's score. ``wer``/``cer`` at the
+    top of each normalization are the means over annotators; ``per_reference`` holds each annotator's full score.
+    """
+    n_refs = max(len(r) for r in refs)
+    metrics: dict = {}
+    for name in normalizations:
+        norm = get_normalizer(language, name)
+        per = []
+        for k in range(n_refs):
+            keep = [i for i, r in enumerate(refs) if len(r) > k and r[k].strip()]
+            m, _, _ = score_normalized([refs[i][k] for i in keep], [hyps[i] for i in keep], norm)
+            per.append(m)
+        metrics[name] = {"wer": float(np.mean([m["wer"] for m in per])),
+                         "cer": float(np.mean([m["cer"] for m in per])),
+                         "wer_min": float(min(m["wer"] for m in per)), "wer_max": float(max(m["wer"] for m in per)),
+                         "n_references": n_refs, "per_reference": per}
+    return metrics
+
+
+def save_predictions(path: Path, rows: list[dict], results, language: str = "en") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(path, "wt", encoding="utf-8") as fh:
         for r, res in zip(rows, results):
-            fh.write(json.dumps({
-                "audio_id": r["audio_id"], "meeting_id": r["meeting_id"], "speaker_id": r["speaker_id"],
-                "microphone_id": r["microphone_id"], "duration": round(r["duration"], 3),
-                "ref": r["text"], "hyp": res.text, "avg_logprob": round(res.avg_logprob, 4),
-            }, ensure_ascii=False) + "\n")
+            item = {"audio_id": r["audio_id"], **{k: r[k] for k in META_FIELDS[language] if k in r},
+                    "duration": round(r["duration"], 3), "ref": r["text"], "hyp": res.text,
+                    "avg_logprob": round(res.avg_logprob, 4)}
+            if len(r.get("refs") or []) > 1:
+                item["refs"] = list(r["refs"])
+            if res.fallback_temperature is not None:
+                item["fallback_temperature"] = res.fallback_temperature
+            fh.write(json.dumps(item, ensure_ascii=False) + "\n")
 
 
 def finish_combination(args, cfg, tr, model_id, mic, decoding, num_beams, batch_size, rows, results, elapsed) -> Path:
     """Score, save predictions and write the run record for one finished combination."""
     audio_s = sum(r["duration"] for r in rows)
     hyps = [r.text for r in results]
-    metrics = compute_metrics([r["text"] for r in rows], hyps, cfg.text.normalizations, cfg.text.backchannels)
+    lang = cfg.language
+    multi = any(len(r.get("refs") or []) > 1 for r in rows)
+    if multi:
+        metrics = compute_multiref_metrics([list(r["refs"]) for r in rows], hyps, cfg.text.normalizations, lang)
+    else:
+        metrics = compute_metrics([r["text"] for r in rows], hyps, cfg.text.normalizations,
+                                  cfg.text.backchannels, lang)
     metrics["rtf"] = elapsed / audio_s
     metrics["mean_confidence"] = float(np.mean([r.confidence for r in results]))
+    if tr.loop_guard is not None:
+        metrics["loop_guard_fallbacks"] = sum(r.fallback_temperature is not None for r in results)
     name = run_name(model_id, mic, args.split, decoding, args.tag, args.max_samples)
     pred_path = args.runs_dir / "predictions" / f"{time.strftime('%Y%m%dT%H%M%S', time.gmtime())}_{name}.jsonl.gz"
-    save_predictions(pred_path, rows, results)
+    save_predictions(pred_path, rows, results, lang)
+    guard = tr.loop_guard
+    dataset = ({"hf_dataset": "edinburghcstr/ami", "config": mic} if lang == "en"
+               else {"source": AR_SOURCES.get(mic, mic), "eval_set": mic, "prepared_by": "scripts/prepare_ar.py",
+                     "multi_reference": multi})
     record = write_run_record(
         name,
         config={"decoding": decoding, "num_beams": num_beams, "batch_size_final": batch_size,
                 "batch_size_requested": args.batch_size or cfg.decoding.batch_size,
                 "device": tr.device, "dtype": str(tr.dtype), "language": cfg.language,
                 "condition_on_previous_text": False, "timestamps": False,
-                "normalizations": list(cfg.text.normalizations), "config_file": cfg.config_path},
+                "normalizations": list(cfg.text.normalizations), "config_file": cfg.config_path,
+                "loop_guard": None if guard is None else {"threshold": guard.threshold,
+                                                          "temperatures": list(guard.temperatures),
+                                                          "seed": guard.seed}},
         model_id=model_id,
-        dataset={"hf_dataset": "edinburghcstr/ami", "config": mic, "split": args.split,
+        dataset={**dataset, "split": args.split,
                  "n_segments": len(rows), "audio_hours": round(audio_s / 3600, 4),
                  "subset": f"first {args.max_samples} (streaming order)" if args.max_samples else "full"},
         metrics=metrics,
@@ -236,8 +314,9 @@ def finish_combination(args, cfg, tr, model_id, mic, decoding, num_beams, batch_
         extra={"predictions": pred_path.name},
         runs_dir=args.runs_dir,
     )
-    log.info("WER standard %.4f | verbatim %.4f | RTF %.4f -> %s",
-             metrics["standard"]["wer"], metrics["verbatim"]["wer"], metrics["rtf"], record.name)
+    head = main_normalization(lang)
+    log.info("WER %s %.4f | %s %.4f | RTF %.4f -> %s", head, metrics[head]["wer"],
+             cfg.text.normalizations[0], metrics[cfg.text.normalizations[0]]["wer"], metrics["rtf"], record.name)
     return record
 
 
@@ -246,7 +325,11 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     cfg = load_config(args.config, args.overrides)
     models = args.models or list(cfg.model.zero_shot_baselines)
-    mics = args.mics or list(cfg.data.eval_configs)
+    mics = args.mics or list(cfg.data.eval_configs if cfg.language == "en" else cfg.data.eval_sets)
+    data_dir = args.data_dir or Path(cfg.paths.data_dir)
+    guard = None if args.no_loop_guard else LoopGuard.from_config(cfg.decoding.get("loop_guard"))
+    if args.no_loop_guard and cfg.decoding.get("loop_guard", {}).get("enabled"):
+        args.tag = "_".join(t for t in (args.tag, "noguard") if t)
     batch_size = args.batch_size or cfg.decoding.batch_size
     deadline = time.time() + args.time_budget_h * 3600 if args.time_budget_h else None
     partial_dir = args.runs_dir / "partial"
@@ -258,14 +341,15 @@ def main(argv: list[str] | None = None) -> int:
         if not pending:
             log.info("%s: all combinations already have run records", mic)
             continue
-        rows = load_rows(mic, args.split, args.max_samples, args.streaming)
+        rows = load_rows(mic, args.split, args.max_samples, args.streaming, cfg.language, data_dir)
         log.info("%s/%s: %d segments, %.2f h", mic, args.split, len(rows), sum(r["duration"] for r in rows) / 3600)
         for model_id in models:
             decodings = [d for m, d in pending if m == model_id]
             if not decodings:
                 log.info("%s | %s: already done", model_id, mic)
                 continue
-            tr = WhisperTranscriber(model_id, language=cfg.language, task=cfg.task, device=args.device)
+            tr = WhisperTranscriber(model_id, language=cfg.language, task=cfg.task, device=args.device,
+                                    loop_guard=guard)
             for decoding in decodings:
                 num_beams = 1 if decoding == "greedy" else cfg.decoding.num_beams
                 name = run_name(model_id, mic, args.split, decoding, args.tag, args.max_samples)

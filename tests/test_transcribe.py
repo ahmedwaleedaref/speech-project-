@@ -50,3 +50,59 @@ def test_whisper_tiny_sequential_longform():
     assert all(s["start"] <= s["end"] for s in segs)
     assert all(a["start"] <= b["start"] for a, b in zip(segs, segs[1:]))
     assert segs[-1]["end"] <= len(audio) / 16000 + 1.0
+
+
+def test_compression_ratio_flags_loops():
+    from asrx.transcribe import compression_ratio
+
+    assert compression_ratio("") == 0.0
+    assert compression_ratio("the meeting starts at nine") < 2.4
+    assert compression_ratio("يعني " * 40) > 3.0
+
+
+def test_loop_guard_from_config():
+    from asrx.transcribe import LoopGuard
+
+    assert LoopGuard.from_config(None) is None
+    assert LoopGuard.from_config({"enabled": False, "compression_ratio_threshold": 3.0}) is None
+    g = LoopGuard.from_config({"enabled": True, "compression_ratio_threshold": 3.0, "temperatures": [0.5, 1]})
+    assert g == LoopGuard(threshold=3.0, temperatures=(0.5, 1.0), seed=0)
+
+
+@pytest.mark.network
+def test_loop_guard_redecodes_flagged_items_reproducibly():
+    """Threshold -1 flags every output, so every temperature runs. Sampling must really happen (Whisper's
+    generate() ignores a temperature set only on the generation config), results never get more repetitive,
+    and two runs give the same output."""
+    import io
+
+    from datasets import Audio, load_dataset
+
+    from asrx.audio import load_audio
+    from asrx.transcribe import LoopGuard, WhisperTranscriber, compression_ratio
+
+    ds = load_dataset("hf-internal-testing/librispeech_asr_dummy", "clean", split="validation") \
+        .cast_column("audio", Audio(decode=False))
+    audios = [load_audio(io.BytesIO(ds[i]["audio"]["bytes"])) for i in range(4)]
+    plain = WhisperTranscriber("openai/whisper-tiny", device="cpu").transcribe_batch(audios, max_new_tokens=60)
+    guarded = WhisperTranscriber("openai/whisper-tiny", device="cpu",
+                                 loop_guard=LoopGuard(threshold=-1.0, temperatures=(1.0,), seed=3))
+    sampled: list[str] = []
+    generate = guarded.model.generate
+
+    def spy(*args, **kwargs):
+        seqs = generate(*args, **kwargs)
+        if kwargs.get("temperature"):
+            sampled.extend(guarded.processor.batch_decode(guarded._strip_prefix(seqs), skip_special_tokens=True))
+        return seqs
+
+    guarded.model.generate = spy
+    a = guarded.transcribe_batch(audios, max_new_tokens=60)
+    first_sampled = list(sampled)
+    b = guarded.transcribe_batch(audios, max_new_tokens=60)
+    assert len(a) == len(audios) and len(first_sampled) == len(audios)
+    assert [s.strip() for s in first_sampled] != [p.text for p in plain], "temperature 1.0 changed nothing"
+    assert [x.text for x in a] == [x.text for x in b]
+    for p, g in zip(plain, a):
+        assert compression_ratio(g.text) <= compression_ratio(p.text)
+        assert g.fallback_temperature in (None, 1.0)

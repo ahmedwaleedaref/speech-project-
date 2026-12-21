@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import copy
 import math
+import zlib
 from dataclasses import dataclass
 from typing import Sequence
 
@@ -33,11 +34,42 @@ class Transcription:
     text: str
     avg_logprob: float
     n_tokens: int
+    fallback_temperature: float | None = None  # set when the loop guard replaced a repetitive output
 
     @property
     def confidence(self) -> float:
         """Geometric-mean token probability, in [0, 1]."""
         return math.exp(self.avg_logprob)
+
+
+def compression_ratio(text: str) -> float:
+    """UTF-8 bytes / zlib-compressed bytes, as in OpenAI's Whisper; repetition loops score high."""
+    data = text.encode("utf-8")
+    return len(data) / len(zlib.compress(data)) if data else 0.0
+
+
+@dataclass(frozen=True)
+class LoopGuard:
+    """Re-decode outputs whose compression ratio exceeds ``threshold`` by sampling at rising temperatures.
+
+    The first candidate at or below the threshold replaces the output; if none is, the least repetitive candidate
+    (original included) is kept. Sampling is seeded, so a run is repeatable on the same hardware and software.
+    Thresholds are per language (DESIGN decision 47): normal transcripts compress less in English than in
+    Arabic, whose letters take two UTF-8 bytes each.
+    """
+
+    threshold: float = 2.4
+    temperatures: tuple[float, ...] = (0.2, 0.4, 0.6, 0.8, 1.0)
+    seed: int = 0
+
+    @classmethod
+    def from_config(cls, cfg) -> "LoopGuard | None":
+        """``decoding.loop_guard`` mapping → LoopGuard, or None when absent or ``enabled: false``."""
+        if not cfg or not cfg.get("enabled", False):
+            return None
+        return cls(threshold=float(cfg.get("compression_ratio_threshold", 2.4)),
+                   temperatures=tuple(float(t) for t in cfg.get("temperatures", cls.temperatures)),
+                   seed=int(cfg.get("seed", 0)))
 
 
 # OpenAI transcribe() defaults for sequential long-form decoding (system A). transformers reads these from
@@ -67,8 +99,10 @@ class WhisperTranscriber:
         task: str = "transcribe",
         device: str | None = None,
         fp16: bool | None = None,
+        loop_guard: LoopGuard | None = None,
     ) -> None:
         self.model_id = model_id
+        self.loop_guard = loop_guard
         self.device = device or default_device()
         use_fp16 = (self.device.startswith("cuda")) if fp16 is None else fp16
         self.dtype = torch.float16 if use_fp16 else torch.float32
@@ -116,10 +150,45 @@ class WhisperTranscriber:
         generated = self._strip_prefix(sequences)
         texts = self.processor.batch_decode(generated, skip_special_tokens=True)
         logprobs, counts = self._score(encoded, generated)
-        return [
+        out = [
             Transcription(text=t.strip(), avg_logprob=lp, n_tokens=n)
             for t, lp, n in zip(texts, logprobs, counts)
         ]
+        if self.loop_guard is not None:
+            self._guard_loops(out, feats, encoded, max_new_tokens)
+        return out
+
+    def _guard_loops(self, out: list[Transcription], feats: torch.Tensor, encoded, max_new_tokens: int) -> None:
+        """Replace repetitive outputs in place (see :class:`LoopGuard`)."""
+        guard = self.loop_guard
+        pending = [i for i, t in enumerate(out) if compression_ratio(t.text) > guard.threshold]
+        best = {i: (compression_ratio(out[i].text), out[i]) for i in pending}
+        for temperature in guard.temperatures:
+            if not pending:
+                break
+            idx = torch.tensor(pending, device=feats.device)
+            sub_feats = feats.index_select(0, idx)
+            sub_enc = copy.copy(encoded)
+            sub_enc["last_hidden_state"] = encoded.last_hidden_state.index_select(0, idx)
+            gc = self.generation_config(1, max_new_tokens)
+            torch.manual_seed(guard.seed + int(round(temperature * 100)))
+            # Whisper's generate() sets do_sample from its own ``temperature`` argument (greedy when it is None)
+            # and ignores the temperature on the generation config, so it must be passed here.
+            seqs = self._strip_prefix(self.model.generate(input_features=sub_feats, encoder_outputs=sub_enc,
+                                                          generation_config=gc, temperature=temperature))
+            texts = self.processor.batch_decode(seqs, skip_special_tokens=True)
+            logprobs, counts = self._score(sub_enc, seqs)
+            still = []
+            for i, t, lp, n in zip(pending, texts, logprobs, counts):
+                cand = Transcription(t.strip(), lp, n, fallback_temperature=temperature)
+                ratio = compression_ratio(cand.text)
+                if ratio < best[i][0]:
+                    best[i] = (ratio, cand)
+                if ratio > guard.threshold:
+                    still.append(i)
+            pending = still
+        for i, (_, cand) in best.items():
+            out[i] = cand
 
     @torch.inference_mode()
     def transcribe_longform(self, audio: np.ndarray) -> dict:

@@ -97,3 +97,13 @@ def test_run_name_and_find_record(tmp_path):
     (tmp_path / f"20260101T000000Z_{name}.json").write_text(json.dumps({}))
     assert ev.find_record(tmp_path, name) is not None
     assert ev.find_record(tmp_path, name.replace("beam", "greedy")) is None
+
+
+def test_multiref_scores_each_annotator_and_averages():
+    refs = [["قال لي", "قال لي", "", "قالي"], ["رحت السوق", "روحت السوق", "رحت السوق", "رحت السوق"]]
+    hyps = ["قال لي", "رحت السوق"]
+    m = ev.compute_multiref_metrics(refs, hyps, ["normalized"], "ar")["normalized"]
+    per = [r["wer"] for r in m["per_reference"]]
+    assert per == pytest.approx([0.0, 0.25, 0.0, 2 / 3])  # annotator 3's empty text is skipped
+    assert m["per_reference"][2]["n_segments"] == 1
+    assert m["wer"] == pytest.approx(sum(per) / 4) and m["wer_min"] == 0.0 and m["wer_max"] == pytest.approx(2 / 3)

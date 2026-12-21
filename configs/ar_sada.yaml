@@ -1,0 +1,128 @@
+# Arabic: SADA (Saudi TV) + MGB-3 (Egyptian YouTube). All hyperparameters and paths for the Arabic phases.
+# Override any key from the command line, e.g. `python scripts/train.py --config configs/ar_sada.yaml train.max_steps=2000`
+
+language: ar
+task: transcribe
+seed: 42
+
+paths:
+  data_dir: data/ar            # SADA CSVs + WAVs, MGB-3 parquet, prepared segment datasets (git-ignored)
+  output_dir: outputs/ar
+  runs_dir: reports/runs
+  figures_dir: reports/figures
+
+data:
+  sada:
+    kaggle_dataset: sdaiancai/sada2022   # official release, version 23, CC BY-NC-SA 4.0
+    # Training sample (DESIGN decision 46): only shows absent from the test split; one known speaker of these
+    # dialects; 1–30 s; text without the unclear/bleeped tags. Hours per dialect (null = all available).
+    sample_hours:
+      Najdi: 4.5
+      Hijazi: 3.0
+      Khaliji: 3.0
+      ModernStandardArabic: 2.0
+      Egyptian: null
+      Levantine: null
+      Yemeni: null
+      Shamali: null
+      Janubi: null
+      Maghrebi: null
+    female_share: 0.4            # aimed at within each dialect, where enough female speech exists
+    min_segment_s: 1.0
+    max_segment_s: 30.0
+  mgb3:
+    hf_dataset: ArabicSpeech/MGB-3
+    train_split: train           # the 4.6 h adapt set, added to the SADA sample
+  longform:
+    # Full SADA test recordings (~10 min, several speakers) for the long-form pipeline (DESIGN decision 50); the
+    # WAVs are kept by prepare_ar.py under paths.data_dir/sada_wav. Scored inside the transcribed regions (decision 53).
+    source: sada_test
+    files: null                  # null = all test recordings; or a list of file ids, e.g. [6k_SBA_107_0]
+  eval_sets: [sada, mgb3]        # short-form test sets: SADA test (≤30 s segments), MGB-3 test (4 references)
+  max_audio_s: 30.0
+  max_label_tokens: 448
+  in_training_eval_subset: 1000  # fixed random SADA valid subset decoded at every evaluation during training
+  bias_groups: [dialect, gender, age, environment]
+  min_group_segments: 50         # groups smaller than this are not reported on their own
+
+text:
+  normalizations: [raw, no_diacritics, normalized]   # asrx.text.normalize_ar; headline WER = normalized
+  backchannels: []
+
+features:
+  sampling_rate: 16000
+  feature_extractor: openai/whisper-small
+
+model:
+  base: openai/whisper-small
+  zero_shot_baselines: [openai/whisper-small]
+  smoke_test: openai/whisper-tiny
+  # hub_repo = the published model the API serves; null means "not published" (the API answers 501 for Arabic).
+  # Set it to push_repo after scripts/push_model.py has pushed the trained model.
+  hub_repo: null
+  push_repo: WalledExodia1/whisper-small-sada-ar   # where push_model.py pushes; also names the saved model
+  name_suffix: sada-ar         # fine-tuned model name for other bases: <base>-sada-ar
+  hub_private: true
+
+train:
+  learning_rate: 1.0e-5
+  lr_scheduler_type: linear
+  warmup_steps: 500
+  max_steps: 4000              # replaced by the timing/epoch rule in the Colab notebook
+  per_device_train_batch_size: 16
+  gradient_accumulation_steps: 1
+  per_device_eval_batch_size: 16
+  fp16: true
+  gradient_checkpointing: true
+  apply_spec_augment: true
+  mask_time_prob: 0.05
+  predict_with_generate: true
+  generation_max_length: 225
+  eval_strategy: steps
+  eval_on_start: true
+  eval_steps: 500
+  save_steps: 500
+  save_total_limit: 2
+  metric_for_best_model: wer
+  greater_is_better: false
+  load_best_model_at_end: true
+  logging_steps: 25
+
+decoding:
+  strategy: greedy
+  num_beams: 5
+  batch_size: 16
+  condition_on_previous_text: false
+  return_timestamps: false
+  max_new_tokens: 225
+  loop_guard:                  # DESIGN decisions 20 and 47
+    enabled: true
+    compression_ratio_threshold: 3.0   # normal SADA test references reach at most 3.95; loops score far higher
+    temperatures: [0.2, 0.4, 0.6, 0.8, 1.0]
+    seed: 0
+
+vad:
+  backend: pyannote
+  pyannote_model: pyannote/segmentation-3.0
+  onset: 0.767
+  offset: 0.377
+  min_duration_on: 0.136
+  min_duration_off: 0.067
+
+cut_merge:
+  max_dur: 30.0
+  merge_tau: 30.0
+
+align:
+  model: jonatasgrosman/wav2vec2-large-xlsr-53-arabic   # Hugging Face Wav2Vec2ForCTC (51-symbol Arabic vocabulary)
+
+diarize:
+  enabled: true
+  model: pyannote/speaker-diarization-3.1
+  min_speakers: null
+  max_speakers: null
+
+evaluate:
+  segmentation_collar_s: 0.2
+  duplicate_ngram: 5
+  duration_buckets_s: [2, 5, 15]

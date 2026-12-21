@@ -79,3 +79,27 @@ def test_real_wav2vec2_aligns_a_librispeech_clip():
     assert all(10.0 <= w.start < w.end <= 10.0 + dur + 1e-6 for w in out)
     assert all(a.end <= b.start + 1e-6 for a, b in zip(out, out[1:]))
     assert sum(w.score for w in out) / len(out) > 0.5
+
+
+def test_word_tokens_fall_back_to_uppercase_for_uppercase_vocabularies():
+    upper = {"-": 0, "|": 1, "A": 2, "B": 3}
+    assert word_tokens("ab", upper) == word_tokens("AB", upper)
+    arabic = {"<pad>": 0, "|": 1, "ب": 2, "ا": 3}
+    assert word_tokens("باب", arabic) == [2, 3, 2]
+
+
+@__import__("pytest").mark.network
+def test_hf_arabic_aligner_loads_and_aligns():
+    """The Hugging Face branch: blank = pad id, Arabic letters in the vocabulary, times inside the chunk."""
+    import numpy as np
+
+    from asrx.align import CTCAligner
+
+    al = CTCAligner("jonatasgrosman/wav2vec2-large-xlsr-53-arabic")
+    assert al.blank == al.processor.tokenizer.pad_token_id and "|" in al.dictionary
+    assert all(c in al.dictionary for c in "مرحبا")
+    audio = (0.01 * np.random.default_rng(0).standard_normal(2 * 16000)).astype(np.float32)
+    log_probs, frame_s = al.emissions(audio)
+    assert log_probs.shape[1] == len(al.dictionary) and abs(frame_s - 0.02) < 0.001
+    out = al.align_chunk(audio, ["مرحبا", "بكم"], offset=5.0)
+    assert len(out) == 2 and all(5.0 <= w.start <= w.end <= 7.0 + 1e-6 for w in out)

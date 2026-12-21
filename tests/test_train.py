@@ -40,6 +40,7 @@ def test_summarize_log_history_separates_zero_shot_from_best_checkpoint():
         {"step": 0, "eval_wer": 0.20, "eval_loss": 1.0},
         {"step": 25, "loss": 0.9, "learning_rate": 1e-6},
         {"step": 500, "eval_wer": 0.15, "eval_loss": 0.8},
+        {"step": 500, "eval_wer": 0.15, "eval_loss": 0.8},  # re-evaluated after a resume
         {"step": 1000, "eval_wer": 0.16, "eval_loss": 0.7},
         {"step": 1000, "train_loss": 0.85, "train_runtime": 10.0},
     ]
@@ -117,3 +118,12 @@ def test_compute_metrics_scores_normalized_wer():
     m = make_compute_metrics(tok, get_normalizer("standard"))(SimpleNamespace(predictions=pad(hyps), label_ids=pad(refs)))
     assert m["wer"] == pytest.approx(1 / 5)  # one insertion over five reference words
     assert m["ins_rate"] == pytest.approx(1 / 5) and m["sub_rate"] == 0 and m["del_rate"] == 0
+
+
+def test_arabic_training_text_is_used_as_is():
+    import pickle
+
+    from asrx.train import TRAINING_TEXT
+
+    assert TRAINING_TEXT["ar"]("قال: أنا هنا.") == "قال: أنا هنا."
+    assert pickle.loads(pickle.dumps(TRAINING_TEXT["ar"]))("x") == "x"  # data-loader workers pickle it

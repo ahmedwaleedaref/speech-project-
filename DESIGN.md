@@ -181,7 +181,21 @@ validation-subset WER, the step count, the epochs, seconds per step and peak GPU
 
 ## 6. Arabic (Phase 5)
 
-*To be written.*
+**Data.** Training uses a ~14 h sample of SADA 2022 (Saudi broadcast speech, official Kaggle release
+`sdaiancai/sada2022` v23, CC BY-NC-SA 4.0) plus MGB-3 train (Egyptian, `ArabicSpeech/MGB-3`). SADA's official
+train and test splits share shows, so the sample is drawn only from train shows that do not appear in test
+(decision 46). Evaluation: SADA test (short-form, with dialect, gender, age and environment per segment), MGB-3
+test (four references per segment), and the SADA test recordings as full ~10 min multi-speaker files for the
+long-form pipeline. `scripts/prepare_ar.py` downloads only the recordings it needs, cuts segments into the same
+row schema as AMI and writes the `prepare_ar` run record (split statistics, show overlap, sample hours per dialect
+and gender, file hashes).
+
+**Text.** SADA's annotation marks are removed from the training target and references (decision 48). Scoring uses
+three normalizations (`asrx.text.normalize_ar`): `raw`, `no_diacritics` (diacritics, tatweel and punctuation
+removed) and `normalized`, the main one (also unifies alef forms and digits).
+
+**Decoding.** Arabic decoding re-decodes repetitive outputs at higher temperatures (the loop guard, decision 47).
+Word timings use a Hugging Face wav2vec2 CTC model for Arabic (decision 51).
 
 ## Decisions to review
 
@@ -225,7 +239,7 @@ Choices that the task description or the paper did not dictate. Each lists the a
    than a bare "lowercase and strip punctuation". *Cheap to change: one class in `text/normalize_en.py`.*
 9. **Empty normalized references count in the main WER**; `wer_nonempty` is reported alongside.
 10. **Training text = lightly cased AMI text, fillers kept** (§2.2). *Must be settled before Phase 3; expensive
-    to change after training.*
+    to change after training.* Used for the Phase 3 run (2026-12-20).
 11. **Long-form reference in speaker-turn order** (§2.4). Affects long-form WER only; cpWER and per-speaker
     metrics do not depend on the order.
 12. **RTTM = union of word intervals per speaker, no merging.** Vocal sounds and gaps are not speech. The DER
@@ -344,3 +358,59 @@ Choices that the task description or the paper did not dictate. Each lists the a
 42. **The CTranslate2 export runs in the main environment** (`ctranslate2` 4.9 converts transformers 5 checkpoints;
     checked locally by exporting a fine-tuned whisper-tiny and decoding a LibriSpeech clip with CTranslate2). The
     export is uploaded under `ctranslate2/` in the same Hub repo.
+43. **A resumed training run skips `eval_on_start`.** The Colab session disconnected once and the run resumed from
+    `checkpoint-500`, which re-evaluated step 500 (4 minutes, same result) and listed it twice in the record's
+    `eval_curve`. Resuming now turns `eval_on_start` off, and the summary keeps one evaluation per step.
+44. **The error analysis compares the zero-shot and fine-tuned models segment by segment** from the saved
+    predictions (`scripts/analyze_finetune.py`, `asrx.evaluate.error_analysis`): top substitutions, deletions and
+    insertions, WER per meeting and per duration bucket, looping segments, and segments that got better or worse.
+    Explanations in the README that the numbers do not show are labelled as hypotheses.
+45. **The per-meeting long-form outputs are committed** (`reports/runs/longform/<run>/<meeting>.json.gz`, about
+    11 MB for the six runs plus whisperx's raw output). Each holds the words with times and speakers, the turns,
+    the chunks, the diarization and the stage timings of one meeting; the stage timings match the run records.
+    They let anyone inspect or re-score a run without a GPU.
+
+### Arabic
+
+46. **The SADA training sample excludes every show that appears in SADA test** (approved by the user,
+    2026-12-21). The official splits share 31 shows between train and test (`prepare_ar` record,
+    `sada_overlap`), so a model trained on them would hear the same hosts, studios and music in test. The sample
+    targets hours per dialect (Najdi 4.5, Hijazi 3, Khaliji 3, MSA 2, the small dialects in full) with a 40 %
+    female share within each dialect, visiting whole recordings in a seeded order so few files are downloaded.
+    Segments with background music are kept (approved, 2026-12-21): music is a large part of SADA and of
+    broadcast audio in general. Changing the plan is a config edit (`data.sada`) and a new `prepare_ar` run.
+47. **The loop guard is on for Arabic with a compression-ratio threshold of 3.0, and off for English.** Outputs
+    above the threshold are re-decoded by sampling at temperatures 0.2–1.0 (seeded); the least repetitive
+    candidate is kept. Arabic letters take two UTF-8 bytes, so normal Arabic text compresses more than English;
+    OpenAI's 2.4 would flag real SADA references (`prepare_ar` record, `reference_compression_ratio`: 21 test
+    references above 2.4, 2 above 3.0, mostly songs and chants). English keeps Phase 3's settings so its results
+    stay comparable. The guard can be switched off (`decoding.loop_guard.enabled: false`) for an ablation.
+48. **Arabic training text is SADA's `GroundTruthText` with the annotation marks removed**: `#غير_واضح` (unclear),
+    `#` before fillers (the filler is kept), `***` (bleeped), `--` (cut-off word; the fragment is kept), `/`
+    (interruption) and `_`. Diacritics and tatweel are removed because annotators use them inconsistently; hamza
+    forms, taa marbuta and punctuation are kept, so the model writes normal Arabic. `ProcessedText` was not used:
+    it also unifies alef forms (the model would never write hamza) and is empty in some rows. Segments marked
+    unclear or bleeped are dropped from training and kept in test with a flag, so they can be scored separately.
+    The main scoring normalization unifies alef forms and digits but does not merge ة/ه or ى/ي, which change words.
+49. **Common Voice was dropped for SADA + MGB-3** (decided with the user, 2026-12-21). Common Voice is read speech
+    by volunteers; SADA and MGB-3 are spontaneous, multi-speaker broadcast speech, closer to the meeting setting of
+    the English half. The Common Voice placeholders (`configs/ar_cv.yaml`, two stub modules) were removed.
+50. **The Arabic long-form test uses the SADA test recordings** (approved by the user, 2026-12-21): 116 recordings
+    of about 10 minutes with several speakers each. MGB-2 episodes remain optional if access is granted. SADA
+    transcribes only part of each recording, so long-form scoring is limited to the transcribed regions
+    (decision 53).
+51. **Arabic forced alignment uses `jonatasgrosman/wav2vec2-large-xlsr-53-arabic`** through a Hugging Face branch
+    in `CTCAligner` (blank = the tokenizer's pad token, `|` as word delimiter). torchaudio ships no Arabic bundle.
+    The repo holds only a `.bin` checkpoint; it is loaded with `use_safetensors=False`, because otherwise
+    transformers starts a background conversion request that can block the interpreter from exiting.
+52. **`model.hub_repo` and `model.push_repo` are separate.** `hub_repo` names a published model that inference
+    uses; `push_repo` names where training pushes. The Arabic config sets only `push_repo`
+    (`WalledExodia1/whisper-small-sada-ar`, private), so nothing serves an Arabic model before one exists.
+53. **Arabic long-form scoring is limited to the transcribed regions (a UEM).** SADA transcribes only part of
+    each test recording, so scoring the whole file would count every word the pipeline hears in untranscribed
+    speech as an insertion. The scored region is the union of transcribed segments minus segments flagged unclear
+    or bleeped (speech without usable text). Hypothesis words count only if their midpoint lies inside it (system
+    A: its timed segments), DER uses it as the pyannote UEM, and cpWER uses the same filtered words. SADA has
+    segment times but no word times, so each reference word carries its segment's span: speaker turns and the
+    turn-ordered transcript are exact, and word-timing precision/recall is not computed for Arabic. A word cut by a
+    region boundary can be dropped or kept by the midpoint rule; the records report the scored hours.

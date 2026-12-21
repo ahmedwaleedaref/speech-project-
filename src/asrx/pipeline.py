@@ -20,7 +20,7 @@ from asrx.align import CTCAligner
 from asrx.audio import SAMPLE_RATE
 from asrx.cut_merge import chunk_audio, cut_and_merge
 from asrx.diarize import PyannoteDiarizer, Turn, assign_speakers, group_turns
-from asrx.transcribe import WhisperTranscriber, default_device
+from asrx.transcribe import LoopGuard, WhisperTranscriber, default_device
 from asrx.vad import FrameScores, load_vad
 
 
@@ -52,8 +52,9 @@ class WhisperXPipeline:
     @property
     def transcriber(self) -> WhisperTranscriber:
         if self._transcriber is None:
+            guard = LoopGuard.from_config(self.cfg["decoding"].get("loop_guard"))
             self._transcriber = WhisperTranscriber(self.model_id, language=self.cfg["language"],
-                                                   task=self.cfg["task"], device=self.device)
+                                                   task=self.cfg["task"], device=self.device, loop_guard=guard)
         return self._transcriber
 
     @property
