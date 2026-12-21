@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onrecord</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" id="favicon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,200..700&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/app.css">
+</head>
+<body>
+<div class="ap" id="app" data-busy="0" data-asleep="0" data-drag="0">
+  <header class="ap-head">
+    <a class="ap-mark" href="/"><span class="dot" aria-hidden="true"></span>Onrecord</a>
+    <span id="head-right"></span>
+  </header>
+  <div id="view"></div>
+  <div class="drag" aria-hidden="true"><span class="ring" id="ring"></span><span class="drag-t">LET GO TO PUT IT ON RECORD</span></div>
+  <div id="toast" aria-live="polite"></div>
+</div>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>

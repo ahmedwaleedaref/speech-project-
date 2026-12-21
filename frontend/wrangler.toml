@@ -1,0 +1,12 @@
+name = "onrecord"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+# Where /api/backend keeps the Colab tunnel URL. Create it once and paste its id here:
+#   npx wrangler kv namespace create BACKEND
+[[kv_namespaces]]
+binding = "BACKEND"
+id = "83cc7480e081403aaa5644711a3e5396"
+
+# REGISTER_SECRET is a secret, never in this file:
+#   npx wrangler pages secret put REGISTER_SECRET --project-name onrecord
