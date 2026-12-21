@@ -1,0 +1,268 @@
+{
+  "name": "train_timing_whisper-small_bs16_gc1",
+  "timestamp_utc": "2026-12-20T20:42:26+00:00",
+  "git_commit": "1ddb98284923a93b2e578d0db5d357ceff559633",
+  "model_id": "openai/whisper-small",
+  "dataset": {
+    "hf_dataset": "edinburghcstr/ami",
+    "config": "ihm",
+    "train_split": "train",
+    "train_filter": {
+      "total": 108502,
+      "kept": 108498,
+      "too_long_audio": 4,
+      "too_many_tokens": 0,
+      "empty_text": 0
+    },
+    "eval_split": null,
+    "eval_segments": null,
+    "eval_ids_sha256": null,
+    "train_text_format": "lightly_cased"
+  },
+  "config": {
+    "language": "en",
+    "task": "transcribe",
+    "seed": 42,
+    "paths": {
+      "data_dir": "data/en",
+      "output_dir": "outputs/en",
+      "runs_dir": "reports/runs",
+      "figures_dir": "reports/figures"
+    },
+    "data": {
+      "hf_dataset": "edinburghcstr/ami",
+      "train_config": "ihm",
+      "eval_configs": [
+        "ihm",
+        "sdm"
+      ],
+      "splits": {
+        "train": "train",
+        "validation": "validation",
+        "test": "test"
+      },
+      "max_audio_s": 30.0,
+      "max_label_tokens": 448,
+      "in_training_eval_subset": 2000,
+      "longform": {
+        "meetings": [
+          "EN2002a",
+          "EN2002b",
+          "EN2002c",
+          "EN2002d",
+          "ES2004a",
+          "ES2004b",
+          "ES2004c",
+          "ES2004d",
+          "IS1009a",
+          "IS1009b",
+          "IS1009c",
+          "IS1009d",
+          "TS3003a",
+          "TS3003b",
+          "TS3003c",
+          "TS3003d"
+        ],
+        "audio_stream": "Mix-Headset",
+        "annotations_version": "1.6.2",
+        "audio_source": "hf",
+        "hf_audio": {
+          "dataset": "diarizers-community/ami",
+          "config": "ihm",
+          "split": "test"
+        }
+      }
+    },
+    "text": {
+      "train_format": "lightly_cased",
+      "normalizations": [
+        "standard",
+        "verbatim"
+      ],
+      "backchannels": [
+        "uh",
+        "um",
+        "yeah",
+        "mm-hmm",
+        "right",
+        "okay"
+      ]
+    },
+    "features": {
+      "sampling_rate": 16000,
+      "feature_extractor": "openai/whisper-small"
+    },
+    "model": {
+      "base": "openai/whisper-small",
+      "zero_shot_baselines": [
+        "openai/whisper-small",
+        "openai/whisper-large-v3"
+      ],
+      "smoke_test": "openai/whisper-tiny",
+      "hub_repo": "WalledExodia1/whisper-small-ami-en",
+      "hub_private": true
+    },
+    "train": {
+      "learning_rate": 1e-05,
+      "lr_scheduler_type": "linear",
+      "warmup_steps": 500,
+      "max_steps": 4000,
+      "per_device_train_batch_size": 16,
+      "gradient_accumulation_steps": 1,
+      "per_device_eval_batch_size": 16,
+      "fp16": true,
+      "gradient_checkpointing": true,
+      "apply_spec_augment": true,
+      "mask_time_prob": 0.05,
+      "predict_with_generate": true,
+      "generation_max_length": 225,
+      "eval_strategy": "steps",
+      "eval_on_start": true,
+      "eval_steps": 500,
+      "save_steps": 500,
+      "save_total_limit": 2,
+      "metric_for_best_model": "wer",
+      "greater_is_better": false,
+      "load_best_model_at_end": true,
+      "logging_steps": 25,
+      "disable_tqdm": true
+    },
+    "decoding": {
+      "strategy": "greedy",
+      "num_beams": 5,
+      "batch_size": 16,
+      "condition_on_previous_text": false,
+      "return_timestamps": false,
+      "max_new_tokens": 225
+    },
+    "vad": {
+      "backend": "pyannote",
+      "pyannote_model": "pyannote/segmentation-3.0",
+      "onset": 0.767,
+      "offset": 0.377,
+      "min_duration_on": 0.136,
+      "min_duration_off": 0.067
+    },
+    "cut_merge": {
+      "max_dur": 30.0,
+      "merge_tau": 30.0
+    },
+    "align": {
+      "model": "WAV2VEC2_ASR_BASE_960H"
+    },
+    "diarize": {
+      "enabled": true,
+      "model": "pyannote/speaker-diarization-3.1",
+      "min_speakers": null,
+      "max_speakers": null
+    },
+    "evaluate": {
+      "segmentation_collar_s": 0.2,
+      "duplicate_ngram": 5,
+      "duration_buckets_s": [
+        2,
+        5,
+        15
+      ],
+      "ablations": {
+        "merge_tau": [
+          15,
+          30
+        ],
+        "batch_size": [
+          1,
+          16
+        ]
+      }
+    },
+    "config_path": "configs/en_ami.yaml"
+  },
+  "metrics": {
+    "global_step": 100,
+    "epoch": 0.014744913005013271,
+    "effective_batch": 16,
+    "examples_seen": 1600,
+    "train_runtime_s": 122.1193,
+    "train_loss": 1.3090071487426758,
+    "timed_steps": 90,
+    "median_s_per_step": 1.0798588440000003,
+    "mean_s_per_step": 1.0813432844555615,
+    "peak_gpu_mem_gib": 5.2453293800354,
+    "eval_curve": [],
+    "train_loss_curve": [
+      {
+        "step": 10,
+        "loss": 1.6730638504028321,
+        "learning_rate": 1.8e-07
+      },
+      {
+        "step": 20,
+        "loss": 1.5888120651245117,
+        "learning_rate": 3.8e-07
+      },
+      {
+        "step": 30,
+        "loss": 1.5737360954284667,
+        "learning_rate": 5.800000000000001e-07
+      },
+      {
+        "step": 40,
+        "loss": 1.6235343933105468,
+        "learning_rate": 7.8e-07
+      },
+      {
+        "step": 50,
+        "loss": 1.4286632537841797,
+        "learning_rate": 9.800000000000001e-07
+      },
+      {
+        "step": 60,
+        "loss": 1.363604736328125,
+        "learning_rate": 1.1800000000000001e-06
+      },
+      {
+        "step": 70,
+        "loss": 1.3149350166320801,
+        "learning_rate": 1.3800000000000001e-06
+      },
+      {
+        "step": 80,
+        "loss": 1.012413501739502,
+        "learning_rate": 1.5800000000000001e-06
+      },
+      {
+        "step": 90,
+        "loss": 0.8397657394409179,
+        "learning_rate": 1.7800000000000001e-06
+      },
+      {
+        "step": 100,
+        "loss": 0.6715428352355957,
+        "learning_rate": 1.98e-06
+      }
+    ],
+    "zero_shot_eval": null,
+    "best_eval": null
+  },
+  "runtime_s": 122.39523804600003,
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "device": "NVIDIA L4",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "output_dir": "/tmp/asrx-timing-0gwsekyn",
+    "final_model_dir": null,
+    "resumed_from": null,
+    "dataloader_workers": 8,
+    "device_count": 1
+  }
+}

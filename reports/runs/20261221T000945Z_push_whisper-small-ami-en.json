@@ -1,0 +1,62 @@
+{
+  "name": "push_whisper-small-ami-en",
+  "timestamp_utc": "2026-12-21T00:09:45+00:00",
+  "git_commit": "1ddb98284923a93b2e578d0db5d357ceff559633",
+  "model_id": "WalledExodia1/whisper-small-ami-en",
+  "dataset": {},
+  "config": {},
+  "metrics": {
+    "files": 13,
+    "results_rows": [
+      [
+        "AMI IHM test segments (greedy)",
+        "19.7",
+        "10.1",
+        [
+          "20261219T131831Z_shortform_whisper-small_ihm_test_greedy.json",
+          "20261220T235549Z_shortform_whisper-small-ami-en_ihm_test_greedy_finetuned.json"
+        ]
+      ],
+      [
+        "AMI SDM test segments (greedy)",
+        "41.8",
+        "34.8",
+        [
+          "20261219T131758Z_shortform_whisper-small_sdm_test_greedy.json",
+          "20261221T000259Z_shortform_whisper-small-ami-en_sdm_test_greedy_finetuned.json"
+        ]
+      ],
+      [
+        "AMI 16 full test meetings, our WhisperX pipeline",
+        "28.1",
+        "25.7",
+        [
+          "20261220T041257Z_longform_B_whisper-small_tau30_bs16.json",
+          "20261221T000844Z_longform_B_whisper-small-ami-en_tau30_bs16.json"
+        ]
+      ]
+    ]
+  },
+  "runtime_s": null,
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "device": "NVIDIA L4",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "repo": "WalledExodia1/whisper-small-ami-en",
+    "private": true,
+    "commit": "c8699320bf83c756ba9ee6b482128e948ff861c5",
+    "url": "https://huggingface.co/WalledExodia1/whisper-small-ami-en/commit/c8699320bf83c756ba9ee6b482128e948ff861c5",
+    "train_record": "20261220T234733Z_train_whisper-small-ami-en.json",
+    "ct2": true
+  }
+}

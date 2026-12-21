@@ -225,7 +225,7 @@ Choices that the task description or the paper did not dictate. Each lists the a
    than a bare "lowercase and strip punctuation". *Cheap to change: one class in `text/normalize_en.py`.*
 9. **Empty normalized references count in the main WER**; `wer_nonempty` is reported alongside.
 10. **Training text = lightly cased AMI text, fillers kept** (§2.2). *Must be settled before Phase 3; expensive
-    to change after training.*
+    to change after training.* Used for the Phase 3 run (2026-12-20).
 11. **Long-form reference in speaker-turn order** (§2.4). Affects long-form WER only; cpWER and per-speaker
     metrics do not depend on the order.
 12. **RTTM = union of word intervals per speaker, no merging.** Vocal sounds and gaps are not speech. The DER
@@ -344,3 +344,10 @@ Choices that the task description or the paper did not dictate. Each lists the a
 42. **The CTranslate2 export runs in the main environment** (`ctranslate2` 4.9 converts transformers 5 checkpoints;
     checked locally by exporting a fine-tuned whisper-tiny and decoding a LibriSpeech clip with CTranslate2). The
     export is uploaded under `ctranslate2/` in the same Hub repo.
+43. **A resumed training run skips `eval_on_start`.** The Colab session disconnected once and the run resumed from
+    `checkpoint-500`, which re-evaluated step 500 (4 minutes, same result) and listed it twice in the record's
+    `eval_curve`. Resuming now turns `eval_on_start` off, and the summary keeps one evaluation per step.
+44. **The error analysis compares the zero-shot and fine-tuned models segment by segment** from the saved
+    predictions (`scripts/analyze_finetune.py`, `asrx.evaluate.error_analysis`): top substitutions, deletions and
+    insertions, WER per meeting and per duration bucket, looping segments, and segments that got better or worse.
+    Explanations in the README that the numbers do not show are labelled as hypotheses.

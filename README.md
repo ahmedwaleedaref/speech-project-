@@ -14,7 +14,7 @@ audio (16 kHz) → VAD frame scores (pyannote) → Cut & Merge (≤30 s chunks)
 
 The official `whisperx` package is used **only** as a reference baseline in evaluation; it is not a dependency of the pipeline.
 
-> Status: Phase 1 done (English data, normalization, zero-shot baselines). Phase 2 (the WhisperX pipeline) done: long-form results on the 16 AMI test meetings below. See `DESIGN.md` for architecture and decisions.
+> Status: Phase 1 done (English data, normalization, zero-shot baselines). Phase 2 (the WhisperX pipeline) done: long-form results on the 16 AMI test meetings below. Phase 3 (fine-tuning whisper-small on AMI) done: 19.7 → 10.1 % WER on the IHM test segments, results below. See `DESIGN.md` for architecture and decisions.
 
 ## Setup
 
@@ -85,8 +85,14 @@ meetings, exports it to CTranslate2 and pushes both to the Hub (`model.hub_repo`
 ```bash
 make train-smoke                                   # 4 steps of whisper-tiny on 32 segments (laptop)
 python scripts/train.py --timing-steps 100         # seconds per step and peak memory on the GPU
-python scripts/train.py --output-dir /content/drive/MyDrive/whisperx-asr/train_en train.max_steps=6781
+python scripts/train.py --output-dir /content/drive/MyDrive/whisperx-asr/train_en train.max_steps=6782
 ```
+Error analysis (CPU, reads the saved predictions of the zero-shot and fine-tuned runs):
+
+```bash
+python scripts/analyze_finetune.py
+```
+
 Pipeline and metric details: DESIGN.md §3–4.
 
 ## Results
@@ -238,6 +244,132 @@ Sources: `20261220T040250Z_longform_A_whisper-small.json`, `20261220T041257Z_lon
 - These numbers are not comparable with Phase 1's 19.7 %: Phase 1 decoded annotated segments from each speaker's
   own headset; here whole mixed recordings are segmented by the pipeline.
 - Diarization dominates the run time (RTF 0.049 of B's 0.064).
+
+### Fine-tuning (Phase 3)
+
+`openai/whisper-small` fine-tuned on the AMI IHM training segments (108,498 segments, 77.9 h) for one epoch:
+6,782 steps at batch 16 (108,512 examples), learning rate 1e-5 with 500 warm-up steps then linear decay, fp16,
+SpecAugment, lightly cased targets that keep fillers (DESIGN.md §5). Trained on Google Colab (one NVIDIA L4) with
+`notebooks/colab_train_en.ipynb`. A 100-step timing run chose gradient checkpointing off: 0.849 s/step at 14.9 GiB
+peak memory, against 1.080 s/step at 5.2 GiB with it on. The session disconnected once and training resumed from
+`checkpoint-500`. Median 0.843 s/step over the run; final training loss 0.234.
+
+**Validation curve** (fixed 2,000-segment subset of the AMI validation split, greedy, `standard` normalization; step 0
+is the model before fine-tuning). WER in %:
+
+| Step | 0 | 500 | 1000 | 1500 | 2000 | 2500 | 3000 | 3500 | 4000 | 4500 | 5000 | 5500 | 6000 | 6500 | 6782 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| WER | 24.5 | 13.0 | 14.0 | 12.3 | 11.8 | 13.8 | 15.1 | 13.5 | 13.3 | 13.3 | 11.4 | **11.1** | 11.3 | 11.4 | 11.4 |
+| Loss | 1.595 | 0.275 | 0.253 | 0.245 | 0.241 | 0.242 | 0.238 | 0.233 | 0.232 | 0.231 | 0.229 | 0.226 | 0.223 | 0.222 | 0.222 |
+
+The step-5500 checkpoint (lowest WER) is the released model. The validation loss falls at every evaluation, but the
+WER does not. The bumps at steps 1000 and 2500–4500 come with higher insertion rates (4.1 % and 3.9–5.3 %, against
+2.3 % at the best step; from the training log, `reports/runs/logs/20261220T234733Z_train_whisper-small-ami-en.log`).
+
+Model: [`WalledExodia1/whisper-small-ami-en`](https://huggingface.co/WalledExodia1/whisper-small-ami-en) (private
+for now), with a CTranslate2 copy under `ctranslate2/` for `faster-whisper` / `whisperx`.
+
+**AMI test segments** (full test split, 12,643 segments per mic, greedy, same setup as the zero-shot table above).
+Rates in %. RTF is not comparable across rows: the zero-shot runs used a Kaggle T4 and the fine-tuned runs a Colab L4.
+
+| Model | Mic | WER | Sub | Del | Ins | CER | WER verbatim | Backchannel recall | GPU |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| whisper-small, zero-shot | IHM | 19.7 | 6.7 | 9.0 | 4.0 | 13.0 | 21.8 | 50.1 | T4 |
+| whisper-large-v3, zero-shot | IHM | 16.4 | 5.4 | 8.4 | 2.7 | 10.9 | 18.8 | 55.0 | T4 |
+| **whisper-small, fine-tuned** | IHM | **10.1** | 5.3 | 2.6 | 2.2 | 6.0 | 10.2 | 90.5 | L4 |
+| whisper-small, zero-shot | SDM | 41.8 | 16.6 | 15.1 | 10.1 | 31.4 | 42.8 | 26.0 | T4 |
+| whisper-large-v3, zero-shot | SDM | 35.6 | 13.8 | 12.4 | 9.4 | 27.0 | 37.1 | 33.2 | T4 |
+| **whisper-small, fine-tuned** | SDM | **34.8** | 12.3 | 16.9 | 5.6 | 26.9 | 34.4 | 65.3 | L4 |
+
+**Backchannels and fillers** (greedy, `verbatim`; recall in %, reference count in brackets):
+
+| Model | Mic | `yeah` | `okay` | `right` | `mmhmm` | `um` | `uh` |
+|---|---|---:|---:|---:|---:|---:|---:|
+| zero-shot | IHM | 76.9 (3137) | 89.3 (907) | 76.5 (388) | 66.4 (464) | 10.7 (1291) | 1.4 (1778) |
+| fine-tuned | IHM | 93.0 (3137) | 94.2 (907) | 88.4 (388) | 90.5 (464) | 94.8 (1291) | 81.6 (1778) |
+| zero-shot | SDM | 41.5 (3137) | 48.4 (907) | 39.4 (388) | 16.8 (464) | 6.9 (1291) | 0.7 (1778) |
+| fine-tuned | SDM | 62.1 (3137) | 61.7 (907) | 46.9 (388) | 53.0 (464) | 77.4 (1291) | 71.3 (1778) |
+
+**Error analysis** (zero-shot vs fine-tuned whisper-small, greedy, same 12,643 segments, `standard` normalization;
+`scripts/analyze_finetune.py`):
+
+| | IHM zero-shot | IHM fine-tuned | SDM zero-shot | SDM fine-tuned |
+|---|---:|---:|---:|---:|
+| Substitutions | 5,985 | 4,743 | 14,864 | 11,051 |
+| Deletions | 8,046 | 2,288 | 13,529 | 15,109 |
+| Insertions | 3,578 | 1,998 | 9,004 | 5,012 |
+| WER < 2 s segments (7,335) | 33.9 | 16.9 | 89.6 | 63.0 |
+| WER 2–5 s segments (3,427) | 18.9 | 10.2 | 38.8 | 37.2 |
+| WER 5–15 s segments (1,848) | 14.1 | 6.9 | 23.4 | 20.1 |
+| Looping segments (≥ 5 repeated 5-grams) | 5 | 1 | 6 | 6 |
+| Segments better / worse than zero-shot | | 4,382 / 837 | | 5,305 / 1,952 |
+
+- **Hallucinations on short segments are gone.** Zero-shot whisper-small inserts "ha" 904 times and "thank" 262
+  times on IHM (843 "thank" on SDM); after fine-tuning neither is among the 20 most frequent insertions. On IHM
+  the insertions fall from 3,578 to 1,998.
+- **Fillers are now transcribed.** Recall of `um` rises from 10.7 to 94.8 % and `uh` from 1.4 to 81.6 % on IHM
+  (`verbatim`; the `standard` WER ignores fillers).
+- **Deletions fall the most** on IHM (8,046 → 2,288), at every segment length. The most deleted words are short
+  function words, for example `the` (381 → 63), `i` (354 → 83) and `it` (393 → 138). One guess, not measured, is
+  that zero-shot Whisper cleans up false starts and repeated words, which the AMI references keep word for word.
+- **AMI spelling conventions are learned.** The most frequent zero-shot substitutions are format mismatches against
+  the AMI references: `t → tv` (85) and `l → lcd` (38), where AMI writes letters separately ("T. V."), `okay → ok`
+  (83) and `kay → okay` (56). None of these are in the fine-tuned top 20, which is led by `cause → because` (76)
+  and `yep → yeah` (50).
+- **Every test meeting improves on IHM** (per-meeting WER in the run record): from 13.8–29.3 % zero-shot to
+  6.7–17.4 % fine-tuned. The four EN2002 meetings stay the hardest.
+- **SDM gains less, and deletions rise** (13,529 → 15,109), mostly on segments under 2 s (deletion rate 16.7 →
+  31.0 %). Substitutions and insertions both fall, so WER still drops 7 points. The model was trained only on
+  headset audio. One possible reason, not tested: in headset recordings the other speakers are audible but quiet
+  and are not in the reference, so the model may have learned to skip quiet speech, and on the distant mic all
+  speech is quiet.
+- Fine-tuned whisper-small beats zero-shot whisper-large-v3 on both mics (10.1 vs 16.4 % IHM, 34.8 vs 35.6 % SDM).
+
+**Long-form pipeline with the fine-tuned model** (system B, same 16 meetings as Phase 2). The VAD scores and
+diarization come from the Phase 2 run (`reports/runs/longform/cache/`), so only the Whisper model differs from row B.
+Rates in %.
+
+| System | Model | WER | Sub | Del | Ins | WER verbatim | Repeated 5-grams | Word seg. P | Word seg. R | DER | cpWER |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| B | whisper-small, zero-shot | 28.1 | 6.0 | 20.3 | 1.8 | 31.0 | 1469 | 74.5 | 60.8 | 17.7 | 33.1 |
+| B | **whisper-small, fine-tuned** | **25.7** | 5.9 | 17.7 | 2.1 | 26.8 | 1518 | 74.4 | 62.9 | 17.7 | 30.8 |
+| C | official `whisperx`, whisper-small zero-shot | 27.5 | 5.3 | 20.8 | 1.4 | 30.4 | 725 | 75.8 | 61.2 | 17.7 | 32.2 |
+
+Per meeting (WER and deletion rate in %; repeated 5-grams zero-shot / fine-tuned / reference):
+
+| Meeting | WER zero-shot | WER fine-tuned | Del zero-shot | Del fine-tuned | Repeated 5-grams |
+|---|---:|---:|---:|---:|---|
+| EN2002a | 39.9 | 41.3 | 29.1 | 28.0 | 166 / 384 / 93 |
+| EN2002b | 38.7 | 36.0 | 29.2 | 22.7 | 31 / 226 / 58 |
+| EN2002c | 35.4 | 31.6 | 24.2 | 19.5 | 206 / 226 / 134 |
+| EN2002d | 42.7 | 36.0 | 31.0 | 26.5 | 264 / 25 / 55 |
+| ES2004a | 21.7 | 20.6 | 17.7 | 16.7 | 10 / 7 / 19 |
+| ES2004b | 20.1 | 18.9 | 15.0 | 13.5 | 46 / 36 / 45 |
+| ES2004c | 21.8 | 19.7 | 16.3 | 13.6 | 34 / 41 / 48 |
+| ES2004d | 29.9 | 28.4 | 21.0 | 22.5 | 186 / 40 / 39 |
+| IS1009a | 25.8 | 22.1 | 20.5 | 15.4 | 2 / 1 / 4 |
+| IS1009b | 19.0 | 17.4 | 15.3 | 13.5 | 74 / 65 / 72 |
+| IS1009c | 17.1 | 14.2 | 13.2 | 9.7 | 45 / 47 / 45 |
+| IS1009d | 20.4 | 17.3 | 14.1 | 12.6 | 129 / 40 / 44 |
+| TS3003a | 18.6 | 16.9 | 12.1 | 11.2 | 23 / 20 / 19 |
+| TS3003b | 18.6 | 16.5 | 12.9 | 11.4 | 74 / 69 / 77 |
+| TS3003c | 18.6 | 14.5 | 13.9 | 8.6 | 40 / 42 / 45 |
+| TS3003d | 27.1 | 27.5 | 17.5 | 17.8 | 139 / 249 / 31 |
+
+- Fine-tuning lowers the pipeline's WER from 28.1 to 25.7 % and cpWER from 33.1 to 30.8 %. The pipeline is now
+  better than the official `whisperx` with the zero-shot model (27.5 %).
+- The gain is much smaller than on the test segments (19.7 → 10.1 %). Deletions still make up most of the
+  errors (17.7 of 25.7 points). Two possible causes, neither measured: VAD may drop some speech before Whisper
+  sees it, and the mixed recording has overlapping speech while Whisper writes one speaker at a time.
+- The repetition loops are not fixed: 1,518 repeated 5-grams against 1,469 before (the reference has 828). They
+  move between meetings, though. EN2002d falls from 264 to 25 while EN2002b rises from 31 to 226. The two meetings that get worse,
+  EN2002a and TS3003d, both gain repeats (166 → 384 and 139 → 249).
+
+Sources: `20261220T204226Z_train_timing_whisper-small_bs16_gc1.json`, `20261220T204421Z_train_timing_whisper-small_bs16_gc0.json`,
+`20261220T234733Z_train_whisper-small-ami-en.json`, `20261220T235549Z_shortform_whisper-small-ami-en_ihm_test_greedy_finetuned.json`,
+`20261221T000259Z_shortform_whisper-small-ami-en_sdm_test_greedy_finetuned.json`, `20261221T000844Z_longform_B_whisper-small-ami-en_tau30_bs16.json`,
+`20261221T001536Z_error_analysis_whisper-small-ami-en_vs_whisper-small.json`, `20261221T000945Z_push_whisper-small-ami-en.json`;
+baselines as in the tables above.
 
 ## Repository layout
 
