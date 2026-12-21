@@ -397,8 +397,8 @@ Choices that the task description or the paper did not dictate. Each lists the a
     the English half. The Common Voice placeholders (`configs/ar_cv.yaml`, two stub modules) were removed.
 50. **The Arabic long-form test uses the SADA test recordings** (approved by the user, 2026-12-21): 116 recordings
     of about 10 minutes with several speakers each. MGB-2 episodes remain optional if access is granted. SADA
-    transcribes only part of each recording, so long-form scoring must account for untranscribed speech; the
-    method is decided with the long-form evaluation code.
+    transcribes only part of each recording, so long-form scoring is limited to the transcribed regions
+    (decision 53).
 51. **Arabic forced alignment uses `jonatasgrosman/wav2vec2-large-xlsr-53-arabic`** through a Hugging Face branch
     in `CTCAligner` (blank = the tokenizer's pad token, `|` as word delimiter). torchaudio ships no Arabic bundle.
     The repo holds only a `.bin` checkpoint; it is loaded with `use_safetensors=False`, because otherwise
@@ -406,3 +406,11 @@ Choices that the task description or the paper did not dictate. Each lists the a
 52. **`model.hub_repo` and `model.push_repo` are separate.** `hub_repo` names a published model that inference
     uses; `push_repo` names where training pushes. The Arabic config sets only `push_repo`
     (`WalledExodia1/whisper-small-sada-ar`, private), so nothing serves an Arabic model before one exists.
+53. **Arabic long-form scoring is limited to the transcribed regions (a UEM).** SADA transcribes only part of
+    each test recording, so scoring the whole file would count every word the pipeline hears in untranscribed
+    speech as an insertion. The scored region is the union of transcribed segments minus segments flagged unclear
+    or bleeped (speech without usable text). Hypothesis words count only if their midpoint lies inside it (system
+    A: its timed segments), DER uses it as the pyannote UEM, and cpWER uses the same filtered words. SADA has
+    segment times but no word times, so each reference word carries its segment's span: speaker turns and the
+    turn-ordered transcript are exact, and word-timing precision/recall is not computed for Arabic. A word cut by a
+    region boundary can be dropped or kept by the midpoint rule; the records report the scored hours.

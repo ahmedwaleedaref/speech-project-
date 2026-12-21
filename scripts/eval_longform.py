@@ -1,4 +1,5 @@
-"""Long-form evaluation on the full AMI test meetings: system A, B or C, one system per call.
+"""Long-form evaluation on full recordings (AMI test meetings; Arabic: SADA test recordings): system A, B or C,
+one system per call.
 
     A  plain Hugging Face Whisper long-form decoding (sequential, previous-text conditioning, fallback)
     B  our WhisperX pipeline (VAD -> Cut & Merge -> batched Whisper -> forced alignment -> diarization)
@@ -9,6 +10,10 @@
     python scripts/eval_longform.py --system B --batch-size 1 --meetings EN2002a ES2004a IS1009a TS3003a
     python scripts/eval_longform.py --system A
     python scripts/eval_longform.py --system C --whisperx-dir reports/runs/whisperx/<name>
+    python scripts/eval_longform.py --config configs/ar_sada.yaml --system B      # Arabic, SADA test recordings
+
+Arabic references transcribe only part of each recording, so words, DER and cpWER are scored inside the
+transcribed regions (UEM, DESIGN decision 53), and word-timing precision/recall is not computed (no word times).
 
 Per-meeting hypotheses go to ``reports/runs/longform/<run name>/<meeting>.json.gz``; a rerun skips meetings
 already there, and ``--time-budget-h`` stops cleanly between meetings (exit code 3). VAD scores and
@@ -33,10 +38,11 @@ from asrx.config import load_config
 from asrx.data.ami import MeetingReference
 from asrx.diarize import Turn
 from asrx.evaluate.longform import (aggregate_segmentation, aggregate_text_metrics, normalize_timed_words,
-                                    text_metrics, word_segmentation)
+                                    text_metrics, word_segmentation, words_in_uem)
 from asrx.evaluate.speaker import aggregate_cpwer, aggregate_der, cp_wer, diarization_error, words_by_speaker
 from asrx.output import result_to_json
 from asrx.runs import RUNS_DIR, write_run_record
+from asrx.text import main_normalization
 from asrx.vad import FrameScores
 
 log = logging.getLogger("eval_longform")
@@ -48,7 +54,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--config", default="configs/en_ami.yaml")
     p.add_argument("--system", choices=["A", "B", "C"], required=True)
     p.add_argument("--model", default=None, help="Whisper checkpoint (default: model.base from the config)")
-    p.add_argument("--meetings", nargs="+", default=None, help="default: all long-form test meetings")
+    p.add_argument("--meetings", nargs="+", default=None,
+                   help="default: all long-form test meetings (Arabic: SADA test file ids, e.g. 6k_SBA_107_0)")
     p.add_argument("--batch-size", type=int, default=None, help="B/C batch size (default: decoding.batch_size)")
     p.add_argument("--device", default=None)
     p.add_argument("--tag", default="")
@@ -152,24 +159,85 @@ def _sync(device: str) -> None:
         torch.cuda.synchronize()
 
 
+# ----------------------------------------------------------------------------- data
+
+class LongformSet:
+    """The long-form test recordings of one language: ids, references, scored regions and audio paths."""
+
+    def __init__(self, cfg, meetings: list[str] | None) -> None:
+        self.language = cfg.language
+        lf = cfg.data.longform
+        if self.language == "en":
+            self.data_dir = Path(cfg.paths.data_dir) / "longform"
+            self.all_ids = list(lf.meetings)
+            self.ids = meetings or self.all_ids
+            self.refs = {m: MeetingReference.from_dict(json.loads((self.data_dir / "refs" / f"{m}.json").read_text()))
+                         for m in self.ids}
+            self.uems: dict[str, list] = {}
+            self.word_times = True
+            self.dataset = {"corpus": "AMI", "split": "test", "meetings": len(self.ids),
+                            "audio_stream": lf.audio_stream,
+                            "annotations": f"AMI manual annotations v{lf.annotations_version}"}
+            self._audio = lambda m: self.data_dir / "audio" / f"{m}.{lf.audio_stream}.wav"
+        else:
+            from asrx.data import sada
+
+            root = Path(cfg.paths.data_dir)
+            files = sada.longform_references(sada.read_split(root / "sada_meta", "test"), lf.get("files"))
+            self.all_ids = sorted(files)
+            self.ids = meetings or self.all_ids
+            missing = set(self.ids) - set(files)
+            if missing:
+                raise ValueError(f"not SADA test recordings: {sorted(missing)}")
+            self.refs = {m: files[m].reference for m in self.ids}
+            self.uems = {m: files[m].uem for m in self.ids}
+            self.word_times = False
+            scored = sum(e - s for m in self.ids for s, e in self.uems[m])
+            self.dataset = {"corpus": "SADA 2022 (sdaiancai/sada2022 v23)", "split": "test", "meetings": len(self.ids),
+                            "audio_hours": round(sum(self.refs[m].duration for m in self.ids) / 3600, 3),
+                            "scored_hours": round(scored / 3600, 3),
+                            "excluded_flagged_hours": round(sum(files[m].excluded_s for m in self.ids) / 3600, 3),
+                            "scoring": "inside transcribed regions (UEM); no word-timing P/R"}
+            self._audio = lambda m: root / "sada_wav" / files[m].path
+
+    def audio_path(self, mid: str) -> Path:
+        return self._audio(mid)
+
+
 # ----------------------------------------------------------------------------- scoring
 
-def score_meeting(ref: MeetingReference, hyp: dict, collar: float, ngram: int) -> dict:
+def score_meeting(ref: MeetingReference, hyp: dict, collar: float, ngram: int, normalizations=("standard", "verbatim"),
+                  language: str = "en", uem: list | None = None, word_times: bool = True) -> dict:
+    """Metrics for one recording. With ``uem``, only hypothesis words (system A: segments) whose midpoint lies in
+    the scored intervals count, and DER is computed over those intervals."""
+    head = main_normalization(language)
+    words = hyp.get("words", [])
+    hyp_text = hyp["text"]
+    if uem is not None:
+        if words:
+            words = words_in_uem(words, uem)
+            hyp_text = " ".join(w["word"] for w in words)
+        else:  # system A: timed segments only
+            segs = [{"word": x["text"], "start": x["start"], "end": x["end"]} for x in hyp.get("segments", [])]
+            hyp_text = " ".join(x["word"] for x in words_in_uem(segs, uem))
     out = {"duration": ref.duration,
-           "text": {n: text_metrics(ref.transcript(), hyp["text"], n, ngram) for n in ("standard", "verbatim")},
+           "text": {n: text_metrics(ref.transcript(), hyp_text, n, ngram, language) for n in normalizations},
            "processing_s": sum(hyp["timings"].values()),
            "processing_s_full": sum(hyp["timings"].values()) + sum(hyp.get("cached_stage_seconds", {}).values()),
            "timings": hyp["timings"]}
-    timed = [(w["word"], w["start"], w["end"]) for w in hyp.get("words", [])
+    if uem is not None:
+        out["scored_s"] = sum(e - s for s, e in uem)
+    timed = [(w["word"], w["start"], w["end"]) for w in words
              if w.get("start") is not None and w.get("end") is not None]
+    if timed and word_times:
+        ref_words = normalize_timed_words(((w.text, w.start, w.end) for w in ref.words), head, language)
+        out["segmentation"] = word_segmentation(normalize_timed_words(timed, head, language), ref_words, collar)
     if timed:
-        ref_words = normalize_timed_words(((w.text, w.start, w.end) for w in ref.words), "standard")
-        out["segmentation"] = word_segmentation(normalize_timed_words(timed, "standard"), ref_words, collar)
-        out["words_without_times"] = len(hyp["words"]) - len(timed)
+        out["words_without_times"] = len(words) - len(timed)
     if hyp.get("diarization"):
-        out["der"] = diarization_error(ref.turns(), [tuple(t) for t in hyp["diarization"]], ref.duration)
-    if hyp.get("words") and any(w.get("speaker") for w in hyp["words"]):
-        out["cpwer"] = cp_wer(ref.speaker_transcripts(), words_by_speaker(hyp["words"]), "standard")
+        out["der"] = diarization_error(ref.turns(), [tuple(t) for t in hyp["diarization"]], ref.duration, uem=uem)
+    if words and any(w.get("speaker") for w in words):
+        out["cpwer"] = cp_wer(ref.speaker_transcripts(), words_by_speaker(words), head, language)
     if "chunks" in hyp:
         durs = [c["end"] - c["start"] for c in hyp["chunks"]]
         out["chunks"] = {"n": len(durs), "mean_s": sum(durs) / max(len(durs), 1), "max_s": max(durs, default=0.0),
@@ -177,10 +245,10 @@ def score_meeting(ref: MeetingReference, hyp: dict, collar: float, ngram: int) -
     return out
 
 
-def aggregate(per_meeting: dict[str, dict], ngram: int) -> dict:
+def aggregate(per_meeting: dict[str, dict], ngram: int, normalizations=("standard", "verbatim")) -> dict:
     audio_s = sum(m["duration"] for m in per_meeting.values())
     metrics = {n: aggregate_text_metrics({k: m["text"][n] for k, m in per_meeting.items()}, ngram)
-               for n in ("standard", "verbatim")}
+               for n in normalizations}
     metrics["audio_hours"] = audio_s / 3600
     metrics["rtf"] = sum(m["processing_s"] for m in per_meeting.values()) / audio_s
     metrics["rtf_full"] = sum(m["processing_s_full"] for m in per_meeting.values()) / audio_s
@@ -211,8 +279,9 @@ def main(argv: list[str] | None = None) -> int:
         deadline = min(deadline or float("inf"), t_start + remaining)
     cfg = load_config(args.config, args.overrides)
     lf = cfg.data.longform
-    all_meetings = list(lf.meetings)
-    meetings = args.meetings or all_meetings
+    data = LongformSet(cfg, args.meetings)
+    all_meetings, meetings = data.all_ids, data.ids
+    normalizations = list(cfg.text.normalizations)
     model_id = args.model or cfg.model.base
     batch_size = int(args.batch_size or cfg.decoding.batch_size)
     diarize = not args.no_diarize and bool(cfg.diarize.enabled)
@@ -222,8 +291,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     out_dir = args.runs_dir / "longform" / name
     out_dir.mkdir(parents=True, exist_ok=True)
-    data_dir = Path(cfg.paths.data_dir) / "longform"
-    refs = {m: MeetingReference.from_dict(json.loads((data_dir / "refs" / f"{m}.json").read_text())) for m in meetings}
+    refs = data.refs
 
     todo = [m for m in meetings if args.rerun or not (out_dir / f"{m}.json.gz").exists()]
     log.info("%s: %d/%d meetings to decode", name, len(todo), len(meetings))
@@ -248,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
             from asrx.transcribe import WhisperTranscriber
 
             transcriber = WhisperTranscriber(model_id, language=cfg.language, task=cfg.task, device=args.device)
+            # system A keeps transformers' own temperature fallback (LONGFORM_KWARGS); no extra loop guard
 
     for mid in meetings:
         path = out_dir / f"{mid}.json.gz"
@@ -259,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.system == "C":
             hyp = load_meeting_c(args.whisperx_dir, mid)
         else:
-            audio = load_audio(data_dir / "audio" / f"{mid}.{lf.audio_stream}.wav")
+            audio = load_audio(data.audio_path(mid))
             hyp = decode_meeting_b(pipe, audio, cache_dir, mid) if args.system == "B" else decode_meeting_a(transcriber, audio)
             hyp["meeting_id"], hyp["duration"] = mid, len(audio) / SAMPLE_RATE
         write_json_gz(path, hyp)
@@ -270,21 +339,23 @@ def main(argv: list[str] | None = None) -> int:
         hyp = read_json_gz(out_dir / f"{mid}.json.gz")
         settings.update(hyp.get("settings", {}))
         per_meeting[mid] = score_meeting(refs[mid], hyp, float(cfg.evaluate.segmentation_collar_s),
-                                         int(cfg.evaluate.duplicate_ngram))
-    metrics = aggregate(per_meeting, int(cfg.evaluate.duplicate_ngram))
+                                         int(cfg.evaluate.duplicate_ngram), normalizations, cfg.language,
+                                         data.uems.get(mid), data.word_times)
+    metrics = aggregate(per_meeting, int(cfg.evaluate.duplicate_ngram), normalizations)
+    if data.uems:
+        metrics["scored_hours"] = sum(m["scored_s"] for m in per_meeting.values()) / 3600
     metrics["per_meeting"] = per_meeting
-    s = metrics["standard"]
+    s = metrics[main_normalization(cfg.language)]
     log.info("%s: WER %.4f | IER %.4f | 5-dup %d | RTF %.4f", name, s["wer"], s["ier"], s["repeated_5grams"], metrics["rtf"])
     rec = write_run_record(
         name,
-        config={**settings, "meetings": meetings, "audio_stream": lf.audio_stream, "device": args.device,
+        config={**settings, "meetings": meetings, "audio_stream": lf.get("audio_stream"), "device": args.device,
                 "vad": cfg.vad.to_dict(), "cut_merge": cfg.cut_merge.to_dict(), "decoding": cfg.decoding.to_dict(),
                 "align": cfg.align.to_dict(), "diarize": {**cfg.diarize.to_dict(), "enabled": diarize},
                 "collar_s": cfg.evaluate.segmentation_collar_s, "config_file": args.config,
                 "overrides": args.overrides},
         model_id=model_id,
-        dataset={"corpus": "AMI", "split": "test", "meetings": len(meetings), "audio_stream": lf.audio_stream,
-                 "annotations": f"AMI manual annotations v{lf.annotations_version}"},
+        dataset=data.dataset,
         metrics=metrics,
         runtime_s=time.monotonic() - t_start,
         extra={"hypotheses": f"longform/{name}/", "whisperx_dir": str(args.whisperx_dir) if args.whisperx_dir else None},

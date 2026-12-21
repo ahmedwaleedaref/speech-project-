@@ -130,6 +130,54 @@ def clean_text(ground_truth: str) -> CleanText:
     return CleanText(text.strip(), unclear, censored)
 
 
+# ----------------------------------------------------------------------------- long-form references
+
+@dataclass
+class LongformFile:
+    """One SADA test recording as a long-form reference.
+
+    SADA gives segment times, not word times, so every word of a segment carries the segment's span: speaker
+    turns and the turn-ordered transcript are exact, word-timing precision/recall cannot be computed. ``uem`` is
+    the scored region: transcribed segments minus those flagged unclear or bleeped (their speech has no usable
+    text), DESIGN decision 53.
+    """
+
+    file_id: str
+    path: str
+    reference: "object"           # asrx.data.ami.MeetingReference
+    uem: list[tuple[float, float]]
+    excluded_s: float
+    segments: int
+
+
+def longform_references(test, files: Iterable[str] | None = None) -> dict[str, LongformFile]:
+    """``{file id: LongformFile}`` from the SADA test CSV (``files``: file ids to keep, default all)."""
+    from pathlib import PurePosixPath
+
+    from asrx.data.ami import MeetingReference, RefWord
+    from asrx.evaluate.longform import merge_intervals, subtract_intervals
+
+    wanted = None if files is None else set(files)
+    out: dict[str, LongformFile] = {}
+    for path, df in test.groupby("FileName"):
+        fid = PurePosixPath(path).stem
+        if wanted is not None and fid not in wanted:
+            continue
+        words, keep, drop = [], [], []
+        for row in df.sort_values("SegmentStart").itertuples():
+            c = clean_text(str(row.GroundTruthText))
+            span = (float(row.SegmentStart), float(row.SegmentEnd))
+            if c.unclear or c.censored or not c.text:
+                drop.append(span)
+                continue
+            keep.append(span)
+            words += [RefWord(w, span[0], span[1], str(row.Speaker)) for w in c.text.split()]
+        uem = subtract_intervals(keep, drop)
+        out[fid] = LongformFile(fid, str(path), MeetingReference(fid, float(df["FullFileLength"].iloc[0]), words),
+                                uem, round(sum(e - s for s, e in merge_intervals(drop)), 3), len(df))
+    return out
+
+
 # ----------------------------------------------------------------------------- training sample
 
 @dataclass

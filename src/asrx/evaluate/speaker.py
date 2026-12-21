@@ -12,14 +12,15 @@ from __future__ import annotations
 
 from typing import Iterable
 
-from asrx.text.normalize_en import normalize
+from asrx.text import get_normalizer
 
 Turn = tuple[float, float, str]
 
 
 def diarization_error(ref_turns: Iterable[Turn], hyp_turns: Iterable[Turn], duration: float,
-                      collar: float = 0.0, skip_overlap: bool = False) -> dict:
-    """DER components (seconds) for one recording."""
+                      collar: float = 0.0, skip_overlap: bool = False,
+                      uem: Iterable[tuple[float, float]] | None = None) -> dict:
+    """DER components (seconds) for one recording, over ``uem`` intervals if given (else the whole recording)."""
     from pyannote.core import Annotation, Segment, Timeline
     from pyannote.metrics.diarization import DiarizationErrorRate
 
@@ -31,7 +32,8 @@ def diarization_error(ref_turns: Iterable[Turn], hyp_turns: Iterable[Turn], dura
         return ann
 
     metric = DiarizationErrorRate(collar=collar, skip_overlap=skip_overlap)
-    d = metric(annotation(ref_turns), annotation(hyp_turns), uem=Timeline([Segment(0, duration)]), detailed=True)
+    scored = Timeline([Segment(s, e) for s, e in uem]) if uem is not None else Timeline([Segment(0, duration)])
+    d = metric(annotation(ref_turns), annotation(hyp_turns), uem=scored, detailed=True)
     return {"der": d["diarization error rate"], "missed": d["missed detection"],
             "false_alarm": d["false alarm"], "confusion": d["confusion"], "total": d["total"]}
 
@@ -45,12 +47,14 @@ def aggregate_der(per_meeting: dict[str, dict]) -> dict:
     return s
 
 
-def cp_wer(ref_by_speaker: dict[str, str], hyp_by_speaker: dict[str, str], normalization: str = "standard") -> dict:
+def cp_wer(ref_by_speaker: dict[str, str], hyp_by_speaker: dict[str, str], normalization: str = "standard",
+           language: str = "en") -> dict:
     """cpWER for one recording; texts are normalized per speaker before scoring."""
     from meeteval.wer import cp_word_error_rate
 
-    ref = {s: normalize(t, normalization) for s, t in ref_by_speaker.items()}
-    hyp = {s: normalize(t, normalization) for s, t in hyp_by_speaker.items()} or {"none": ""}
+    norm = get_normalizer(language, normalization)
+    ref = {s: norm(t) for s, t in ref_by_speaker.items()}
+    hyp = {s: norm(t) for s, t in hyp_by_speaker.items()} or {"none": ""}
     r = cp_word_error_rate(ref, hyp)
     return {"cpwer": r.error_rate, "errors": r.errors, "length": r.length, "insertions": r.insertions,
             "deletions": r.deletions, "substitutions": r.substitutions, "missed_speaker": r.missed_speaker,

@@ -77,3 +77,39 @@ def test_words_without_times_keep_their_place():
     words = [{"word": "in", "start": 1.0, "speaker": "S1"}, {"word": "2020", "start": None, "speaker": "S1"},
              {"word": "we", "start": 2.0, "speaker": "S1"}]
     assert words_by_speaker(words) == {"S1": "in 2020 we"}
+
+
+def test_uem_interval_helpers_and_word_filter():
+    from asrx.evaluate.longform import in_intervals, merge_intervals, subtract_intervals, words_in_uem
+
+    assert merge_intervals([(5, 6), (0, 2), (1, 3), (4, 4)]) == [(0, 3), (5, 6)]
+    assert subtract_intervals([(0, 10)], [(2, 3), (9, 12)]) == [(0, 2), (3, 9)]
+    uem = [(0.0, 2.0), (3.0, 9.0)]
+    assert in_intervals(1.0, uem) and not in_intervals(2.5, uem) and not in_intervals(9.5, uem)
+    words = [{"word": "a", "start": 0.5, "end": 1.0}, {"word": "b", "start": 2.2, "end": 2.6},
+             {"word": "c", "start": None, "end": None}, {"word": "d", "start": 3.5, "end": 4.0}]
+    assert [w["word"] for w in words_in_uem(words, uem)] == ["a", "d"]  # c inherits b's time (outside)
+
+
+def test_sada_longform_references_and_uem_scoring():
+    import pandas as pd
+
+    from asrx.data.sada import longform_references
+    from asrx.evaluate.speaker import diarization_error
+
+    test = pd.DataFrame([
+        dict(FileName="batch_1/f1.wav", FullFileLength=30.0, SegmentStart=0.0, SegmentEnd=4.0, Speaker="S1",
+             GroundTruthText="مرحبا بكم"),
+        dict(FileName="batch_1/f1.wav", FullFileLength=30.0, SegmentStart=5.0, SegmentEnd=8.0, Speaker="S2",
+             GroundTruthText="#غير_واضح كلام"),
+        dict(FileName="batch_1/f1.wav", FullFileLength=30.0, SegmentStart=10.0, SegmentEnd=12.0, Speaker="S2",
+             GroundTruthText="أهلا"),
+    ])
+    f = longform_references(test)["f1"]
+    assert f.path == "batch_1/f1.wav" and f.uem == [(0.0, 4.0), (10.0, 12.0)] and f.excluded_s == 3.0
+    assert f.reference.transcript() == "مرحبا بكم أهلا"
+    assert f.reference.turns() == [(0.0, 4.0, "S1"), (10.0, 12.0, "S2")]
+    # speech outside the UEM (e.g. untranscribed 20-30 s) is not a false alarm
+    d = diarization_error(f.reference.turns(), [(0.0, 4.0, "a"), (10.0, 12.0, "b"), (20.0, 30.0, "c")], 30.0,
+                          uem=f.uem)
+    assert d["der"] == 0.0

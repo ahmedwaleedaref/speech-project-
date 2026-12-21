@@ -33,6 +33,11 @@ data:
   mgb3:
     hf_dataset: ArabicSpeech/MGB-3
     train_split: train           # the 4.6 h adapt set, added to the SADA sample
+  longform:
+    # Full SADA test recordings (~10 min, several speakers) for the long-form pipeline (DESIGN decision 50); the
+    # WAVs are kept by prepare_ar.py under paths.data_dir/sada_wav. Scored inside the transcribed regions (decision 53).
+    source: sada_test
+    files: null                  # null = all test recordings; or a list of file ids, e.g. [6k_SBA_107_0]
   eval_sets: [sada, mgb3]        # short-form test sets: SADA test (≤30 s segments), MGB-3 test (4 references)
   max_audio_s: 30.0
   max_label_tokens: 448
