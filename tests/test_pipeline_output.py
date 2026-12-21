@@ -89,3 +89,20 @@ def test_writers(tmp_path):
 def test_srt_time():
     assert srt_time(3723.4567) == "01:02:03,457"
     assert srt_time(0) == "00:00:00,000"
+
+
+def test_on_stage_reports_all_stages_including_cached():
+    p = make_pipeline(batch_size=16)
+    seen: list[str] = []
+    first = p.run(np.zeros(60 * SR, dtype=np.float32), on_stage=seen.append)
+    assert seen == ["vad", "cut_merge", "transcribe", "align", "diarize", "assign"]
+
+    cached_seen: list[str] = []
+    p.run(np.zeros(60 * SR, dtype=np.float32), vad_scores=first["vad_scores"],
+          diarization=[Turn(*t) for t in first["diarization"]], on_stage=cached_seen.append)
+    assert cached_seen == ["vad", "cut_merge", "transcribe", "align", "diarize", "assign"]
+
+    p.diarize = False
+    no_diarize_seen: list[str] = []
+    p.run(np.zeros(60 * SR, dtype=np.float32), on_stage=no_diarize_seen.append)
+    assert no_diarize_seen == ["vad", "cut_merge", "transcribe", "align"]

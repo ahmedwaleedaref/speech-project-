@@ -11,7 +11,7 @@ alignment; the timings of reused stages are then reported as ``0`` with ``cached
 from __future__ import annotations
 
 import time
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 import numpy as np
 import torch
@@ -77,12 +77,18 @@ class WhisperXPipeline:
             _ = self.diarizer
 
     def run(self, audio: np.ndarray, vad_scores: FrameScores | None = None,
-            diarization: list[Turn] | None = None) -> dict:
+            diarization: list[Turn] | None = None,
+            on_stage: Callable[[str], None] | None = None) -> dict:
         """Transcribe one recording. Returns words, turns, chunks, VAD scores, diarization and timings."""
         timings: dict[str, float] = {}
         cached: list[str] = []
 
+        def notify(name: str) -> None:
+            if on_stage is not None:
+                on_stage(name)
+
         def timed(name, fn):
+            notify(name)
             _sync(self.device)
             t0 = time.perf_counter()
             out = fn()
@@ -93,6 +99,7 @@ class WhisperXPipeline:
         if vad_scores is None:
             vad_scores = timed("vad", lambda: self.vad(audio))
         else:
+            notify("vad")
             timings["vad"], cached = 0.0, cached + ["vad"]
         chunks = timed("cut_merge", lambda: cut_and_merge(vad_scores, self.cfg["vad"], self.cfg["cut_merge"]))
         pieces = chunk_audio(audio, chunks)
@@ -123,6 +130,7 @@ class WhisperXPipeline:
             if diarization is None:
                 diarization = timed("diarize", lambda: self.diarizer(audio))
             else:
+                notify("diarize")
                 timings["diarize"], cached = 0.0, cached + ["diarize"]
 
             def assign():
