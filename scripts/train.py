@@ -137,13 +137,15 @@ def main(argv: list[str] | None = None) -> int:
     else:
         output_dir = args.output_dir or Path(cfg.paths.output_dir) / f"train_{model_name(cfg, base)}"
         overrides = {}
+    resume = None if timing or not output_dir.exists() else get_last_checkpoint(str(output_dir))
+    if resume:
+        overrides["eval_on_start"] = False  # the checkpoint was already evaluated before the interruption
     targs = training_arguments(train_cfg, str(output_dir), cfg.seed, dataloader_num_workers=workers, **overrides)
     timer = StepTimer()
     trainer = Seq2SeqTrainer(
         model=model, args=targs, data_collator=SpeechSeq2SeqCollator(model.config.decoder_start_token_id),
         train_dataset=train_ds, eval_dataset=eval_ds, processing_class=processor,
         compute_metrics=make_compute_metrics(tok, get_normalizer("standard")), callbacks=[timer])
-    resume = None if timing or not output_dir.exists() else get_last_checkpoint(str(output_dir))
     if resume:
         log.info("resuming from %s", resume)
 

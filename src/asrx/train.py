@@ -184,8 +184,10 @@ class StepTimer(TrainerCallback):
 
 def summarize_log_history(log_history: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Evaluation curve, sampled training loss and the best evaluation from ``trainer.state.log_history``."""
-    evals = [{"step": e["step"], "wer": e["eval_wer"], "loss": e.get("eval_loss")}
-             for e in log_history if "eval_wer" in e]
+    # a resumed run can evaluate the same step twice (eval_on_start on the resumed checkpoint): keep the last
+    by_step = {e["step"]: {"step": e["step"], "wer": e["eval_wer"], "loss": e.get("eval_loss")}
+               for e in log_history if "eval_wer" in e}
+    evals = [by_step[k] for k in sorted(by_step)]
     train = [{"step": e["step"], "loss": e["loss"], "learning_rate": e.get("learning_rate")}
              for e in log_history if "loss" in e and "eval_wer" not in e]
     trained = [e for e in evals if e["step"] > 0]  # step 0 (eval_on_start) is the zero-shot model, not a checkpoint

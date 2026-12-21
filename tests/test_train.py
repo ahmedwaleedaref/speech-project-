@@ -40,6 +40,7 @@ def test_summarize_log_history_separates_zero_shot_from_best_checkpoint():
         {"step": 0, "eval_wer": 0.20, "eval_loss": 1.0},
         {"step": 25, "loss": 0.9, "learning_rate": 1e-6},
         {"step": 500, "eval_wer": 0.15, "eval_loss": 0.8},
+        {"step": 500, "eval_wer": 0.15, "eval_loss": 0.8},  # re-evaluated after a resume
         {"step": 1000, "eval_wer": 0.16, "eval_loss": 0.7},
         {"step": 1000, "train_loss": 0.85, "train_runtime": 10.0},
     ]
