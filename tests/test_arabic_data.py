@@ -107,3 +107,29 @@ def test_fetch_file_reports_what_the_server_sent(tmp_path, monkeypatch):
     monkeypatch.setattr(sada.time, "sleep", lambda s: None)
     with pytest.raises(RuntimeError, match="rate limited"):
         sada.fetch_file("batch_1/b.wav", tmp_path, attempts=3)
+
+
+def test_fetch_file_keeps_a_bare_wav_reply(tmp_path, monkeypatch):
+    """Kaggle sends short recordings as the WAV itself, not zipped."""
+    import io
+
+    import numpy as np
+    import soundfile as sf
+
+    buf = io.BytesIO()
+    sf.write(buf, np.zeros(1600, dtype=np.int16), 16000, format="WAV", subtype="PCM_16")
+    wav = buf.getvalue()
+    calls = []
+
+    def fake_download(url, dest):
+        calls.append(url)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(wav)
+        return dest
+
+    monkeypatch.setattr(sada, "download", fake_download)
+    out = sada.fetch_file("batch_2/short.wav", tmp_path)
+    assert len(calls) == 1 and out.read_bytes() == wav and sada.read_wav(out).shape == (1600,)
+    # a truncated WAV is not accepted as complete
+    (tmp_path / "t.wav").write_bytes(wav[:-10])
+    assert not sada._is_complete_wav(tmp_path / "t.wav")

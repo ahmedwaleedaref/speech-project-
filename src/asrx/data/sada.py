@@ -56,11 +56,20 @@ def _unzip_single(zip_path: Path, expected_name: str, dest: Path) -> Path:
     return dest
 
 
+def _is_complete_wav(path: Path) -> bool:
+    """Whether ``path`` holds a whole RIFF/WAVE file (header present, RIFF size field = file size - 8)."""
+    with open(path, "rb") as fh:
+        head = fh.read(12)
+    return (len(head) == 12 and head[:4] == b"RIFF" and head[8:12] == b"WAVE"
+            and int.from_bytes(head[4:8], "little") + 8 == path.stat().st_size)
+
+
 def fetch_file(path: str, root: Path, attempts: int = 6, backoff_s: float = 5.0) -> Path:
     """Download one release file (e.g. ``train.csv`` or ``batch_1/6k_SBA_100_0.wav``) to ``root/path``; cached.
 
-    Kaggle can answer a burst of parallel requests with a complete reply that is not the zip (an error or
-    rate-limit page). Such a reply is deleted and the download retried after a growing pause; if every attempt
+    Kaggle wraps each file in a one-member zip, except short recordings, which it sends as the bare WAV; a reply
+    that is a complete WAV (RIFF/WAVE header whose size field matches the bytes received) is kept as it is. Any
+    other reply that is not a zip is deleted and the download retried after a growing pause; if every attempt
     fails, the error quotes the start of what the server sent.
     """
     dest = root / path
@@ -71,6 +80,9 @@ def fetch_file(path: str, root: Path, attempts: int = 6, backoff_s: float = 5.0)
         download(file_url(path), zip_path)
         if zipfile.is_zipfile(zip_path):
             break
+        if path.endswith(".wav") and _is_complete_wav(zip_path):
+            zip_path.replace(dest)
+            return dest
         size, head = zip_path.stat().st_size, zip_path.read_bytes()[:300]
         zip_path.unlink()
         if attempt == attempts:
