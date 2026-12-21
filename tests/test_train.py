@@ -118,3 +118,12 @@ def test_compute_metrics_scores_normalized_wer():
     m = make_compute_metrics(tok, get_normalizer("standard"))(SimpleNamespace(predictions=pad(hyps), label_ids=pad(refs)))
     assert m["wer"] == pytest.approx(1 / 5)  # one insertion over five reference words
     assert m["ins_rate"] == pytest.approx(1 / 5) and m["sub_rate"] == 0 and m["del_rate"] == 0
+
+
+def test_arabic_training_text_is_used_as_is():
+    import pickle
+
+    from asrx.train import TRAINING_TEXT
+
+    assert TRAINING_TEXT["ar"]("قال: أنا هنا.") == "قال: أنا هنا."
+    assert pickle.loads(pickle.dumps(TRAINING_TEXT["ar"]))("x") == "x"  # data-loader workers pickle it

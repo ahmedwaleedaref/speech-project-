@@ -1,4 +1,6 @@
-"""Fine-tune Whisper on AMI segments (Phase 3) and write a run record.
+"""Fine-tune Whisper on segments and write a run record: AMI (English, Phase 3) or, with
+``--config configs/ar_sada.yaml``, the SADA sample + MGB-3 train prepared by ``scripts/prepare_ar.py`` (Arabic;
+evaluated during training on the fixed SADA valid subset).
 
 Two modes:
   * timing run (``--timing-steps N``): N optimizer steps, no evaluation, no checkpoints; records the seconds
@@ -18,6 +20,8 @@ Examples:
     python scripts/train.py --timing-steps 100
     # full run, checkpoints on Google Drive
     python scripts/train.py --output-dir /content/drive/MyDrive/whisperx-asr/train_en
+    # Arabic
+    python scripts/train.py --config configs/ar_sada.yaml --output-dir /content/drive/MyDrive/whisperx-asr/train_ar
 """
 
 from __future__ import annotations
@@ -33,8 +37,9 @@ from pathlib import Path
 from asrx.config import load_config
 from asrx.data.ami import HF_DATASET, load_segments
 from asrx.runs import RUNS_DIR, Timer, write_run_record
-from asrx.text.normalize_en import get_normalizer
+from asrx.text import get_normalizer, main_normalization
 from asrx.train import (
+    TRAINING_TEXT,
     SegmentTransform,
     SpeechSeq2SeqCollator,
     StepTimer,
@@ -62,6 +67,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--workers", type=int, default=None, help="data-loader workers, default: min(8, CPUs)")
     p.add_argument("--tag", default="", help="suffix for the run name")
     p.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
+    p.add_argument("--data-dir", type=Path, default=None, help="Arabic prepared data root, default: paths.data_dir")
     p.add_argument("overrides", nargs="*", help="config overrides key=value, e.g. train.max_steps=6800")
     return p.parse_intermixed_args(argv)  # options may follow the key=value overrides
 
@@ -85,6 +91,59 @@ def load_split(config: str, split: str, max_samples: int | None, streaming: bool
     return ds
 
 
+def load_prepared(data_dir: Path, names: list[str], max_samples: int | None):
+    """Arabic: the prepared segment datasets ``<data_dir>/prepared/<name>``, concatenated."""
+    from datasets import concatenate_datasets, load_from_disk
+
+    parts = []
+    for n in names:
+        path = Path(data_dir) / "prepared" / n
+        if not path.exists():
+            raise FileNotFoundError(f"{path} not found: run scripts/prepare_ar.py first")
+        parts.append(load_from_disk(str(path)))
+    ds = concatenate_datasets(parts) if len(parts) > 1 else parts[0]
+    if max_samples:
+        ds = ds.shuffle(seed=0).select(range(min(max_samples, len(ds))))  # smoke tests: a mix of all parts
+    return ds
+
+
+def load_data(cfg, args, tok, timing: bool, text_fn):
+    """(train set, eval set or None, dataset info for the run record)."""
+    n_eval = args.max_eval_samples or cfg.data.get("in_training_eval_subset")
+    lim = (cfg.data.max_audio_s, cfg.data.max_label_tokens)
+    if cfg.language == "en":
+        mic = cfg.data.train_config
+        train_ds, train_report = select_segments(
+            load_split(mic, cfg.data.splits.train, args.max_train_samples, args.streaming), tok, *lim, text_fn)
+        eval_ds = None
+        if not timing:
+            val_ds, _ = select_segments(
+                load_split(mic, cfg.data.splits.validation, n_eval if args.streaming else None, args.streaming),
+                tok, *lim, text_fn)
+            eval_ds = eval_subset(val_ds, n_eval, cfg.seed)
+        info = {"hf_dataset": HF_DATASET, "config": mic, "train_split": cfg.data.splits.train,
+                "eval_split": None if timing else cfg.data.splits.validation}
+    else:
+        data_dir = args.data_dir or Path(cfg.paths.data_dir)
+        train_names = ["sada_train", "mgb3_train"]
+        train_ds, train_report = select_segments(load_prepared(data_dir, train_names, args.max_train_samples),
+                                                 tok, *lim, text_fn)
+        eval_ds = None
+        if not timing:  # sada_valid is already the fixed random subset drawn by prepare_ar.py
+            val_ds, _ = select_segments(load_prepared(data_dir, ["sada_valid"], None), tok, *lim, text_fn)
+            eval_ds = eval_subset(val_ds, n_eval, cfg.seed)
+        info = {"prepared_by": "scripts/prepare_ar.py", "train_sets": train_names,
+                "train_sources": {s: int(sum(1 for x in train_ds["source"] if x == s)) for s in ("sada", "mgb3")},
+                "eval_split": None if timing else "sada_valid"}
+    info.update({
+        "train_filter": train_report.as_dict(),
+        "eval_segments": None if eval_ds is None else len(eval_ds),
+        "eval_ids_sha256": None if eval_ds is None else ids_fingerprint(eval_ds["audio_id"]),
+        "train_text_format": cfg.text.get("train_format", "prepared text" if cfg.language != "en" else None),
+    })
+    return train_ds, eval_ds, info
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
@@ -102,26 +161,9 @@ def main(argv: list[str] | None = None) -> int:
     tok = processor.tokenizer
 
     # ---- data
-    mic = cfg.data.train_config
-    train_ds, train_report = select_segments(
-        load_split(mic, cfg.data.splits.train, args.max_train_samples, args.streaming),
-        tok, cfg.data.max_audio_s, cfg.data.max_label_tokens)
-    n_eval = args.max_eval_samples or cfg.data.get("in_training_eval_subset")
-    eval_ds = None
-    if not timing:
-        val_ds, _ = select_segments(
-            load_split(mic, cfg.data.splits.validation, n_eval if args.streaming else None, args.streaming),
-            tok, cfg.data.max_audio_s, cfg.data.max_label_tokens)
-        eval_ds = eval_subset(val_ds, n_eval, cfg.seed)
-    dataset_info = {
-        "hf_dataset": HF_DATASET, "config": mic, "train_split": cfg.data.splits.train,
-        "train_filter": train_report.as_dict(),
-        "eval_split": None if timing else cfg.data.splits.validation,
-        "eval_segments": None if eval_ds is None else len(eval_ds),
-        "eval_ids_sha256": None if eval_ds is None else ids_fingerprint(eval_ds["audio_id"]),
-        "train_text_format": cfg.text.get("train_format"),
-    }
-    transform = SegmentTransform(processor.feature_extractor, tok)
+    text_fn = TRAINING_TEXT[cfg.language]
+    train_ds, eval_ds, dataset_info = load_data(cfg, args, tok, timing, text_fn)
+    transform = SegmentTransform(processor.feature_extractor, tok, text_fn)
     train_ds = train_ds.with_transform(transform)
     if eval_ds is not None:
         eval_ds = eval_ds.with_transform(transform)
@@ -146,7 +188,8 @@ def main(argv: list[str] | None = None) -> int:
     trainer = Seq2SeqTrainer(
         model=model, args=targs, data_collator=SpeechSeq2SeqCollator(model.config.decoder_start_token_id),
         train_dataset=train_ds, eval_dataset=eval_ds, processing_class=processor,
-        compute_metrics=make_compute_metrics(tok, get_normalizer("standard")), callbacks=[timer])
+        compute_metrics=make_compute_metrics(tok, get_normalizer(cfg.language, main_normalization(cfg.language))),
+        callbacks=[timer])
     if resume:
         log.info("resuming from %s", resume)
 

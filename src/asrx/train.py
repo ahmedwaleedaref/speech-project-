@@ -1,10 +1,12 @@
-"""Fine-tuning Whisper on AMI segments: data preparation, collator, WER metric and trainer setup.
+"""Fine-tuning Whisper on segments (AMI for English, SADA + MGB-3 for Arabic): data preparation, collator, WER
+metric and trainer setup.
 
 Training examples are the annotated AMI segments (one utterance each). Audio stays as WAV bytes in the
 dataset and is decoded and turned into log-Mel features on the fly (``with_transform``), in the data-loader
 workers: precomputing features for 108k segments would need about 100 GB (80 × 3000 floats each).
 Targets are the lightly cased training text of :func:`asrx.features.ami_to_training_text` (DESIGN §2.2),
-behind Whisper's ``<|startoftranscript|><|en|><|transcribe|><|notimestamps|>`` prefix.
+behind Whisper's ``<|startoftranscript|><|en|><|transcribe|><|notimestamps|>`` prefix. Arabic targets are the
+already cleaned text from ``scripts/prepare_ar.py`` (DESIGN decision 48), used as they are.
 """
 
 from __future__ import annotations
@@ -33,13 +35,23 @@ MODEL_KEYS = {"apply_spec_augment", "mask_time_prob", "mask_time_length", "mask_
 
 # ----------------------------------------------------------------------------- data
 
-def select_segments(ds, tokenizer, max_audio_s: float, max_label_tokens: int) -> tuple[Any, FilterReport]:
+def keep_text(text: str) -> str:
+    """Training text for datasets whose ``text`` column is already the target (the Arabic prepared sets)."""
+    return text
+
+
+# Training-text function per language (module-level functions, so data-loader workers can pickle them).
+TRAINING_TEXT: dict[str, Callable[[str], str]] = {"en": ami_to_training_text, "ar": keep_text}
+
+
+def select_segments(ds, tokenizer, max_audio_s: float, max_label_tokens: int,
+                    text_fn: Callable[[str], str] = ami_to_training_text) -> tuple[Any, FilterReport]:
     """Drop segments that do not fit Whisper (audio > 30 s, label too long, empty text).
 
     Reads only the time and text columns, so the audio is not decoded.
     """
     durations = [float(e) - float(b) for b, e in zip(ds["begin_time"], ds["end_time"])]
-    texts = [ami_to_training_text(t) for t in ds["text"]]
+    texts = [text_fn(t) for t in ds["text"]]
     keep, report = filter_segments(durations, texts, tokenizer, max_audio_s, max_label_tokens)
     return ds.select(keep), report
 
@@ -62,14 +74,15 @@ class SegmentTransform:
     Used with ``Dataset.with_transform``; it is a plain picklable object so the data-loader workers can run it.
     """
 
-    def __init__(self, feature_extractor, tokenizer) -> None:
+    def __init__(self, feature_extractor, tokenizer, text_fn: Callable[[str], str] = ami_to_training_text) -> None:
         self.feature_extractor = feature_extractor
         self.tokenizer = tokenizer
+        self.text_fn = text_fn
 
     def __call__(self, batch: Mapping[str, list]) -> dict[str, list]:
         audios = [load_audio(io.BytesIO(a["bytes"])) for a in batch["audio"]]
         feats = self.feature_extractor(audios, sampling_rate=SAMPLE_RATE, return_tensors="np").input_features
-        labels = self.tokenizer([ami_to_training_text(t) for t in batch["text"]]).input_ids
+        labels = self.tokenizer([self.text_fn(t) for t in batch["text"]]).input_ids
         return {"input_features": list(feats), "labels": labels}
 
 
