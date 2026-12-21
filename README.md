@@ -95,6 +95,28 @@ python scripts/analyze_finetune.py
 
 Pipeline and metric details: DESIGN.md §3–4.
 
+### Phase 5: Arabic (SADA + MGB-3)
+
+Run `notebooks/colab_train_ar.ipynb` on Google Colab (L4 GPU, Colab secret `HF_TOKEN` with the **Write** role and
+access to the gated pyannote models). It prepares the data, scores zero-shot `openai/whisper-small`, runs the timing
+run, trains on the ~14 h show-disjoint SADA sample + MGB-3 train (checkpoints on Drive), scores the best model on SADA
+test and MGB-3 test (with and without the loop guard), runs the error and bias analysis (dialect, gender, age,
+environment) and the long-form pipeline on the 116 full SADA test recordings, then exports and pushes the model
+(`model.push_repo`, private). Download `MyDrive/whisperx-asr-ar/phase5_ar_runs.zip` and unzip its `runs/` into
+`reports/runs/`.
+
+```bash
+python scripts/prepare_ar.py --metadata-only                       # CSVs, split statistics, sample plan (laptop)
+python scripts/prepare_ar.py --max-files 2 --data-dir /tmp/ar      # smoke test: 2 recordings per split, 50 MGB-3 rows
+python scripts/eval_shortform.py --config configs/ar_sada.yaml --decoding greedy     # SADA + MGB-3 test
+python scripts/eval_shortform.py --config configs/ar_sada.yaml --decoding greedy --no-loop-guard
+python scripts/train.py --config configs/ar_sada.yaml --output-dir /content/drive/MyDrive/whisperx-asr-ar/train_ar
+python scripts/analyze_finetune.py --config configs/ar_sada.yaml
+python scripts/eval_longform.py --config configs/ar_sada.yaml --system B --model <model dir>
+```
+
+Data, text normalization and scoring choices: DESIGN.md §6 and decisions 46–53.
+
 ## Results
 
 Every number in this section comes from a run record in `reports/runs/`.
