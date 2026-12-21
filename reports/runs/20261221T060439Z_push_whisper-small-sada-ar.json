@@ -1,0 +1,53 @@
+{
+  "name": "push_whisper-small-sada-ar",
+  "timestamp_utc": "2026-12-21T06:04:39+00:00",
+  "git_commit": "4bc469222c95a387678d563c6edb148237af09b4",
+  "model_id": "WalledExodia1/whisper-small-sada-ar",
+  "dataset": {},
+  "config": {},
+  "metrics": {
+    "files": 13,
+    "results_rows": [
+      [
+        "SADA test segments (greedy)",
+        "68.0",
+        "48.4",
+        [
+          "20261221T035703Z_shortform_whisper-small_sada_test_greedy.json",
+          "20261221T055921Z_shortform_whisper-small-sada-ar_sada_test_greedy_finetuned.json"
+        ]
+      ],
+      [
+        "MGB-3 test segments (greedy, mean over 4 annotators)",
+        "62.3",
+        "39.3",
+        [
+          "20261221T040404Z_shortform_whisper-small_mgb3_test_greedy.json",
+          "20261221T060312Z_shortform_whisper-small-sada-ar_mgb3_test_greedy_finetuned.json"
+        ]
+      ]
+    ]
+  },
+  "runtime_s": null,
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "device": "NVIDIA L4",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "repo": "WalledExodia1/whisper-small-sada-ar",
+    "private": true,
+    "commit": "0709fe4be54d7e0ef3e4ef6c6f01e51d3a73be98",
+    "url": "https://huggingface.co/WalledExodia1/whisper-small-sada-ar/commit/0709fe4be54d7e0ef3e4ef6c6f01e51d3a73be98",
+    "train_record": "20261221T054926Z_train_whisper-small-sada-ar.json",
+    "ct2": true
+  }
+}

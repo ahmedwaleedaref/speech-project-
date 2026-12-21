@@ -1,0 +1,475 @@
+{
+  "name": "prepare_ar",
+  "timestamp_utc": "2026-12-21T03:28:09+00:00",
+  "git_commit": "4bc469222c95a387678d563c6edb148237af09b4",
+  "model_id": null,
+  "dataset": {
+    "sada": "kaggle:sdaiancai/sada2022 v23",
+    "mgb3": "ArabicSpeech/MGB-3"
+  },
+  "config": {
+    "sample_plan": {
+      "hours": {
+        "Najdi": 4.5,
+        "Hijazi": 3.0,
+        "Khaliji": 3.0,
+        "ModernStandardArabic": 2.0,
+        "Egyptian": null,
+        "Levantine": null,
+        "Yemeni": null,
+        "Shamali": null,
+        "Janubi": null,
+        "Maghrebi": null
+      },
+      "female_share": 0.4,
+      "min_s": 1.0,
+      "max_s": 30.0,
+      "seed": 42,
+      "excluded": "shows of the SADA test split"
+    },
+    "max_audio_s": 30.0,
+    "valid_subset": 1000,
+    "config_file": "configs/ar_sada.yaml"
+  },
+  "metrics": {
+    "sada_csv_sha256": {
+      "train": "6cece5e67a40ebceb9dd5236721c37eb5357c4a928f680a2f94b75200deb4cf4",
+      "valid": "6dbc7bf6f66932c64421e4efcf795d71eef9d235dab8d34590b31d97f861dfa2",
+      "test": "af09e5a10f5bb33f60cf43c4587366e76a403e1419c6088a92de4bd1f705d622"
+    },
+    "sada_splits": {
+      "train": {
+        "segments": 241834,
+        "hours": 417.628,
+        "files": 4358,
+        "shows": 64,
+        "hours_by_dialect": {
+          "Egyptian": 2.103,
+          "Hijazi": 40.231,
+          "Iraqi": 0.001,
+          "Janubi": 0.092,
+          "Khaliji": 29.277,
+          "Levantine": 0.911,
+          "Maghrebi": 0.034,
+          "ModernStandardArabic": 7.248,
+          "More than 1 speaker": 186.821,
+          "Najdi": 116.981,
+          "Notapplicable": 0.412,
+          "Shamali": 0.182,
+          "Unknown": 32.86,
+          "Yemeni": 0.473
+        },
+        "hours_by_gender": {
+          "Female": 53.243,
+          "Male": 144.69,
+          "More than 1 speaker": 186.821,
+          "Unknown": 32.875
+        },
+        "hours_by_environment": {
+          "Car": 0.419,
+          "Clean": 116.193,
+          "Music": 159.286,
+          "Noisy": 141.731
+        }
+      },
+      "valid": {
+        "segments": 5139,
+        "hours": 9.166,
+        "files": 89,
+        "shows": 25,
+        "hours_by_dialect": {
+          "Egyptian": 0.052,
+          "Hijazi": 0.642,
+          "Khaliji": 0.632,
+          "Levantine": 0.014,
+          "ModernStandardArabic": 0.168,
+          "More than 1 speaker": 3.82,
+          "Najdi": 3.316,
+          "Notapplicable": 0.0,
+          "Unknown": 0.487,
+          "Yemeni": 0.035
+        },
+        "hours_by_gender": {
+          "Female": 1.642,
+          "Male": 3.22,
+          "More than 1 speaker": 3.82,
+          "Unknown": 0.484
+        },
+        "hours_by_environment": {
+          "Car": 0.004,
+          "Clean": 2.775,
+          "Music": 4.129,
+          "Noisy": 2.259
+        }
+      },
+      "test": {
+        "segments": 6193,
+        "hours": 10.751,
+        "files": 116,
+        "shows": 33,
+        "hours_by_dialect": {
+          "Egyptian": 0.087,
+          "Hijazi": 1.12,
+          "Khaliji": 1.131,
+          "ModernStandardArabic": 0.541,
+          "More than 1 speaker": 4.804,
+          "Najdi": 2.072,
+          "Notapplicable": 0.134,
+          "Shamali": 0.024,
+          "Unknown": 0.833,
+          "Yemeni": 0.005
+        },
+        "hours_by_gender": {
+          "Female": 0.7,
+          "Male": 4.414,
+          "More than 1 speaker": 4.804,
+          "Unknown": 0.833
+        },
+        "hours_by_environment": {
+          "Car": 0.004,
+          "Clean": 3.73,
+          "Music": 3.174,
+          "Noisy": 3.844
+        }
+      }
+    },
+    "sada_overlap": {
+      "shows": {
+        "train&test": 31,
+        "train&valid": 25,
+        "valid&test": 0
+      },
+      "files": {
+        "train&test": 0,
+        "train&valid": 0,
+        "valid&test": 0
+      },
+      "n_shows": {
+        "train": 64,
+        "valid": 25,
+        "test": 33
+      },
+      "n_files": {
+        "train": 4358,
+        "valid": 89,
+        "test": 116
+      }
+    },
+    "sada_train_sample": {
+      "selected_hours": {
+        "Najdi": {
+          "Female": 1.8,
+          "Male": 2.7
+        },
+        "Hijazi": {
+          "Female": 1.2,
+          "Male": 1.8
+        },
+        "Khaliji": {
+          "Female": 1.2,
+          "Male": 1.8
+        },
+        "ModernStandardArabic": {
+          "Female": 0.292,
+          "Male": 1.707
+        },
+        "Egyptian": {
+          "Female": 0.326,
+          "Male": 0.47
+        },
+        "Levantine": {
+          "Female": 0.19,
+          "Male": 0.467
+        },
+        "Yemeni": {
+          "Female": 0.009,
+          "Male": 0.07
+        },
+        "Shamali": {
+          "Female": 0.022,
+          "Male": 0.069
+        },
+        "Janubi": {
+          "Female": 0.011,
+          "Male": 0.029
+        },
+        "Maghrebi": {
+          "Female": 0.012,
+          "Male": 0.014
+        }
+      },
+      "available_hours": {
+        "Najdi": {
+          "Female": 26.289,
+          "Male": 28.699
+        },
+        "Hijazi": {
+          "Female": 2.724,
+          "Male": 6.043
+        },
+        "Khaliji": {
+          "Female": 2.302,
+          "Male": 3.538
+        },
+        "ModernStandardArabic": {
+          "Female": 0.292,
+          "Male": 2.673
+        },
+        "Egyptian": {
+          "Female": 0.326,
+          "Male": 0.47
+        },
+        "Levantine": {
+          "Female": 0.19,
+          "Male": 0.467
+        },
+        "Yemeni": {
+          "Female": 0.009,
+          "Male": 0.07
+        },
+        "Shamali": {
+          "Female": 0.022,
+          "Male": 0.069
+        },
+        "Janubi": {
+          "Female": 0.011,
+          "Male": 0.029
+        },
+        "Maghrebi": {
+          "Female": 0.012,
+          "Male": 0.014
+        }
+      },
+      "targets": {
+        "Najdi": {
+          "Female": 1.8,
+          "Male": 2.7
+        },
+        "Hijazi": {
+          "Female": 1.2,
+          "Male": 1.8
+        },
+        "Khaliji": {
+          "Female": 1.2,
+          "Male": 1.8
+        },
+        "ModernStandardArabic": {
+          "Female": 0.292,
+          "Male": 1.708
+        },
+        "Egyptian": {
+          "Female": 0.326,
+          "Male": 0.47
+        },
+        "Levantine": {
+          "Female": 0.19,
+          "Male": 0.467
+        },
+        "Yemeni": {
+          "Female": 0.009,
+          "Male": 0.07
+        },
+        "Shamali": {
+          "Female": 0.022,
+          "Male": 0.069
+        },
+        "Janubi": {
+          "Female": 0.011,
+          "Male": 0.029
+        },
+        "Maghrebi": {
+          "Female": 0.012,
+          "Male": 0.014
+        }
+      },
+      "excluded_shows": 33,
+      "pool_shows": 33,
+      "files": 552,
+      "segments": 10555,
+      "hours": 14.189,
+      "ids_sha256": "8b4a950942121af6f1da5d411e75aba97d275be2c8d58efe41a3039a4ddc3111"
+    },
+    "sada_valid_subset": {
+      "segments": 1000,
+      "files": 87,
+      "hours": 1.59,
+      "ids_sha256": "3324446164d268e011dfa0f2c601fc59a2a4468693b87c6e1299f68e4da03c86"
+    },
+    "sada_test_shortform": {
+      "segments": 6038,
+      "dropped": {
+        "too_long": 149,
+        "empty_text": 6
+      },
+      "hours": 9.469,
+      "unclear": 76,
+      "censored": 0
+    },
+    "reference_compression_ratio": {
+      "sada_train_sample": {
+        "n": 10555,
+        "p50": 1.029,
+        "p99": 2.106,
+        "p99.9": 2.425,
+        "max": 4.211,
+        "above_2.4": 13,
+        "above_3.0": 1
+      },
+      "sada_test_shortform": {
+        "n": 6038,
+        "p50": 1.046,
+        "p99": 2.247,
+        "p99.9": 2.694,
+        "max": 3.953,
+        "above_2.4": 21,
+        "above_3.0": 2
+      }
+    },
+    "sada_test_recordings": {
+      "files": 116,
+      "sha256": {
+        "batch_1/6k_SBA_107_0.wav": "ff57d42c4f37f25d103da81fc1fb3fa4ca98636da7020b7e69c4d89e76509e26",
+        "batch_1/6k_SBA_107_1.wav": "64197747f2fc9e409c1f286ea3d5063359588fd81951d20609cf397bfc81de35",
+        "batch_1/6k_SBA_107_2.wav": "3272e898ca85ed4fa23083cef570583255ff12809f94c5d4ae7510e099d02cf0",
+        "batch_1/6k_SBA_113_0.wav": "0828e336c5cbce203f4293821f37a97d0eb1d61dcf8cbfd20a3560e76076a915",
+        "batch_1/6k_SBA_113_1.wav": "b2be29a1fe3d8302160ea6e55e4aa143d4575e456a7cb19b279d2380aa6090e1",
+        "batch_1/6k_SBA_116_0.wav": "61004be8976f2c50993d73f4702f4d1fdacbba9bbfeaae857ac5c3f411de7ea5",
+        "batch_1/6k_SBA_116_2.wav": "1bac2206bf4fc8864b28fdc78967398da05f97074d474ea1c5bed9373ae67454",
+        "batch_1/6k_SBA_135_0.wav": "d4e3ec9b6177515ac91a5588575c10ddee703e64538de48dddf50d86b678409a",
+        "batch_1/6k_SBA_135_1.wav": "51edd8a581e3c83feac4dc270fae07dcd721550486c722bdaef517251c6f6f04",
+        "batch_1/6k_SBA_135_2.wav": "e24945d80a9c5e4474625057163d9f790ddbf5603deb2bbf9a901a859dd8d76a",
+        "batch_1/6k_SBA_22_0.wav": "cd78ddf2bc97a3bbaf5e2e0aaddf53d073700576cb96fbe708d60d8fc620ec1f",
+        "batch_1/6k_SBA_22_1.wav": "af397a2eb835f4c5d420cf06732ef76093552b14173af271e1550237c1dc107e",
+        "batch_1/6k_SBA_22_2.wav": "ea81d0ab8eda1706b4dfb4a1b14653204e0dd08336dcfb71e0a3d66d5f623230",
+        "batch_1/6k_SBA_22_3.wav": "9ddea634d6844973ce6bd916626f49881d1bc3cd06bde0be675d9a253a87fd0a",
+        "batch_1/6k_SBA_22_4.wav": "9c8233d9a1ce122e44a10c227198480cc6e7589e1f22fa475e2f1a7aa080ab3a",
+        "batch_1/6k_SBA_27_0.wav": "98aab1cc1ce04c18b5fcca7595a2482ad8b0fdd7ee5472c2cf6784d5944c75b4",
+        "batch_1/6k_SBA_27_1.wav": "16c2af65c7b4e9d4fce6a311caff430ef2af1f07c51691abc25827afc6fa9d6b",
+        "batch_1/6k_SBA_27_2.wav": "5f6cfd52a14ddd2c5411fbc146c2a538e47cf2d4375cc9a4bb5f1fd74dcd3366",
+        "batch_1/6k_SBA_27_3.wav": "8f52ff92ef099d02567bc3ac83fd996210f9ad170910196cb0d940c12d37735b",
+        "batch_1/6k_SBA_57_0.wav": "7571141527863aa504f81ee61780c63dc8623e4cc007bd9ec4cd12cecc1bf7f4",
+        "batch_1/6k_SBA_57_1.wav": "7acecbd1e5e8735886fb048b4aaf89efcf21fa04f0c51ae6cad7c231ad3b5ea6",
+        "batch_1/6k_SBA_92_0.wav": "d1f0321912c799ba662d602fb446b762405f0cc101f51711f7d649e3afc9fecf",
+        "batch_1/6k_SBA_92_1.wav": "cd4d7708c0743a89836bdc3aaaf0c43a942e6ec715b9277e92fe3d3a070479c2",
+        "batch_1/6k_SHTV_46_2.wav": "ef95a5cc389dbc5b96ceb271ae2adc3e8c05c36a7dc4d889b0b44e0818d56e78",
+        "batch_1/6k_SHTV_46_4.wav": "13b7e4ccb76da820b20c1ee28fa75dee803efb2ff6c2893c1b2d8a58c5dd78b3",
+        "batch_1/6k_v2ms_SBA3_2426_0.wav": "47849ba01d8124b5675f26c926e41aec55dd8455a43173a2b89dea5d0dd8725d",
+        "batch_1/6k_v2ms_SBA_120_segmented_1.wav": "826e77cd96da62b479819892590df20e7af6ee7ff5c1a1e8d4d032d1693d4c31",
+        "batch_1/6k_v2ms_SBA_135_segmented_3.wav": "6948333889898ef4342e7657a75c5e10fba08aa6f1f57bb1835214a5340efd3d",
+        "batch_1/6k_v2ms_SBA_284_segmented_0.wav": "7c1c1092087776b6b73491d9af084d4afcc9486b8cb38b80a34811a30d861bf9",
+        "batch_1/6k_v2ms_SBA_284_segmented_1.wav": "9a8f5fe3462788898902c7f1fd35e2fdb9608da9fea54e0119f7ea538329a069",
+        "batch_1/6k_v2ms_SBA_284_segmented_2.wav": "baed9311466608f042e11a4892b9899b10ec6a9d928e607b6cfc78dbb496257c",
+        "batch_1/6k_v2ms_SBA_299_segmented_1.wav": "13de06a1f64dc5c094ae0b3d8ade6f0eac652352c0e419508cd5124f76ed2b8b",
+        "batch_1/6k_v2ms_SBA_299_segmented_2.wav": "ff4edb71e89a7016d5d8fd632c6d9a67f70984235f8c67aa553bd099d1c90bee",
+        "batch_1/6k_v2ms_SBA_636_segmented_0.wav": "d7eac4ae4e9e3b6e1711225c18f64fae839b64697179cacaa29ac3e8705cf031",
+        "batch_1/6k_v2ms_SBA_6_segmented_0.wav": "5cc3b16b105b35b46e4725845aabd9171aed716c7ae8b3aaff17210ce99d6edd",
+        "batch_1/6k_v2ms_SBA_6_segmented_1.wav": "89a6a0af21c7e6ed576ef3dbe7de403ae7201704823bb2e8a1b81b6c59b23065",
+        "batch_1/6k_v2ms_SBA_6_segmented_2.wav": "45d5aa2891ae855817a9a53e6ace6c0b0b354f7c7adb2d22c114761c1412cd6b",
+        "batch_1/6k_v2ms_SBA_903_segmented_0.wav": "2edca2f0dee3de4c9884e9ffb1ee7931d10ea4f388e29e2321a27775b89d38a9",
+        "batch_1/6k_v_SBA2_2011_0.wav": "357b0df82823921684a07ef8046d0bab3391a81914bacd2835a8c724cd0478f6",
+        "batch_1/6k_v_SBA2_2011_1.wav": "a229ba1a607d589566c7382e63a625887904eb5c53b4744280a50489366b0986",
+        "batch_1/6k_v_SBA2_2011_2.wav": "8e84e59a7ac5ba0e266bb4a3c1bddddcd3581ad3cf0ebb9fe47475fb98440123",
+        "batch_1/6k_v_SBA2_2011_3.wav": "44f56b7cf3123e6eb71d7732672821bad501f30345054414fee2787d1b563476",
+        "batch_1/6k_v_SBA2_2011_4.wav": "d67038b55e93b5278ef688e3481e738c60143d171d142bc78c6b77db093e4515",
+        "batch_1/6k_v_SBA2_2011_5.wav": "95c1993715011aec96abea12af0ef0666eb54a3621034a7b875bf53adb0e406f",
+        "batch_1/6k_v_SBA2_2034_0.wav": "e5a0c378b0b737a91162cb6eac630491c0ddf5076c874f85e69d7365f2e41ab3",
+        "batch_1/6k_v_SBA2_2034_1.wav": "73ff9d1736b4581effdd1c5cc32f69b5781405392d0caa7c272b9f91ee1f32a3",
+        "batch_1/6k_v_SBA2_2034_2.wav": "934754e874452257c66a5beeae9bce5216e668b4a47ff2af8025b2ab3df14f73",
+        "batch_1/6k_v_SBA2_2034_3.wav": "e3df0977d2222fa7452f339a1673a0d7ad5fcb0511c857acfaab0a16a92ba065",
+        "batch_1/6k_v_SBA2_2034_4.wav": "80056e8e09824ee77c731f882896e9573f3b8019ffde585c1d9e59193e930ad3",
+        "batch_1/6k_v_SBA2_2066_0.wav": "7b752344f37e8ae6bb49586893789901b0dc52ecd6322dfede6e1b2e834377bf",
+        "batch_1/6k_v_SBA2_2066_2.wav": "8b245d36c3ce3db682df2de7c30d4c5c369a76a890fddc7eea78967916d1f9ef",
+        "batch_1/6k_v_SBA3_2417_0.wav": "fafe14cd797fed462c4c11471c44dab73febdaf9cfb9faad60bd471e528f07d8",
+        "batch_1/6k_v_SBA3_2417_1.wav": "affbc4e15e4bb5b9af8218265bdb532bce43029437c4bc520b05bdb18fa449ee",
+        "batch_1/6k_v_SBA3_2417_2.wav": "c78e5e6103de15f0cf5da878eacb99d7005a643174e8dba4e57183c80b93f802",
+        "batch_1/6k_v_SBA3_2423_1.wav": "c1cb5bd0e1c206dcdf16940791be203cdc83bebbab7ea19846b3513553396c17",
+        "batch_1/6k_v_SBA3_2423_2.wav": "1d343c7df700e47d243eb0740f2a992db3fb65715418fffac0e94ad709799601",
+        "batch_1/6k_v_SBA3_2429_1.wav": "be2834c0625ac7c2c982cf911442caf2c729406734e72eb342a4c091ea44b851",
+        "batch_1/6k_v_SBA3_2431_4.wav": "8426e5c139a4262e87ca3c77659df2b28faf103b5e10489e4d79fc36e3393252",
+        "batch_1/6k_v_SBA3_2444_0.wav": "6ea6e35e9df5b7b87d0dd0a9bea6acbdf8443f2ef2ff8904fa52d3451c46b1f5",
+        "batch_1/6k_v_SBA3_2444_1.wav": "e9250f8153cc0c6ed61f86c8a6e5b89d68191a152bf5d83d64dfe32484571a73",
+        "batch_1/6k_v_SBA3_2448_0.wav": "ed531891a9063e8581b4e9418ca0e6d050ed5cb2472d1fdb1a6d207c4fc313c1",
+        "batch_1/6k_v_SBA3_2448_1.wav": "68ec9dad0cced5c161373a8607959bd0f6e6a11641806039e82ce008668c2bdd",
+        "batch_1/6k_v_SBA3_2448_4.wav": "8f1f0c4ab9b3efc4e793ce141fd0771f749e635385a658d34a5f56714a06843c",
+        "batch_2/6k_v_SBA3_2452_0.wav": "fbba62b09472a9a997d07929a8ea76e075cb541dc07e1025f5f45c854551b319",
+        "batch_2/6k_v_SBA3_2496_0.wav": "8515c8db1ff48704b515e18be1eebc72a3b1279c2cbf07e503c877f9f2c729bb",
+        "batch_2/6k_v_SBA3_2496_1.wav": "98ac3d7d11715a0f55c38a4b614d244d92378797b2dbc74e3340b9696fe2af4a",
+        "batch_2/6k_v_SBA3_2496_2.wav": "8bcd2e2779ab566ca06ff721c8a40826db5ea9a78f6dd0710e90e4cb3e314f90",
+        "batch_2/6k_v_SBA3_2779_0.wav": "da566b26e207c11b9ffd4f8d6b4c45e27277b1c456c4f5c2e3402c4bd67bba23",
+        "batch_2/6k_v_SBA3_2779_1.wav": "f149fb407876d7494bbacc51cf14d757ed720052962be2052d0aa3bc741b3b18",
+        "batch_2/6k_v_SBA3_2779_2.wav": "47d1b16d5c09098eb913ec39b2c01daa336f2cfe0b0bb521eda1ba7c5314b040",
+        "batch_2/6k_v_SBA3_2779_3.wav": "829bac9ec5280eddfda36e30114c608b03c2654efbab2e77d3068439d545b07d",
+        "batch_2/6k_v_SBA3_2779_4.wav": "a87ec991c12e0893ff76d30cbe19d0eed5267ae82970baf55ec56502a66e4bd4",
+        "batch_3/6k_v_SBA_1282_2.wav": "03ed5d871cae2928b7358a758ea7e938636acf7fb0cc151f4c80aeb50459d18a",
+        "batch_3/6k_v_SBA_1282_3.wav": "6038d10c0253023c98931522fab65fc57de6ae78fdc672e8025a9b639e4c755b",
+        "batch_3/6k_v_SBA_1359_0.wav": "f80eff3dfbc8377f626d88e74d311ad6c72e0661a5b86d70f58be1901b982377",
+        "batch_3/6k_v_SBA_1359_1.wav": "a1aa2895529ab2a210be021048987e0eddda3d9c881b1d8f911ed01b7c3fe92b",
+        "batch_3/6k_v_SBA_1359_2.wav": "75b940e54229a2269346a0938f92f1ee5bf4f7cedcfd7989bfea548dd9cc45ee",
+        "batch_3/6k_v_SBA_1359_3.wav": "dd4b950319f632028921c4ec91d58da911dae32b6a2a58295988e87933dd35ae",
+        "batch_3/6k_v_SBA_1359_4.wav": "9d1a100661963a9cf646595ff175440e941865aecdeb1f634990f80507aed256",
+        "batch_3/6k_v_SBA_147_0.wav": "6454e57a51a4a7be390261bced4baa739ece66ae1a5b9671c5ff219f11e9fa7d",
+        "batch_3/6k_v_SBA_147_1.wav": "1889c4c6a7c2199b7b4f6224580d3adc1e1190bce6c0bc957099a81889a25fa3",
+        "batch_3/6k_v_SBA_147_2.wav": "5ce0e00a1213765ca92819646a4ac11c69b308b7353ac15592df75ff4462de4d",
+        "batch_3/6k_v_SBA_147_3.wav": "91ead02f2ee795571cd27da904062bb60c8965a2f18f7850bec0bf784313c824",
+        "batch_3/6k_v_SBA_147_4.wav": "7a3c5e453c205f82f8b6c26f8775396d6b0b290f2c5e4ec252e7783c20407411",
+        "batch_3/6k_v_SBA_16_1.wav": "fd54572a8991f3d70621ce38506a133215affd1fbaae49c5b045ea407c9e4df9",
+        "batch_3/6k_v_SBA_16_2.wav": "5b9742bea521e5df3418a9054eb74abab1f67f8aabd3734d5eaf2612b3443672",
+        "batch_3/6k_v_SBA_187_0.wav": "700b0b8ed61156c23ea32327f547fce486fd29f4b1c11fd1532dd9c78615d1b8",
+        "batch_3/6k_v_SBA_187_1.wav": "1b7e745a9cfd315a34083e07ca0d29a13f0ea5862f49d4f7aed44f8371040ce2",
+        "batch_3/6k_v_SBA_187_2.wav": "a986ff0ef0638f5b4b5e01e373d9ffe7745e70797f17c8b2c3f1531c718dad28",
+        "batch_4/6k_v_SBA_1970_0.wav": "9c83d493d29319af80118a42352a3c64801a188a13354ae6ffc869774f9e6933",
+        "batch_4/6k_v_SBA_1970_1.wav": "b4b5eefeb32f66ba9c4ddc0c0c24824d6afba38df431db8c8b513a2020b26b94",
+        "batch_4/6k_v_SBA_1970_2.wav": "185ed82558833d8dbf3268cf802a76c432dc1163a86dd174c799dee94cbf487a",
+        "batch_4/6k_v_SBA_1970_3.wav": "baf1d2b562d12a71cfeeab748ca076016159ae99aac8b2ab55bab6f80c5c3036",
+        "batch_4/6k_v_SBA_214_0.wav": "31bcc300f136df2f4fd0f447a11a897c83a4372d497a37a758199c0cc5ac7025",
+        "batch_4/6k_v_SBA_214_1.wav": "ef50805de22fba284d2704769bc8124826e3155c0a6f42b0d90c610e85eebf82",
+        "batch_4/6k_v_SBA_214_2.wav": "204643418381096c72bed3296b9a9d46b4193c219c693ad818b52e00250a7392",
+        "batch_4/6k_v_SBA_22_0.wav": "396ad762105aab3bb82e0508af4785cd5120a5b5fd0ee1c59f577c36d3109d01",
+        "batch_4/6k_v_SBA_22_1.wav": "bf8000989488df00e1255f78a93ba2cd7329582e4ac43cff914a6900d2e7b74b",
+        "batch_4/6k_v_SBA_22_2.wav": "c8216e336d86b86ced9f5280aa7291cbc4c18d23a3051f56412caf303d8c223b",
+        "batch_4/6k_v_SBA_32_0.wav": "84730fd4a5ebe64c39a7e8e552b8680fb254fa6d3029f5572d4cf8f82fb1c721",
+        "batch_4/6k_v_SBA_32_1.wav": "bc888d10b2ac9591f078519fd189d06fbe781654b2ab5453b3e6d413c57335e3",
+        "batch_4/6k_v_SBA_32_3.wav": "766db00134ecc17f1edcc438933ac54eaf0e5474a9f2a2773d35e8903504d8e2",
+        "batch_4/6k_v_SBA_39_0.wav": "a1a8b0a52e218db7eb16c38229dfcc4d469474389ea14d9541f1909c8104dd6f",
+        "batch_4/6k_v_SBA_39_1.wav": "83019165a310e02fa0da3ec6b1bb81238a33e4e2e2c7541701d0780c8c3f2eb8",
+        "batch_4/6k_v_SBA_41_1.wav": "dd61ccc8c4c523c6298ce3e7c770fdaeeffa6b192e1b6b886569f2d1cf10b83e",
+        "batch_4/6k_v_SBA_66_0.wav": "e605b70d536f2bc54ed55645b79fc11d30c78af0e66d44146d0d2d68f7a27960",
+        "batch_4/6k_v_SBA_66_2.wav": "be502e235a1f5709e4fd6c1f3704c280ba94e48025c8b17803d6b20ae2476763",
+        "batch_4/6k_v_SBA_747_0.wav": "f3bd6bbbb19c500c659093a1e4a8071ed5c4a974d8c9bd96d45e4855a15a89be",
+        "batch_4/6k_v_SBA_747_2.wav": "eae7abf956afad13ae3f313eaef2dbf2c95a3c421963c35c28514f4242c21125",
+        "batch_4/6k_v_SBA_74_0.wav": "5e1ddcad934d2ac3ad78f813549b38a50f8afdc976a5a21f0ddbd98c193fbfc5",
+        "batch_4/6k_v_SBA_74_1.wav": "4fded50b7b6b5dcf50f1b89aa58ecf00bdc67b3e0739dc27fd739a65e2035db0",
+        "batch_4/6k_v_SBA_96_0.wav": "5047de7a0162d811b33e59be93f44a5a6f2b10bf20563cb2a3d1ec018d683d1a",
+        "batch_4/6k_v_SBA_96_1.wav": "c14e288108b6e7c0b264a7bf21ec58677a2bbbb492f53bf3505f7d901fe22b78",
+        "batch_4/6k_v_SBA_96_2.wav": "faeccef5d1ad4ef4ef6ed7732e20d253d915f207e417162bdffa89e4e3b2d7c8",
+        "batch_4/6k_v_SBA_96_3.wav": "158dac2319a60d33b8142e0cc1ce92809c0c912d62791e8d956ac0397c7a6a19",
+        "batch_4/6k_v_SBA_96_4.wav": "01a29312d93943bbefd86b680bf9859fe31db6c99bca572c1c4a0193fa192de7"
+      }
+    },
+    "mgb3_train": {
+      "segments": 2075,
+      "hours": 4.236,
+      "parquet_sha256": "6cbdbea9b95b172eebc8b9a69b3f403663a5f87bff0762e46bd7a3a8712a0c99"
+    },
+    "mgb3_test": {
+      "segments": 2467,
+      "hours": 5.18,
+      "parquet_sha256": "ae69bdb5e2cfd3b8734754388c4f26a7b953b2576a9d5ef0e3f5750b5df4469c"
+    }
+  },
+  "runtime_s": 266.880610489,
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "device": "NVIDIA L4",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {}
+}

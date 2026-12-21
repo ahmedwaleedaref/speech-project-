@@ -1,0 +1,285 @@
+{
+  "name": "shortform_whisper-small_mgb3_test_greedy",
+  "timestamp_utc": "2026-12-21T04:04:04+00:00",
+  "git_commit": "4bc469222c95a387678d563c6edb148237af09b4",
+  "model_id": "openai/whisper-small",
+  "dataset": {
+    "source": "ArabicSpeech/MGB-3",
+    "eval_set": "mgb3",
+    "prepared_by": "scripts/prepare_ar.py",
+    "multi_reference": true,
+    "split": "test",
+    "n_segments": 2467,
+    "audio_hours": 5.1796,
+    "subset": "full"
+  },
+  "config": {
+    "decoding": "greedy",
+    "num_beams": 1,
+    "batch_size_final": 16,
+    "batch_size_requested": 16,
+    "device": "cuda",
+    "dtype": "torch.float16",
+    "language": "ar",
+    "condition_on_previous_text": false,
+    "timestamps": false,
+    "normalizations": [
+      "raw",
+      "no_diacritics",
+      "normalized"
+    ],
+    "config_file": "configs/ar_sada.yaml",
+    "loop_guard": {
+      "threshold": 3.0,
+      "temperatures": [
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1.0
+      ],
+      "seed": 0
+    }
+  },
+  "metrics": {
+    "raw": {
+      "wer": 0.6562315449467215,
+      "cer": 0.3474508485941223,
+      "wer_min": 0.6494623187774827,
+      "wer_max": 0.6603009882231361,
+      "n_references": 4,
+      "per_reference": [
+        {
+          "wer": 0.6562493203714578,
+          "sub_rate": 0.4155194536873926,
+          "del_rate": 0.22929035906135142,
+          "ins_rate": 0.01143950762271373,
+          "hits": 16332,
+          "substitutions": 19106,
+          "deletions": 10543,
+          "insertions": 526,
+          "ref_words": 45981,
+          "cer": 0.3455788529847915,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6562493203714578
+        },
+        {
+          "wer": 0.6589135524148096,
+          "sub_rate": 0.4169556923610509,
+          "del_rate": 0.23118442729558658,
+          "ins_rate": 0.010773432758172202,
+          "hits": 16232,
+          "substitutions": 19235,
+          "deletions": 10665,
+          "insertions": 497,
+          "ref_words": 46132,
+          "cer": 0.3469369217393561,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6589135524148096
+        },
+        {
+          "wer": 0.6494623187774827,
+          "sub_rate": 0.409181940876834,
+          "del_rate": 0.22869955156950672,
+          "ins_rate": 0.011580826331141974,
+          "hits": 16635,
+          "substitutions": 18797,
+          "deletions": 10506,
+          "insertions": 532,
+          "ref_words": 45938,
+          "cer": 0.3471849633950051,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6494623187774827
+        },
+        {
+          "wer": 0.6603009882231361,
+          "sub_rate": 0.41414946067560876,
+          "del_rate": 0.23592481753396344,
+          "ins_rate": 0.010226710013563846,
+          "hits": 16253,
+          "substitutions": 19236,
+          "deletions": 10958,
+          "insertions": 475,
+          "ref_words": 46447,
+          "cer": 0.3501026562573364,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6603009882231361
+        }
+      ]
+    },
+    "no_diacritics": {
+      "wer": 0.6410323219908871,
+      "cer": 0.3424421695883593,
+      "wer_min": 0.6367257214991512,
+      "wer_max": 0.6462912385659166,
+      "n_references": 4,
+      "per_reference": [
+        {
+          "wer": 0.6434551899615075,
+          "sub_rate": 0.40264880499314964,
+          "del_rate": 0.22928038622969357,
+          "ins_rate": 0.011525998738664289,
+          "hits": 16925,
+          "substitutions": 18515,
+          "deletions": 10543,
+          "insertions": 530,
+          "ref_words": 45983,
+          "cer": 0.34139840596211574,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6434551899615075
+        },
+        {
+          "wer": 0.6462912385659166,
+          "sub_rate": 0.40434386786318116,
+          "del_rate": 0.23113105301946504,
+          "ins_rate": 0.010816317683270474,
+          "hits": 16817,
+          "substitutions": 18654,
+          "deletions": 10663,
+          "insertions": 499,
+          "ref_words": 46134,
+          "cer": 0.3425902691851762,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6462912385659166
+        },
+        {
+          "wer": 0.6367257214991512,
+          "sub_rate": 0.3960954163583337,
+          "del_rate": 0.22887737779132025,
+          "ins_rate": 0.011752927349497237,
+          "hits": 17231,
+          "substitutions": 18199,
+          "deletions": 10516,
+          "insertions": 540,
+          "ref_words": 45946,
+          "cer": 0.3430345513943878,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6367257214991512
+        },
+        {
+          "wer": 0.6376571379369727,
+          "sub_rate": 0.3911012571034958,
+          "del_rate": 0.23613742035474428,
+          "ins_rate": 0.010418460478732565,
+          "hits": 17317,
+          "substitutions": 18169,
+          "deletions": 10970,
+          "insertions": 484,
+          "ref_words": 46456,
+          "cer": 0.34274545181175764,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6376571379369727
+        }
+      ]
+    },
+    "normalized": {
+      "wer": 0.6234221664216075,
+      "cer": 0.3341840530302327,
+      "wer_min": 0.6205763287337309,
+      "wer_max": 0.6265444140980622,
+      "n_references": 4,
+      "per_reference": [
+        {
+          "wer": 0.6248613618076245,
+          "sub_rate": 0.38314159580714613,
+          "del_rate": 0.22973707674575386,
+          "ins_rate": 0.011982689254724573,
+          "hits": 17801,
+          "substitutions": 17618,
+          "deletions": 10564,
+          "insertions": 551,
+          "ref_words": 45983,
+          "cer": 0.3328071628195839,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6248613618076245
+        },
+        {
+          "wer": 0.6265444140980622,
+          "sub_rate": 0.3839034118004075,
+          "del_rate": 0.23147786881692461,
+          "ins_rate": 0.011163133480730046,
+          "hits": 17744,
+          "substitutions": 17711,
+          "deletions": 10679,
+          "insertions": 515,
+          "ref_words": 46134,
+          "cer": 0.3337861574270362,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6265444140980622
+        },
+        {
+          "wer": 0.6205763287337309,
+          "sub_rate": 0.379293083184608,
+          "del_rate": 0.22920384799547294,
+          "ins_rate": 0.012079397553649937,
+          "hits": 17988,
+          "substitutions": 17427,
+          "deletions": 10531,
+          "insertions": 555,
+          "ref_words": 45946,
+          "cer": 0.335245883905584,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6205763287337309
+        },
+        {
+          "wer": 0.6217065610470123,
+          "sub_rate": 0.3745910108489754,
+          "del_rate": 0.2364172550370243,
+          "ins_rate": 0.010698295161012571,
+          "hits": 18071,
+          "substitutions": 17402,
+          "deletions": 10983,
+          "insertions": 497,
+          "ref_words": 46456,
+          "cer": 0.3348970079687265,
+          "n_segments": 2467,
+          "n_empty_refs": 0,
+          "insertions_on_empty_refs": 0,
+          "wer_nonempty": 0.6217065610470123
+        }
+      ]
+    },
+    "rtf": 0.021843073631834763,
+    "mean_confidence": 0.5929981577605853,
+    "loop_guard_fallbacks": 61
+  },
+  "runtime_s": 407.3,
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "device": "NVIDIA L4",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "predictions": "20261221T040403_shortform_whisper-small_mgb3_test_greedy.jsonl.gz"
+  }
+}

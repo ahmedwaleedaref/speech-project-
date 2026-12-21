@@ -1,0 +1,196 @@
+2026-12-21 04:08:16,747 NumExpr defaulting to 12 threads.
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+2026-12-21 04:08:17,084 TensorFlow version 2.22.0 available.
+2026-12-21 04:08:17,085 JAX version 0.11.1 available.
+2026-12-21 04:08:19,202 segment filter: {'total': 12630, 'kept': 12630, 'too_long_audio': 0, 'too_many_tokens': 0, 'empty_text': 0}
+2026-12-21 04:08:19,292 segment filter: {'total': 1000, 'kept': 1000, 'too_long_audio': 0, 'too_many_tokens': 0, 'empty_text': 0}
+Loading weights:   0%|          | 0/479 [00:00<?, ?it/s]Loading weights: 100%|██████████| 479/479 [00:00<00:00, 5003.38it/s]
+/usr/local/lib/python3.13/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing` is deprecated and will be removed in v6. Use `activation_checkpointing` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+[transformers] Passing `generation_config` together with generation-related arguments=({'suppress_tokens', 'begin_suppress_tokens'}) is deprecated and will be removed in future versions. Please pass either a `generation_config` object OR all generation parameters explicitly, but not both.
+[transformers] The attention mask is not set with a batched input, and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer WhisperTokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+{'eval_loss': '1.496', 'eval_wer': '1.029', 'eval_sub_rate': '0.4443', 'eval_del_rate': '0.2356', 'eval_ins_rate': '0.3491', 'eval_runtime': '294.4', 'eval_samples_per_second': '3.397', 'eval_steps_per_second': '0.214', 'epoch': 0}
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1038.61it/s]
+{'loss': '1.535', 'grad_norm': '16.35', 'learning_rate': '4.8e-07', 'epoch': '0.03165'}
+{'loss': '1.412', 'grad_norm': '21.24', 'learning_rate': '9.8e-07', 'epoch': '0.06329'}
+{'loss': '1.292', 'grad_norm': '16.45', 'learning_rate': '1.48e-06', 'epoch': '0.09494'}
+{'loss': '1.211', 'grad_norm': '11.47', 'learning_rate': '1.98e-06', 'epoch': '0.1266'}
+{'loss': '1.068', 'grad_norm': '11.86', 'learning_rate': '2.48e-06', 'epoch': '0.1582'}
+{'loss': '1.014', 'grad_norm': '14.23', 'learning_rate': '2.98e-06', 'epoch': '0.1899'}
+{'loss': '0.9766', 'grad_norm': '14.02', 'learning_rate': '3.48e-06', 'epoch': '0.2215'}
+{'loss': '0.9309', 'grad_norm': '11.4', 'learning_rate': '3.98e-06', 'epoch': '0.2532'}
+{'loss': '0.9725', 'grad_norm': '11.25', 'learning_rate': '4.48e-06', 'epoch': '0.2848'}
+{'loss': '0.955', 'grad_norm': '13.11', 'learning_rate': '4.98e-06', 'epoch': '0.3165'}
+{'loss': '0.948', 'grad_norm': '10.92', 'learning_rate': '5.48e-06', 'epoch': '0.3481'}
+{'loss': '0.88', 'grad_norm': '13.51', 'learning_rate': '5.98e-06', 'epoch': '0.3797'}
+{'loss': '0.8405', 'grad_norm': '12.98', 'learning_rate': '6.48e-06', 'epoch': '0.4114'}
+{'loss': '0.8589', 'grad_norm': '13.79', 'learning_rate': '6.98e-06', 'epoch': '0.443'}
+{'loss': '0.8594', 'grad_norm': '13.15', 'learning_rate': '7.48e-06', 'epoch': '0.4747'}
+{'loss': '0.8371', 'grad_norm': '13.41', 'learning_rate': '7.98e-06', 'epoch': '0.5063'}
+{'loss': '0.8601', 'grad_norm': '14.16', 'learning_rate': '8.48e-06', 'epoch': '0.538'}
+{'loss': '0.8547', 'grad_norm': '10.87', 'learning_rate': '8.98e-06', 'epoch': '0.5696'}
+{'loss': '0.8261', 'grad_norm': '13.94', 'learning_rate': '9.48e-06', 'epoch': '0.6013'}
+{'loss': '0.8503', 'grad_norm': '14.29', 'learning_rate': '9.98e-06', 'epoch': '0.6329'}
+{'eval_loss': '0.8501', 'eval_wer': '0.5785', 'eval_sub_rate': '0.4024', 'eval_del_rate': '0.08725', 'eval_ins_rate': '0.08893', 'eval_runtime': '264.7', 'eval_samples_per_second': '3.778', 'eval_steps_per_second': '0.238', 'epoch': '0.6329'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.14s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.14s/it]
+{'loss': '0.8336', 'grad_norm': '12.84', 'learning_rate': '9.931e-06', 'epoch': '0.6646'}
+{'loss': '0.8079', 'grad_norm': '10.01', 'learning_rate': '9.86e-06', 'epoch': '0.6962'}
+{'loss': '0.7751', 'grad_norm': '12.3', 'learning_rate': '9.789e-06', 'epoch': '0.7278'}
+{'loss': '0.8143', 'grad_norm': '11.94', 'learning_rate': '9.717e-06', 'epoch': '0.7595'}
+{'loss': '0.7472', 'grad_norm': '13.77', 'learning_rate': '9.646e-06', 'epoch': '0.7911'}
+{'loss': '0.8086', 'grad_norm': '10.65', 'learning_rate': '9.574e-06', 'epoch': '0.8228'}
+{'loss': '0.7727', 'grad_norm': '11.86', 'learning_rate': '9.503e-06', 'epoch': '0.8544'}
+{'loss': '0.7776', 'grad_norm': '14.58', 'learning_rate': '9.431e-06', 'epoch': '0.8861'}
+{'loss': '0.749', 'grad_norm': '10.84', 'learning_rate': '9.36e-06', 'epoch': '0.9177'}
+{'loss': '0.7781', 'grad_norm': '11.7', 'learning_rate': '9.289e-06', 'epoch': '0.9494'}
+{'loss': '0.7397', 'grad_norm': '11.23', 'learning_rate': '9.217e-06', 'epoch': '0.981'}
+{'loss': '0.682', 'grad_norm': '11.05', 'learning_rate': '9.146e-06', 'epoch': '1.013'}
+{'loss': '0.6057', 'grad_norm': '15.19', 'learning_rate': '9.074e-06', 'epoch': '1.044'}
+{'loss': '0.5941', 'grad_norm': '10.11', 'learning_rate': '9.003e-06', 'epoch': '1.076'}
+{'loss': '0.5825', 'grad_norm': '9.543', 'learning_rate': '8.931e-06', 'epoch': '1.108'}
+{'loss': '0.6137', 'grad_norm': '11.06', 'learning_rate': '8.86e-06', 'epoch': '1.139'}
+{'loss': '0.6037', 'grad_norm': '13.64', 'learning_rate': '8.789e-06', 'epoch': '1.171'}
+{'loss': '0.6221', 'grad_norm': '9.273', 'learning_rate': '8.717e-06', 'epoch': '1.203'}
+{'loss': '0.5866', 'grad_norm': '10.05', 'learning_rate': '8.646e-06', 'epoch': '1.234'}
+{'loss': '0.5983', 'grad_norm': '8.606', 'learning_rate': '8.574e-06', 'epoch': '1.266'}
+{'eval_loss': '0.7672', 'eval_wer': '0.5387', 'eval_sub_rate': '0.3792', 'eval_del_rate': '0.06446', 'eval_ins_rate': '0.09509', 'eval_runtime': '249.2', 'eval_samples_per_second': '4.012', 'eval_steps_per_second': '0.253', 'epoch': '1.266'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.15s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.15s/it]
+{'loss': '0.6304', 'grad_norm': '10.52', 'learning_rate': '8.503e-06', 'epoch': '1.297'}
+{'loss': '0.6312', 'grad_norm': '11.19', 'learning_rate': '8.431e-06', 'epoch': '1.329'}
+{'loss': '0.6015', 'grad_norm': '11.8', 'learning_rate': '8.36e-06', 'epoch': '1.361'}
+{'loss': '0.5862', 'grad_norm': '7.403', 'learning_rate': '8.289e-06', 'epoch': '1.392'}
+{'loss': '0.5881', 'grad_norm': '12.13', 'learning_rate': '8.217e-06', 'epoch': '1.424'}
+{'loss': '0.5658', 'grad_norm': '10.22', 'learning_rate': '8.146e-06', 'epoch': '1.456'}
+{'loss': '0.5915', 'grad_norm': '11.65', 'learning_rate': '8.074e-06', 'epoch': '1.487'}
+{'loss': '0.6087', 'grad_norm': '9.568', 'learning_rate': '8.003e-06', 'epoch': '1.519'}
+{'loss': '0.5951', 'grad_norm': '10.53', 'learning_rate': '7.931e-06', 'epoch': '1.551'}
+{'loss': '0.5973', 'grad_norm': '9.657', 'learning_rate': '7.86e-06', 'epoch': '1.582'}
+{'loss': '0.6107', 'grad_norm': '11.44', 'learning_rate': '7.789e-06', 'epoch': '1.614'}
+{'loss': '0.5946', 'grad_norm': '12.69', 'learning_rate': '7.717e-06', 'epoch': '1.646'}
+{'loss': '0.5724', 'grad_norm': '9.181', 'learning_rate': '7.646e-06', 'epoch': '1.677'}
+{'loss': '0.6037', 'grad_norm': '9.161', 'learning_rate': '7.574e-06', 'epoch': '1.709'}
+{'loss': '0.5914', 'grad_norm': '8.171', 'learning_rate': '7.503e-06', 'epoch': '1.741'}
+{'loss': '0.5787', 'grad_norm': '11.08', 'learning_rate': '7.431e-06', 'epoch': '1.772'}
+{'loss': '0.5772', 'grad_norm': '11.27', 'learning_rate': '7.36e-06', 'epoch': '1.804'}
+{'loss': '0.608', 'grad_norm': '11.58', 'learning_rate': '7.289e-06', 'epoch': '1.835'}
+{'loss': '0.5895', 'grad_norm': '11.19', 'learning_rate': '7.217e-06', 'epoch': '1.867'}
+{'loss': '0.5681', 'grad_norm': '8.967', 'learning_rate': '7.146e-06', 'epoch': '1.899'}
+{'eval_loss': '0.7305', 'eval_wer': '0.5608', 'eval_sub_rate': '0.3698', 'eval_del_rate': '0.05902', 'eval_ins_rate': '0.132', 'eval_runtime': '272.6', 'eval_samples_per_second': '3.669', 'eval_steps_per_second': '0.231', 'epoch': '1.899'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.09s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.09s/it]
+{'loss': '0.5939', 'grad_norm': '11.12', 'learning_rate': '7.074e-06', 'epoch': '1.93'}
+{'loss': '0.5291', 'grad_norm': '9.172', 'learning_rate': '7.003e-06', 'epoch': '1.962'}
+{'loss': '0.5708', 'grad_norm': '10.7', 'learning_rate': '6.931e-06', 'epoch': '1.994'}
+{'loss': '0.4532', 'grad_norm': '10.29', 'learning_rate': '6.86e-06', 'epoch': '2.025'}
+{'loss': '0.436', 'grad_norm': '7.401', 'learning_rate': '6.789e-06', 'epoch': '2.057'}
+{'loss': '0.4107', 'grad_norm': '6.86', 'learning_rate': '6.717e-06', 'epoch': '2.089'}
+{'loss': '0.4083', 'grad_norm': '9.33', 'learning_rate': '6.646e-06', 'epoch': '2.12'}
+{'loss': '0.4105', 'grad_norm': '8.027', 'learning_rate': '6.574e-06', 'epoch': '2.152'}
+{'loss': '0.4548', 'grad_norm': '7.682', 'learning_rate': '6.503e-06', 'epoch': '2.184'}
+{'loss': '0.4072', 'grad_norm': '8.409', 'learning_rate': '6.431e-06', 'epoch': '2.215'}
+{'loss': '0.4321', 'grad_norm': '9.813', 'learning_rate': '6.36e-06', 'epoch': '2.247'}
+{'loss': '0.4283', 'grad_norm': '9.644', 'learning_rate': '6.289e-06', 'epoch': '2.278'}
+{'loss': '0.4245', 'grad_norm': '8.25', 'learning_rate': '6.217e-06', 'epoch': '2.31'}
+{'loss': '0.4274', 'grad_norm': '8.877', 'learning_rate': '6.146e-06', 'epoch': '2.342'}
+{'loss': '0.4297', 'grad_norm': '8.774', 'learning_rate': '6.074e-06', 'epoch': '2.373'}
+{'loss': '0.4312', 'grad_norm': '9.161', 'learning_rate': '6.003e-06', 'epoch': '2.405'}
+{'loss': '0.4392', 'grad_norm': '11.78', 'learning_rate': '5.931e-06', 'epoch': '2.437'}
+{'loss': '0.4318', 'grad_norm': '8.921', 'learning_rate': '5.86e-06', 'epoch': '2.468'}
+{'loss': '0.4554', 'grad_norm': '19.97', 'learning_rate': '5.789e-06', 'epoch': '2.5'}
+{'loss': '0.4087', 'grad_norm': '10.44', 'learning_rate': '5.717e-06', 'epoch': '2.532'}
+{'eval_loss': '0.729', 'eval_wer': '0.4859', 'eval_sub_rate': '0.3502', 'eval_del_rate': '0.07358', 'eval_ins_rate': '0.06214', 'eval_runtime': '253.5', 'eval_samples_per_second': '3.944', 'eval_steps_per_second': '0.248', 'epoch': '2.532'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.14s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.14s/it]
+{'loss': '0.4389', 'grad_norm': '7.381', 'learning_rate': '5.646e-06', 'epoch': '2.563'}
+{'loss': '0.4205', 'grad_norm': '8.654', 'learning_rate': '5.574e-06', 'epoch': '2.595'}
+{'loss': '0.4413', 'grad_norm': '7.165', 'learning_rate': '5.503e-06', 'epoch': '2.627'}
+{'loss': '0.3975', 'grad_norm': '7.594', 'learning_rate': '5.431e-06', 'epoch': '2.658'}
+{'loss': '0.4481', 'grad_norm': '10.59', 'learning_rate': '5.36e-06', 'epoch': '2.69'}
+{'loss': '0.4175', 'grad_norm': '10.01', 'learning_rate': '5.289e-06', 'epoch': '2.722'}
+{'loss': '0.4166', 'grad_norm': '8.05', 'learning_rate': '5.217e-06', 'epoch': '2.753'}
+{'loss': '0.4057', 'grad_norm': '7.444', 'learning_rate': '5.146e-06', 'epoch': '2.785'}
+{'loss': '0.4075', 'grad_norm': '8.458', 'learning_rate': '5.074e-06', 'epoch': '2.816'}
+{'loss': '0.4285', 'grad_norm': '6.496', 'learning_rate': '5.003e-06', 'epoch': '2.848'}
+{'loss': '0.4207', 'grad_norm': '8.516', 'learning_rate': '4.931e-06', 'epoch': '2.88'}
+{'loss': '0.4051', 'grad_norm': '9.208', 'learning_rate': '4.86e-06', 'epoch': '2.911'}
+{'loss': '0.4292', 'grad_norm': '8.472', 'learning_rate': '4.789e-06', 'epoch': '2.943'}
+{'loss': '0.405', 'grad_norm': '7.433', 'learning_rate': '4.717e-06', 'epoch': '2.975'}
+{'loss': '0.4035', 'grad_norm': '8.357', 'learning_rate': '4.646e-06', 'epoch': '3.006'}
+{'loss': '0.322', 'grad_norm': '6.704', 'learning_rate': '4.574e-06', 'epoch': '3.038'}
+{'loss': '0.3061', 'grad_norm': '10.35', 'learning_rate': '4.503e-06', 'epoch': '3.07'}
+{'loss': '0.3135', 'grad_norm': '8.407', 'learning_rate': '4.431e-06', 'epoch': '3.101'}
+{'loss': '0.3191', 'grad_norm': '8.076', 'learning_rate': '4.36e-06', 'epoch': '3.133'}
+{'loss': '0.3285', 'grad_norm': '6.586', 'learning_rate': '4.289e-06', 'epoch': '3.165'}
+{'eval_loss': '0.7311', 'eval_wer': '0.4778', 'eval_sub_rate': '0.3463', 'eval_del_rate': '0.06566', 'eval_ins_rate': '0.06582', 'eval_runtime': '248.1', 'eval_samples_per_second': '4.03', 'eval_steps_per_second': '0.254', 'epoch': '3.165'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.15s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.15s/it]
+{'loss': '0.3312', 'grad_norm': '8.593', 'learning_rate': '4.217e-06', 'epoch': '3.196'}
+{'loss': '0.3136', 'grad_norm': '7.486', 'learning_rate': '4.146e-06', 'epoch': '3.228'}
+{'loss': '0.3169', 'grad_norm': '7.414', 'learning_rate': '4.074e-06', 'epoch': '3.259'}
+{'loss': '0.3258', 'grad_norm': '8.377', 'learning_rate': '4.003e-06', 'epoch': '3.291'}
+{'loss': '0.3309', 'grad_norm': '8.989', 'learning_rate': '3.931e-06', 'epoch': '3.323'}
+{'loss': '0.3209', 'grad_norm': '7.235', 'learning_rate': '3.86e-06', 'epoch': '3.354'}
+{'loss': '0.3032', 'grad_norm': '5.602', 'learning_rate': '3.789e-06', 'epoch': '3.386'}
+{'loss': '0.3282', 'grad_norm': '7.829', 'learning_rate': '3.717e-06', 'epoch': '3.418'}
+{'loss': '0.3071', 'grad_norm': '7.608', 'learning_rate': '3.646e-06', 'epoch': '3.449'}
+{'loss': '0.3306', 'grad_norm': '11.45', 'learning_rate': '3.574e-06', 'epoch': '3.481'}
+{'loss': '0.3252', 'grad_norm': '10.22', 'learning_rate': '3.503e-06', 'epoch': '3.513'}
+{'loss': '0.3158', 'grad_norm': '7.391', 'learning_rate': '3.431e-06', 'epoch': '3.544'}
+{'loss': '0.3189', 'grad_norm': '13.15', 'learning_rate': '3.36e-06', 'epoch': '3.576'}
+{'loss': '0.3205', 'grad_norm': '5.599', 'learning_rate': '3.289e-06', 'epoch': '3.608'}
+{'loss': '0.307', 'grad_norm': '10.05', 'learning_rate': '3.217e-06', 'epoch': '3.639'}
+{'loss': '0.3252', 'grad_norm': '7.542', 'learning_rate': '3.146e-06', 'epoch': '3.671'}
+{'loss': '0.3292', 'grad_norm': '8.177', 'learning_rate': '3.074e-06', 'epoch': '3.703'}
+{'loss': '0.3062', 'grad_norm': '7.716', 'learning_rate': '3.003e-06', 'epoch': '3.734'}
+{'loss': '0.2957', 'grad_norm': '7.593', 'learning_rate': '2.931e-06', 'epoch': '3.766'}
+{'loss': '0.3263', 'grad_norm': '9.393', 'learning_rate': '2.86e-06', 'epoch': '3.797'}
+{'eval_loss': '0.7252', 'eval_wer': '0.4411', 'eval_sub_rate': '0.3368', 'eval_del_rate': '0.06094', 'eval_ins_rate': '0.04343', 'eval_runtime': '235.8', 'eval_samples_per_second': '4.241', 'eval_steps_per_second': '0.267', 'epoch': '3.797'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.10s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.10s/it]
+{'loss': '0.3095', 'grad_norm': '6.114', 'learning_rate': '2.789e-06', 'epoch': '3.829'}
+{'loss': '0.3291', 'grad_norm': '8.94', 'learning_rate': '2.717e-06', 'epoch': '3.861'}
+{'loss': '0.3175', 'grad_norm': '8.166', 'learning_rate': '2.646e-06', 'epoch': '3.892'}
+{'loss': '0.2912', 'grad_norm': '7.901', 'learning_rate': '2.574e-06', 'epoch': '3.924'}
+{'loss': '0.3294', 'grad_norm': '8.1', 'learning_rate': '2.503e-06', 'epoch': '3.956'}
+{'loss': '0.2982', 'grad_norm': '8.975', 'learning_rate': '2.431e-06', 'epoch': '3.987'}
+{'loss': '0.2643', 'grad_norm': '6.779', 'learning_rate': '2.36e-06', 'epoch': '4.019'}
+{'loss': '0.2526', 'grad_norm': '6.419', 'learning_rate': '2.289e-06', 'epoch': '4.051'}
+{'loss': '0.2463', 'grad_norm': '6.645', 'learning_rate': '2.217e-06', 'epoch': '4.082'}
+{'loss': '0.2564', 'grad_norm': '7.062', 'learning_rate': '2.146e-06', 'epoch': '4.114'}
+{'loss': '0.2747', 'grad_norm': '6.431', 'learning_rate': '2.074e-06', 'epoch': '4.146'}
+{'loss': '0.2605', 'grad_norm': '8.223', 'learning_rate': '2.003e-06', 'epoch': '4.177'}
+{'loss': '0.243', 'grad_norm': '7.397', 'learning_rate': '1.931e-06', 'epoch': '4.209'}
+{'loss': '0.2567', 'grad_norm': '7.567', 'learning_rate': '1.86e-06', 'epoch': '4.241'}
+{'loss': '0.2494', 'grad_norm': '6.423', 'learning_rate': '1.789e-06', 'epoch': '4.272'}
+{'loss': '0.2484', 'grad_norm': '7.882', 'learning_rate': '1.717e-06', 'epoch': '4.304'}
+{'loss': '0.256', 'grad_norm': '5.768', 'learning_rate': '1.646e-06', 'epoch': '4.335'}
+{'loss': '0.2537', 'grad_norm': '8.914', 'learning_rate': '1.574e-06', 'epoch': '4.367'}
+{'loss': '0.2568', 'grad_norm': '7.456', 'learning_rate': '1.503e-06', 'epoch': '4.399'}
+{'loss': '0.2717', 'grad_norm': '7.707', 'learning_rate': '1.431e-06', 'epoch': '4.43'}
+{'eval_loss': '0.7359', 'eval_wer': '0.4574', 'eval_sub_rate': '0.3388', 'eval_del_rate': '0.06366', 'eval_ins_rate': '0.05494', 'eval_runtime': '239.7', 'eval_samples_per_second': '4.171', 'eval_steps_per_second': '0.263', 'epoch': '4.43'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.13s/it]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.13s/it]
+{'loss': '0.2514', 'grad_norm': '6.838', 'learning_rate': '1.36e-06', 'epoch': '4.462'}
+{'loss': '0.2456', 'grad_norm': '6.546', 'learning_rate': '1.289e-06', 'epoch': '4.494'}
+{'loss': '0.2478', 'grad_norm': '7.899', 'learning_rate': '1.217e-06', 'epoch': '4.525'}
+{'loss': '0.2512', 'grad_norm': '8.045', 'learning_rate': '1.146e-06', 'epoch': '4.557'}
+{'loss': '0.2449', 'grad_norm': '7.75', 'learning_rate': '1.074e-06', 'epoch': '4.589'}
+{'loss': '0.2565', 'grad_norm': '7.176', 'learning_rate': '1.003e-06', 'epoch': '4.62'}
+{'loss': '0.2519', 'grad_norm': '7.615', 'learning_rate': '9.314e-07', 'epoch': '4.652'}
+{'loss': '0.2503', 'grad_norm': '8.36', 'learning_rate': '8.6e-07', 'epoch': '4.684'}
+{'loss': '0.2452', 'grad_norm': '8.145', 'learning_rate': '7.886e-07', 'epoch': '4.715'}
+{'loss': '0.2469', 'grad_norm': '7.241', 'learning_rate': '7.171e-07', 'epoch': '4.747'}
+{'loss': '0.2564', 'grad_norm': '7.824', 'learning_rate': '6.457e-07', 'epoch': '4.778'}
+{'loss': '0.2589', 'grad_norm': '6.351', 'learning_rate': '5.743e-07', 'epoch': '4.81'}
+{'loss': '0.2493', 'grad_norm': '6.212', 'learning_rate': '5.029e-07', 'epoch': '4.842'}
+{'loss': '0.251', 'grad_norm': '9.028', 'learning_rate': '4.314e-07', 'epoch': '4.873'}
+{'loss': '0.2562', 'grad_norm': '7.279', 'learning_rate': '3.6e-07', 'epoch': '4.905'}
+{'loss': '0.2526', 'grad_norm': '9.501', 'learning_rate': '2.886e-07', 'epoch': '4.937'}
+{'loss': '0.2607', 'grad_norm': '8.247', 'learning_rate': '2.171e-07', 'epoch': '4.968'}
+{'loss': '0.2514', 'grad_norm': '13.19', 'learning_rate': '1.457e-07', 'epoch': '5'}
+{'loss': '0.2311', 'grad_norm': '6.043', 'learning_rate': '7.429e-08', 'epoch': '5.032'}
+{'loss': '0.2437', 'grad_norm': '9.937', 'learning_rate': '2.857e-09', 'epoch': '5.063'}
+{'eval_loss': '0.7342', 'eval_wer': '0.4392', 'eval_sub_rate': '0.3367', 'eval_del_rate': '0.06374', 'eval_ins_rate': '0.03879', 'eval_runtime': '236.3', 'eval_samples_per_second': '4.231', 'eval_steps_per_second': '0.267', 'epoch': '5.063'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.16s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.16s/it]
+{'train_runtime': '6059', 'train_samples_per_second': '10.56', 'train_steps_per_second': '0.66', 'train_loss': '0.4979', 'epoch': '5.063'}
+[transformers] There were missing keys in the checkpoint model loaded: ['proj_out.weight'].
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.12s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.12s/it]
+2026-12-21 05:49:26,525 -> 20261221T054926Z_train_whisper-small-sada-ar.json
+2026-12-21 05:49:26,526 best validation-subset WER: {'step': 4000, 'wer': 0.43921944977607164, 'loss': 0.7341901063919067}; model saved to /content/drive/MyDrive/whisperx-asr-ar/train_ar/whisper-small-sada-ar

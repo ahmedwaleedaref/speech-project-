@@ -1,0 +1,2183 @@
+{
+  "name": "error_analysis_whisper-small-sada-ar_vs_whisper-small",
+  "timestamp_utc": "2026-12-21T06:03:21+00:00",
+  "git_commit": "4bc469222c95a387678d563c6edb148237af09b4",
+  "model_id": null,
+  "dataset": {
+    "hf_dataset": "prepared by scripts/prepare_ar.py",
+    "split": "test",
+    "subset": "full",
+    "mics": [
+      "sada",
+      "mgb3"
+    ]
+  },
+  "config": {
+    "normalization": "normalized",
+    "min_repeats": 5,
+    "ngram": 5,
+    "top": 20,
+    "duration_buckets_s": [
+      2,
+      5,
+      15
+    ],
+    "config_file": "configs/ar_sada.yaml",
+    "groups": [
+      "duration",
+      "dialect",
+      "gender",
+      "age",
+      "environment",
+      "dialect_gender",
+      "flagged"
+    ],
+    "min_group_segments": 50
+  },
+  "metrics": {
+    "sada": {
+      "baseline": {
+        "overall": {
+          "wer": 0.6796107567887435,
+          "sub_rate": 0.42303899007166806,
+          "del_rate": 0.22528765862318365,
+          "ins_rate": 0.031284108093891774,
+          "hits": 26743,
+          "substitutions": 32170,
+          "deletions": 17132,
+          "insertions": 2379,
+          "ref_words": 76045
+        },
+        "top_substitutions": [
+          [
+            "ما -> لا",
+            55
+          ],
+          [
+            "هذي -> هذه",
+            55
+          ],
+          [
+            "شي -> شيء",
+            51
+          ],
+          [
+            "انه -> ان",
+            36
+          ],
+          [
+            "في -> فيه",
+            32
+          ],
+          [
+            "شيء -> شي",
+            26
+          ],
+          [
+            "فيه -> في",
+            23
+          ],
+          [
+            "والله -> الله",
+            22
+          ],
+          [
+            "الحين -> الان",
+            22
+          ],
+          [
+            "اي -> ايه",
+            22
+          ],
+          [
+            "انتي -> انت",
+            22
+          ],
+          [
+            "سلمى -> سلمة",
+            22
+          ],
+          [
+            "راح -> رح",
+            19
+          ],
+          [
+            "اللي -> الذي",
+            18
+          ],
+          [
+            "ايش -> اش",
+            17
+          ],
+          [
+            "الي -> اللي",
+            17
+          ],
+          [
+            "يا -> لا",
+            16
+          ],
+          [
+            "كذا -> كده",
+            16
+          ],
+          [
+            "وحدة -> واحدة",
+            16
+          ],
+          [
+            "هذه -> هذا",
+            15
+          ]
+        ],
+        "top_deletions": [
+          [
+            "يا",
+            475
+          ],
+          [
+            "الله",
+            358
+          ],
+          [
+            "ما",
+            356
+          ],
+          [
+            "في",
+            224
+          ],
+          [
+            "لا",
+            214
+          ],
+          [
+            "انا",
+            199
+          ],
+          [
+            "من",
+            144
+          ],
+          [
+            "شاء",
+            139
+          ],
+          [
+            "هاهاها",
+            135
+          ],
+          [
+            "يعني",
+            130
+          ],
+          [
+            "يلا",
+            127
+          ],
+          [
+            "ايه",
+            120
+          ],
+          [
+            "على",
+            120
+          ],
+          [
+            "ان",
+            117
+          ],
+          [
+            "و",
+            115
+          ],
+          [
+            "انت",
+            106
+          ],
+          [
+            "اللي",
+            101
+          ],
+          [
+            "اي",
+            96
+          ],
+          [
+            "بس",
+            89
+          ],
+          [
+            "هذا",
+            88
+          ]
+        ],
+        "top_insertions": [
+          [
+            "و",
+            160
+          ],
+          [
+            "ان",
+            79
+          ],
+          [
+            "هل",
+            73
+          ],
+          [
+            "لا",
+            72
+          ],
+          [
+            "يا",
+            53
+          ],
+          [
+            "ما",
+            50
+          ],
+          [
+            "يجب",
+            45
+          ],
+          [
+            "في",
+            40
+          ],
+          [
+            "ها",
+            38
+          ],
+          [
+            "من",
+            29
+          ],
+          [
+            "انت",
+            24
+          ],
+          [
+            "على",
+            23
+          ],
+          [
+            "انا",
+            22
+          ],
+          [
+            "اوكي",
+            19
+          ],
+          [
+            "ونحن",
+            17
+          ],
+          [
+            "لقد",
+            17
+          ],
+          [
+            "اردت",
+            16
+          ],
+          [
+            "دي",
+            15
+          ],
+          [
+            "وانا",
+            14
+          ],
+          [
+            "ويجب",
+            14
+          ]
+        ],
+        "distinct_substitution_pairs": 28441,
+        "looping_segments": 13,
+        "words_in_looping_segments": 547,
+        "by_group": {
+          "duration": {
+            "0-2s": {
+              "segments": 2107,
+              "ref_words": 6284,
+              "wer": 0.9094525779758116,
+              "sub_rate": 0.6067791215786124,
+              "del_rate": 0.22517504774029282,
+              "ins_rate": 0.07749840865690642,
+              "small": false
+            },
+            "2-5s": {
+              "segments": 1868,
+              "ref_words": 14355,
+              "wer": 0.7314524555903866,
+              "sub_rate": 0.46241727621037965,
+              "del_rate": 0.24096133751306165,
+              "ins_rate": 0.028073841866945316,
+              "small": false
+            },
+            "5-15s": {
+              "segments": 1494,
+              "ref_words": 28374,
+              "wer": 0.6757594981320928,
+              "sub_rate": 0.38940579403679426,
+              "del_rate": 0.26369211249735675,
+              "ins_rate": 0.022661591597941778,
+              "small": false
+            },
+            ">15s": {
+              "segments": 569,
+              "ref_words": 27032,
+              "wer": 0.6026931044687778,
+              "sub_rate": 0.39471737200355134,
+              "del_rate": 0.17667949097366084,
+              "ins_rate": 0.031296241491565555,
+              "small": false
+            }
+          },
+          "dialect": {
+            "Egyptian": {
+              "segments": 96,
+              "ref_words": 803,
+              "wer": 0.6861768368617683,
+              "sub_rate": 0.4931506849315068,
+              "del_rate": 0.15566625155666253,
+              "ins_rate": 0.037359900373599,
+              "small": false
+            },
+            "Hijazi": {
+              "segments": 805,
+              "ref_words": 8651,
+              "wer": 0.6376141486533349,
+              "sub_rate": 0.4174083920933996,
+              "del_rate": 0.19188533117558665,
+              "ins_rate": 0.02832042538434863,
+              "small": false
+            },
+            "Khaliji": {
+              "segments": 1148,
+              "ref_words": 9357,
+              "wer": 0.7254461900181682,
+              "sub_rate": 0.48990060916960565,
+              "del_rate": 0.19846104520679705,
+              "ins_rate": 0.037084535641765524,
+              "small": false
+            },
+            "ModernStandardArabic": {
+              "segments": 139,
+              "ref_words": 2768,
+              "wer": 0.38511560693641617,
+              "sub_rate": 0.273121387283237,
+              "del_rate": 0.09031791907514451,
+              "ins_rate": 0.02167630057803468,
+              "small": false
+            },
+            "More than 1 speaker": {
+              "segments": 1214,
+              "ref_words": 31556,
+              "wer": 0.699550006337939,
+              "sub_rate": 0.40692736722018,
+              "del_rate": 0.26619343389529726,
+              "ins_rate": 0.026429205222461654,
+              "small": false
+            },
+            "Najdi": {
+              "segments": 1684,
+              "ref_words": 15743,
+              "wer": 0.6542590357619259,
+              "sub_rate": 0.40684748777234325,
+              "del_rate": 0.21857333418027058,
+              "ins_rate": 0.028838213809312074,
+              "small": false
+            },
+            "Notapplicable": {
+              "segments": 166,
+              "ref_words": 927,
+              "wer": 0.7669902912621359,
+              "sub_rate": 0.5167206040992449,
+              "del_rate": 0.21359223300970873,
+              "ins_rate": 0.036677454153182305,
+              "small": false
+            },
+            "Shamali": {
+              "segments": 18,
+              "ref_words": 202,
+              "wer": 0.693069306930693,
+              "sub_rate": 0.5198019801980198,
+              "del_rate": 0.12376237623762376,
+              "ins_rate": 0.04950495049504951,
+              "small": true
+            },
+            "Unknown": {
+              "segments": 761,
+              "ref_words": 5992,
+              "wer": 0.7496662216288384,
+              "sub_rate": 0.49566088117489987,
+              "del_rate": 0.19309078771695595,
+              "ins_rate": 0.060914552736982645,
+              "small": false
+            },
+            "Yemeni": {
+              "segments": 7,
+              "ref_words": 46,
+              "wer": 0.9130434782608695,
+              "sub_rate": 0.5,
+              "del_rate": 0.41304347826086957,
+              "ins_rate": 0.0,
+              "small": true
+            }
+          },
+          "gender": {
+            "Female": {
+              "segments": 714,
+              "ref_words": 5889,
+              "wer": 0.6878926812701647,
+              "sub_rate": 0.4598403803701817,
+              "del_rate": 0.20037357785702156,
+              "ins_rate": 0.027678723042961453,
+              "small": false
+            },
+            "Male": {
+              "segments": 3349,
+              "ref_words": 32608,
+              "wer": 0.6459457801766437,
+              "sub_rate": 0.41863959764474973,
+              "del_rate": 0.1961175171736997,
+              "ins_rate": 0.03118866535819431,
+              "small": false
+            },
+            "More than 1 speaker": {
+              "segments": 1214,
+              "ref_words": 31556,
+              "wer": 0.699550006337939,
+              "sub_rate": 0.40692736722018,
+              "del_rate": 0.26619343389529726,
+              "ins_rate": 0.026429205222461654,
+              "small": false
+            },
+            "Unknown": {
+              "segments": 761,
+              "ref_words": 5992,
+              "wer": 0.7496662216288384,
+              "sub_rate": 0.49566088117489987,
+              "del_rate": 0.19309078771695595,
+              "ins_rate": 0.060914552736982645,
+              "small": false
+            }
+          },
+          "age": {
+            "Adult": {
+              "segments": 3885,
+              "ref_words": 37248,
+              "wer": 0.6494576890034365,
+              "sub_rate": 0.4220897766323024,
+              "del_rate": 0.19794351374570446,
+              "ins_rate": 0.029424398625429553,
+              "small": false
+            },
+            "Child": {
+              "segments": 11,
+              "ref_words": 78,
+              "wer": 1.2179487179487178,
+              "sub_rate": 0.7307692307692307,
+              "del_rate": 0.15384615384615385,
+              "ins_rate": 0.3333333333333333,
+              "small": true
+            },
+            "Elderly": {
+              "segments": 120,
+              "ref_words": 971,
+              "wer": 0.678681771369722,
+              "sub_rate": 0.4768280123583934,
+              "del_rate": 0.15242018537590113,
+              "ins_rate": 0.04943357363542739,
+              "small": false
+            },
+            "More than 1 speaker": {
+              "segments": 1214,
+              "ref_words": 31556,
+              "wer": 0.699550006337939,
+              "sub_rate": 0.40692736722018,
+              "del_rate": 0.26619343389529726,
+              "ins_rate": 0.026429205222461654,
+              "small": false
+            },
+            "Unknown": {
+              "segments": 761,
+              "ref_words": 5992,
+              "wer": 0.7496662216288384,
+              "sub_rate": 0.49566088117489987,
+              "del_rate": 0.19309078771695595,
+              "ins_rate": 0.060914552736982645,
+              "small": false
+            },
+            "Young Adult": {
+              "segments": 47,
+              "ref_words": 200,
+              "wer": 0.845,
+              "sub_rate": 0.585,
+              "del_rate": 0.21,
+              "ins_rate": 0.05,
+              "small": true
+            }
+          },
+          "environment": {
+            "Car": {
+              "segments": 2,
+              "ref_words": 34,
+              "wer": 0.4411764705882353,
+              "sub_rate": 0.38235294117647056,
+              "del_rate": 0.029411764705882353,
+              "ins_rate": 0.029411764705882353,
+              "small": true
+            },
+            "Clean": {
+              "segments": 2207,
+              "ref_words": 27048,
+              "wer": 0.6230035492457853,
+              "sub_rate": 0.404798876072168,
+              "del_rate": 0.191030760130139,
+              "ins_rate": 0.02717391304347826,
+              "small": false
+            },
+            "Music": {
+              "segments": 1715,
+              "ref_words": 21363,
+              "wer": 0.6983101624303703,
+              "sub_rate": 0.4390769086738754,
+              "del_rate": 0.22197256939568413,
+              "ins_rate": 0.037260684360810745,
+              "small": false
+            },
+            "Noisy": {
+              "segments": 2114,
+              "ref_words": 27600,
+              "wer": 0.7209057971014493,
+              "sub_rate": 0.4285507246376812,
+              "del_rate": 0.26166666666666666,
+              "ins_rate": 0.03068840579710145,
+              "small": false
+            }
+          },
+          "dialect_gender": {
+            "Egyptian|Female": {
+              "segments": 17,
+              "ref_words": 161,
+              "wer": 0.6086956521739131,
+              "sub_rate": 0.4161490683229814,
+              "del_rate": 0.14906832298136646,
+              "ins_rate": 0.043478260869565216,
+              "small": true
+            },
+            "Egyptian|Male": {
+              "segments": 79,
+              "ref_words": 642,
+              "wer": 0.705607476635514,
+              "sub_rate": 0.5124610591900312,
+              "del_rate": 0.1573208722741433,
+              "ins_rate": 0.03582554517133956,
+              "small": false
+            },
+            "Hijazi|Female": {
+              "segments": 127,
+              "ref_words": 1266,
+              "wer": 0.6958925750394944,
+              "sub_rate": 0.4684044233807267,
+              "del_rate": 0.20300157977883096,
+              "ins_rate": 0.02448657187993681,
+              "small": false
+            },
+            "Hijazi|Male": {
+              "segments": 678,
+              "ref_words": 7385,
+              "wer": 0.6276235612728503,
+              "sub_rate": 0.4086662153012864,
+              "del_rate": 0.1899796885578876,
+              "ins_rate": 0.02897765741367637,
+              "small": false
+            },
+            "Khaliji|Female": {
+              "segments": 308,
+              "ref_words": 2701,
+              "wer": 0.6564235468345058,
+              "sub_rate": 0.45797852647167714,
+              "del_rate": 0.17289892632358386,
+              "ins_rate": 0.025546094039244724,
+              "small": false
+            },
+            "Khaliji|Male": {
+              "segments": 840,
+              "ref_words": 6656,
+              "wer": 0.7534555288461539,
+              "sub_rate": 0.5028545673076923,
+              "del_rate": 0.2088341346153846,
+              "ins_rate": 0.04176682692307692,
+              "small": false
+            },
+            "ModernStandardArabic|Female": {
+              "segments": 6,
+              "ref_words": 69,
+              "wer": 0.37681159420289856,
+              "sub_rate": 0.3188405797101449,
+              "del_rate": 0.028985507246376812,
+              "ins_rate": 0.028985507246376812,
+              "small": true
+            },
+            "ModernStandardArabic|Male": {
+              "segments": 133,
+              "ref_words": 2699,
+              "wer": 0.38532789922193406,
+              "sub_rate": 0.2719525750277881,
+              "del_rate": 0.09188588366061504,
+              "ins_rate": 0.021489440533530937,
+              "small": false
+            },
+            "More than 1 speaker|More than 1 speaker": {
+              "segments": 1214,
+              "ref_words": 31556,
+              "wer": 0.699550006337939,
+              "sub_rate": 0.40692736722018,
+              "del_rate": 0.26619343389529726,
+              "ins_rate": 0.026429205222461654,
+              "small": false
+            },
+            "Najdi|Female": {
+              "segments": 255,
+              "ref_words": 1687,
+              "wer": 0.7528156490812092,
+              "sub_rate": 0.46650859513930054,
+              "del_rate": 0.25429756965026673,
+              "ins_rate": 0.032009484291641965,
+              "small": false
+            },
+            "Najdi|Male": {
+              "segments": 1429,
+              "ref_words": 14056,
+              "wer": 0.6424302788844621,
+              "sub_rate": 0.39968696642003415,
+              "del_rate": 0.21428571428571427,
+              "ins_rate": 0.028457598178713718,
+              "small": false
+            },
+            "Notapplicable|Male": {
+              "segments": 166,
+              "ref_words": 927,
+              "wer": 0.7669902912621359,
+              "sub_rate": 0.5167206040992449,
+              "del_rate": 0.21359223300970873,
+              "ins_rate": 0.036677454153182305,
+              "small": false
+            },
+            "Shamali|Female": {
+              "segments": 1,
+              "ref_words": 5,
+              "wer": 0.6,
+              "sub_rate": 0.4,
+              "del_rate": 0.2,
+              "ins_rate": 0.0,
+              "small": true
+            },
+            "Shamali|Male": {
+              "segments": 17,
+              "ref_words": 197,
+              "wer": 0.6954314720812182,
+              "sub_rate": 0.5228426395939086,
+              "del_rate": 0.1218274111675127,
+              "ins_rate": 0.050761421319796954,
+              "small": true
+            },
+            "Unknown|Unknown": {
+              "segments": 761,
+              "ref_words": 5992,
+              "wer": 0.7496662216288384,
+              "sub_rate": 0.49566088117489987,
+              "del_rate": 0.19309078771695595,
+              "ins_rate": 0.060914552736982645,
+              "small": false
+            },
+            "Yemeni|Male": {
+              "segments": 7,
+              "ref_words": 46,
+              "wer": 0.9130434782608695,
+              "sub_rate": 0.5,
+              "del_rate": 0.41304347826086957,
+              "ins_rate": 0.0,
+              "small": true
+            }
+          },
+          "flagged": {
+            "clean_reference": {
+              "segments": 5962,
+              "ref_words": 74490,
+              "wer": 0.6772184185796751,
+              "sub_rate": 0.42205665189958386,
+              "del_rate": 0.22534568398442745,
+              "ins_rate": 0.029816082695663847,
+              "small": false
+            },
+            "unclear_or_bleeped": {
+              "segments": 76,
+              "ref_words": 1555,
+              "wer": 0.7942122186495176,
+              "sub_rate": 0.470096463022508,
+              "del_rate": 0.222508038585209,
+              "ins_rate": 0.10160771704180065,
+              "small": false
+            }
+          }
+        }
+      },
+      "finetuned": {
+        "overall": {
+          "wer": 0.4843710960615425,
+          "sub_rate": 0.3669143270431981,
+          "del_rate": 0.0634755736734828,
+          "ins_rate": 0.05398119534486159,
+          "hits": 43316,
+          "substitutions": 27902,
+          "deletions": 4827,
+          "insertions": 4105,
+          "ref_words": 76045
+        },
+        "top_substitutions": [
+          [
+            "شيء -> شي",
+            71
+          ],
+          [
+            "شي -> شيء",
+            64
+          ],
+          [
+            "هذه -> هذي",
+            58
+          ],
+          [
+            "هذي -> هذه",
+            53
+          ],
+          [
+            "رح -> راح",
+            36
+          ],
+          [
+            "اي -> ايه",
+            35
+          ],
+          [
+            "فيه -> في",
+            31
+          ],
+          [
+            "في -> فيه",
+            30
+          ],
+          [
+            "راح -> رح",
+            29
+          ],
+          [
+            "انه -> ان",
+            29
+          ],
+          [
+            "كذا -> كده",
+            26
+          ],
+          [
+            "السلام -> سلام",
+            21
+          ],
+          [
+            "هاذي -> هذي",
+            21
+          ],
+          [
+            "ان -> انه",
+            21
+          ],
+          [
+            "الي -> اللي",
+            21
+          ],
+          [
+            "والله -> الله",
+            21
+          ],
+          [
+            "ايوا -> ايوه",
+            20
+          ],
+          [
+            "سلمى -> سلمة",
+            20
+          ],
+          [
+            "انت -> انتي",
+            18
+          ],
+          [
+            "الخير -> خير",
+            18
+          ]
+        ],
+        "top_deletions": [
+          [
+            "يا",
+            127
+          ],
+          [
+            "الله",
+            87
+          ],
+          [
+            "ما",
+            74
+          ],
+          [
+            "لا",
+            72
+          ],
+          [
+            "في",
+            69
+          ],
+          [
+            "هاهاها",
+            67
+          ],
+          [
+            "انا",
+            63
+          ],
+          [
+            "و",
+            57
+          ],
+          [
+            "اه",
+            51
+          ],
+          [
+            "ايه",
+            50
+          ],
+          [
+            "لك",
+            46
+          ],
+          [
+            "ها",
+            44
+          ],
+          [
+            "اي",
+            42
+          ],
+          [
+            "من",
+            41
+          ],
+          [
+            "هو",
+            34
+          ],
+          [
+            "ان",
+            33
+          ],
+          [
+            "لي",
+            32
+          ],
+          [
+            "ال",
+            32
+          ],
+          [
+            "اللي",
+            31
+          ],
+          [
+            "انت",
+            30
+          ]
+        ],
+        "top_insertions": [
+          [
+            "يا",
+            215
+          ],
+          [
+            "ما",
+            152
+          ],
+          [
+            "لا",
+            105
+          ],
+          [
+            "في",
+            98
+          ],
+          [
+            "و",
+            82
+          ],
+          [
+            "انا",
+            81
+          ],
+          [
+            "انت",
+            61
+          ],
+          [
+            "بس",
+            50
+          ],
+          [
+            "اه",
+            48
+          ],
+          [
+            "من",
+            42
+          ],
+          [
+            "ال",
+            40
+          ],
+          [
+            "ايه",
+            38
+          ],
+          [
+            "ايش",
+            37
+          ],
+          [
+            "الله",
+            33
+          ],
+          [
+            "ها",
+            32
+          ],
+          [
+            "شو",
+            27
+          ],
+          [
+            "هاهاها",
+            27
+          ],
+          [
+            "هو",
+            26
+          ],
+          [
+            "ااا",
+            26
+          ],
+          [
+            "اللي",
+            26
+          ]
+        ],
+        "distinct_substitution_pairs": 23865,
+        "looping_segments": 16,
+        "words_in_looping_segments": 558,
+        "by_group": {
+          "duration": {
+            "0-2s": {
+              "segments": 2107,
+              "ref_words": 6284,
+              "wer": 0.6320814767663908,
+              "sub_rate": 0.47835773392743475,
+              "del_rate": 0.09022915340547422,
+              "ins_rate": 0.06349458943348187,
+              "small": false
+            },
+            "2-5s": {
+              "segments": 1868,
+              "ref_words": 14355,
+              "wer": 0.5197492163009404,
+              "sub_rate": 0.39595959595959596,
+              "del_rate": 0.06325322187391152,
+              "ins_rate": 0.06053639846743295,
+              "small": false
+            },
+            "5-15s": {
+              "segments": 1494,
+              "ref_words": 28374,
+              "wer": 0.4737788115880736,
+              "sub_rate": 0.359131599351519,
+              "del_rate": 0.06336787199548882,
+              "ins_rate": 0.051279340241065764,
+              "small": false
+            },
+            ">15s": {
+              "segments": 569,
+              "ref_words": 27032,
+              "wer": 0.4423646049126961,
+              "sub_rate": 0.33375258952352765,
+              "del_rate": 0.05748742231429417,
+              "ins_rate": 0.05112459307487422,
+              "small": false
+            }
+          },
+          "dialect": {
+            "Egyptian": {
+              "segments": 96,
+              "ref_words": 803,
+              "wer": 0.48443337484433374,
+              "sub_rate": 0.39227895392278955,
+              "del_rate": 0.052303860523038606,
+              "ins_rate": 0.039850560398505604,
+              "small": false
+            },
+            "Hijazi": {
+              "segments": 805,
+              "ref_words": 8651,
+              "wer": 0.44179863599583863,
+              "sub_rate": 0.34481562825106926,
+              "del_rate": 0.05317304357877702,
+              "ins_rate": 0.04380996416599237,
+              "small": false
+            },
+            "Khaliji": {
+              "segments": 1148,
+              "ref_words": 9357,
+              "wer": 0.5076413380356952,
+              "sub_rate": 0.39392967831569947,
+              "del_rate": 0.06027572940044886,
+              "ins_rate": 0.05343593031954686,
+              "small": false
+            },
+            "ModernStandardArabic": {
+              "segments": 139,
+              "ref_words": 2768,
+              "wer": 0.29696531791907516,
+              "sub_rate": 0.2319364161849711,
+              "del_rate": 0.028179190751445087,
+              "ins_rate": 0.03684971098265896,
+              "small": false
+            },
+            "More than 1 speaker": {
+              "segments": 1214,
+              "ref_words": 31556,
+              "wer": 0.5047217644821904,
+              "sub_rate": 0.3734947395107111,
+              "del_rate": 0.0762770946888072,
+              "ins_rate": 0.054949930282672074,
+              "small": false
+            },
+            "Najdi": {
+              "segments": 1684,
+              "ref_words": 15743,
+              "wer": 0.43803595248681954,
+              "sub_rate": 0.33780092739630313,
+              "del_rate": 0.05253128374515658,
+              "ins_rate": 0.047703741345359846,
+              "small": false
+            },
+            "Notapplicable": {
+              "segments": 166,
+              "ref_words": 927,
+              "wer": 0.6148867313915858,
+              "sub_rate": 0.4778856526429342,
+              "del_rate": 0.06364617044228695,
+              "ins_rate": 0.07335490830636461,
+              "small": false
+            },
+            "Shamali": {
+              "segments": 18,
+              "ref_words": 202,
+              "wer": 0.37623762376237624,
+              "sub_rate": 0.2871287128712871,
+              "del_rate": 0.04455445544554455,
+              "ins_rate": 0.04455445544554455,
+              "small": true
+            },
+            "Unknown": {
+              "segments": 761,
+              "ref_words": 5992,
+              "wer": 0.5919559412550067,
+              "sub_rate": 0.4409212283044059,
+              "del_rate": 0.0630841121495327,
+              "ins_rate": 0.08795060080106809,
+              "small": false
+            },
+            "Yemeni": {
+              "segments": 7,
+              "ref_words": 46,
+              "wer": 0.7608695652173914,
+              "sub_rate": 0.6304347826086957,
+              "del_rate": 0.06521739130434782,
+              "ins_rate": 0.06521739130434782,
+              "small": true
+            }
+          },
+          "gender": {
+            "Female": {
+              "segments": 714,
+              "ref_words": 5889,
+              "wer": 0.44727457972491086,
+              "sub_rate": 0.35489896417048733,
+              "del_rate": 0.05094243504839532,
+              "ins_rate": 0.04143318050602819,
+              "small": false
+            },
+            "Male": {
+              "segments": 3349,
+              "ref_words": 32608,
+              "wer": 0.4516069676153091,
+              "sub_rate": 0.34911678115799805,
+              "del_rate": 0.053422473012757606,
+              "ins_rate": 0.04906771344455348,
+              "small": false
+            },
+            "More than 1 speaker": {
+              "segments": 1214,
+              "ref_words": 31556,
+              "wer": 0.5047217644821904,
+              "sub_rate": 0.3734947395107111,
+              "del_rate": 0.0762770946888072,
+              "ins_rate": 0.054949930282672074,
+              "small": false
+            },
+            "Unknown": {
+              "segments": 761,
+              "ref_words": 5992,
+              "wer": 0.5919559412550067,
+              "sub_rate": 0.4409212283044059,
+              "del_rate": 0.0630841121495327,
+              "ins_rate": 0.08795060080106809,
+              "small": false
+            }
+          },
+          "age": {
+            "Adult": {
+              "segments": 3885,
+              "ref_words": 37248,
+              "wer": 0.44842676116838487,
+              "sub_rate": 0.3480455326460481,
+              "del_rate": 0.053398840206185565,
+              "ins_rate": 0.0469823883161512,
+              "small": false
+            },
+            "Child": {
+              "segments": 11,
+              "ref_words": 78,
+              "wer": 0.9230769230769231,
+              "sub_rate": 0.5769230769230769,
+              "del_rate": 0.038461538461538464,
+              "ins_rate": 0.3076923076923077,
+              "small": true
+            },
+            "Elderly": {
+              "segments": 120,
+              "ref_words": 971,
+              "wer": 0.4685890834191555,
+              "sub_rate": 0.37384140061791965,
+              "del_rate": 0.03604531410916581,
+              "ins_rate": 0.05870236869207003,
+              "small": false
+            },
+            "More than 1 speaker": {
+              "segments": 1214,
+              "ref_words": 31556,
+              "wer": 0.5047217644821904,
+              "sub_rate": 0.3734947395107111,
+              "del_rate": 0.0762770946888072,
+              "ins_rate": 0.054949930282672074,
+              "small": false
+            },
+            "Unknown": {
+              "segments": 761,
+              "ref_words": 5992,
+              "wer": 0.5919559412550067,
+              "sub_rate": 0.4409212283044059,
+              "del_rate": 0.0630841121495327,
+              "ins_rate": 0.08795060080106809,
+              "small": false
+            },
+            "Young Adult": {
+              "segments": 47,
+              "ref_words": 200,
+              "wer": 0.65,
+              "sub_rate": 0.51,
+              "del_rate": 0.075,
+              "ins_rate": 0.065,
+              "small": true
+            }
+          },
+          "environment": {
+            "Car": {
+              "segments": 2,
+              "ref_words": 34,
+              "wer": 0.2647058823529412,
+              "sub_rate": 0.23529411764705882,
+              "del_rate": 0.029411764705882353,
+              "ins_rate": 0.0,
+              "small": true
+            },
+            "Clean": {
+              "segments": 2207,
+              "ref_words": 27048,
+              "wer": 0.43164004732327715,
+              "sub_rate": 0.3313368825791186,
+              "del_rate": 0.05497633836143153,
+              "ins_rate": 0.045326826382727003,
+              "small": false
+            },
+            "Music": {
+              "segments": 1715,
+              "ref_words": 21363,
+              "wer": 0.5117258811964611,
+              "sub_rate": 0.38318588213265925,
+              "del_rate": 0.07021485746383935,
+              "ins_rate": 0.05832514159996255,
+              "small": false
+            },
+            "Noisy": {
+              "segments": 2114,
+              "ref_words": 27600,
+              "wer": 0.5151449275362319,
+              "sub_rate": 0.3893478260869565,
+              "del_rate": 0.0666304347826087,
+              "ins_rate": 0.059166666666666666,
+              "small": false
+            }
+          },
+          "dialect_gender": {
+            "Egyptian|Female": {
+              "segments": 17,
+              "ref_words": 161,
+              "wer": 0.34782608695652173,
+              "sub_rate": 0.2795031055900621,
+              "del_rate": 0.049689440993788817,
+              "ins_rate": 0.018633540372670808,
+              "small": true
+            },
+            "Egyptian|Male": {
+              "segments": 79,
+              "ref_words": 642,
+              "wer": 0.5186915887850467,
+              "sub_rate": 0.4205607476635514,
+              "del_rate": 0.0529595015576324,
+              "ins_rate": 0.045171339563862926,
+              "small": false
+            },
+            "Hijazi|Female": {
+              "segments": 127,
+              "ref_words": 1266,
+              "wer": 0.48973143759873616,
+              "sub_rate": 0.4004739336492891,
+              "del_rate": 0.045023696682464455,
+              "ins_rate": 0.044233807266982623,
+              "small": false
+            },
+            "Hijazi|Male": {
+              "segments": 678,
+              "ref_words": 7385,
+              "wer": 0.4335815842924848,
+              "sub_rate": 0.33527420446851725,
+              "del_rate": 0.05457007447528774,
+              "ins_rate": 0.043737305348679756,
+              "small": false
+            },
+            "Khaliji|Female": {
+              "segments": 308,
+              "ref_words": 2701,
+              "wer": 0.43021103295075896,
+              "sub_rate": 0.3402443539429841,
+              "del_rate": 0.05257312106627175,
+              "ins_rate": 0.03739355794150315,
+              "small": false
+            },
+            "Khaliji|Male": {
+              "segments": 840,
+              "ref_words": 6656,
+              "wer": 0.5390625,
+              "sub_rate": 0.4157151442307692,
+              "del_rate": 0.0634014423076923,
+              "ins_rate": 0.059945913461538464,
+              "small": false
+            },
+            "ModernStandardArabic|Female": {
+              "segments": 6,
+              "ref_words": 69,
+              "wer": 0.2898550724637681,
+              "sub_rate": 0.2318840579710145,
+              "del_rate": 0.028985507246376812,
+              "ins_rate": 0.028985507246376812,
+              "small": true
+            },
+            "ModernStandardArabic|Male": {
+              "segments": 133,
+              "ref_words": 2699,
+              "wer": 0.29714709151537605,
+              "sub_rate": 0.23193775472397185,
+              "del_rate": 0.028158577250833643,
+              "ins_rate": 0.037050759540570584,
+              "small": false
+            },
+            "More than 1 speaker|More than 1 speaker": {
+              "segments": 1214,
+              "ref_words": 31556,
+              "wer": 0.5047217644821904,
+              "sub_rate": 0.3734947395107111,
+              "del_rate": 0.0762770946888072,
+              "ins_rate": 0.054949930282672074,
+              "small": false
+            },
+            "Najdi|Female": {
+              "segments": 255,
+              "ref_words": 1687,
+              "wer": 0.4593953764078245,
+              "sub_rate": 0.35743924125666865,
+              "del_rate": 0.053349140486069944,
+              "ins_rate": 0.04860699466508595,
+              "small": false
+            },
+            "Najdi|Male": {
+              "segments": 1429,
+              "ref_words": 14056,
+              "wer": 0.4354723961297666,
+              "sub_rate": 0.33544393853158794,
+              "del_rate": 0.05243312464428002,
+              "ins_rate": 0.04759533295389869,
+              "small": false
+            },
+            "Notapplicable|Male": {
+              "segments": 166,
+              "ref_words": 927,
+              "wer": 0.6148867313915858,
+              "sub_rate": 0.4778856526429342,
+              "del_rate": 0.06364617044228695,
+              "ins_rate": 0.07335490830636461,
+              "small": false
+            },
+            "Shamali|Female": {
+              "segments": 1,
+              "ref_words": 5,
+              "wer": 0.2,
+              "sub_rate": 0.0,
+              "del_rate": 0.2,
+              "ins_rate": 0.0,
+              "small": true
+            },
+            "Shamali|Male": {
+              "segments": 17,
+              "ref_words": 197,
+              "wer": 0.38071065989847713,
+              "sub_rate": 0.29441624365482233,
+              "del_rate": 0.04060913705583756,
+              "ins_rate": 0.04568527918781726,
+              "small": true
+            },
+            "Unknown|Unknown": {
+              "segments": 761,
+              "ref_words": 5992,
+              "wer": 0.5919559412550067,
+              "sub_rate": 0.4409212283044059,
+              "del_rate": 0.0630841121495327,
+              "ins_rate": 0.08795060080106809,
+              "small": false
+            },
+            "Yemeni|Male": {
+              "segments": 7,
+              "ref_words": 46,
+              "wer": 0.7608695652173914,
+              "sub_rate": 0.6304347826086957,
+              "del_rate": 0.06521739130434782,
+              "ins_rate": 0.06521739130434782,
+              "small": true
+            }
+          },
+          "flagged": {
+            "clean_reference": {
+              "segments": 5962,
+              "ref_words": 74490,
+              "wer": 0.48034635521546515,
+              "sub_rate": 0.3654718754195194,
+              "del_rate": 0.0638072224459659,
+              "ins_rate": 0.05106725734997986,
+              "small": false
+            },
+            "unclear_or_bleeped": {
+              "segments": 76,
+              "ref_words": 1555,
+              "wer": 0.6771704180064309,
+              "sub_rate": 0.4360128617363344,
+              "del_rate": 0.047588424437299034,
+              "ins_rate": 0.19356913183279742,
+              "small": false
+            }
+          }
+        }
+      },
+      "changes": {
+        "better": 4080,
+        "worse": 663,
+        "equal": 1295,
+        "errors_removed_in_better": 15966,
+        "errors_added_in_worse": 1119
+      },
+      "segments": 6038
+    },
+    "mgb3": {
+      "baseline": {
+        "overall": {
+          "wer": 0.6248613618076245,
+          "sub_rate": 0.38314159580714613,
+          "del_rate": 0.22973707674575386,
+          "ins_rate": 0.011982689254724573,
+          "hits": 17801,
+          "substitutions": 17618,
+          "deletions": 10564,
+          "insertions": 551,
+          "ref_words": 45983
+        },
+        "top_substitutions": [
+          [
+            "فيه -> في",
+            68
+          ],
+          [
+            "ان -> انه",
+            65
+          ],
+          [
+            "اكتر -> اكثر",
+            54
+          ],
+          [
+            "لاء -> لا",
+            43
+          ],
+          [
+            "اللي -> التي",
+            42
+          ],
+          [
+            "ده -> دا",
+            38
+          ],
+          [
+            "ده -> هذا",
+            26
+          ],
+          [
+            "يعنى -> يعني",
+            24
+          ],
+          [
+            "اللي -> الذي",
+            22
+          ],
+          [
+            "احنا -> نحن",
+            22
+          ],
+          [
+            "ليه -> لي",
+            21
+          ],
+          [
+            "ايه -> اي",
+            20
+          ],
+          [
+            "عليه -> علي",
+            18
+          ],
+          [
+            "كت -> كنت",
+            18
+          ],
+          [
+            "بيها -> بها",
+            16
+          ],
+          [
+            "ان -> اني",
+            16
+          ],
+          [
+            "معانا -> معنا",
+            16
+          ],
+          [
+            "في -> فيه",
+            16
+          ],
+          [
+            "لان -> لانه",
+            15
+          ],
+          [
+            "برضه -> برضو",
+            15
+          ]
+        ],
+        "top_deletions": [
+          [
+            "ا",
+            509
+          ],
+          [
+            "يعني",
+            236
+          ],
+          [
+            "في",
+            190
+          ],
+          [
+            "اه",
+            184
+          ],
+          [
+            "ما",
+            171
+          ],
+          [
+            "ال",
+            168
+          ],
+          [
+            "انا",
+            165
+          ],
+          [
+            "اللي",
+            147
+          ],
+          [
+            "ان",
+            146
+          ],
+          [
+            "ده",
+            141
+          ],
+          [
+            "هو",
+            129
+          ],
+          [
+            "ايه",
+            127
+          ],
+          [
+            "دي",
+            102
+          ],
+          [
+            "احنا",
+            94
+          ],
+          [
+            "كده",
+            84
+          ],
+          [
+            "يا",
+            84
+          ],
+          [
+            "هي",
+            75
+          ],
+          [
+            "تمام",
+            74
+          ],
+          [
+            "مش",
+            72
+          ],
+          [
+            "بقى",
+            70
+          ]
+        ],
+        "top_insertions": [
+          [
+            "و",
+            71
+          ],
+          [
+            "ما",
+            27
+          ],
+          [
+            "من",
+            17
+          ],
+          [
+            "في",
+            9
+          ],
+          [
+            "لا",
+            9
+          ],
+          [
+            "ايه",
+            5
+          ],
+          [
+            "هي",
+            5
+          ],
+          [
+            "على",
+            5
+          ],
+          [
+            "كل",
+            5
+          ],
+          [
+            "حين",
+            4
+          ],
+          [
+            "ان",
+            4
+          ],
+          [
+            "او",
+            4
+          ],
+          [
+            "اللي",
+            4
+          ],
+          [
+            "انه",
+            4
+          ],
+          [
+            "انت",
+            4
+          ],
+          [
+            "اريد",
+            3
+          ],
+          [
+            "انا",
+            3
+          ],
+          [
+            "لكن",
+            3
+          ],
+          [
+            "هل",
+            3
+          ],
+          [
+            "ها",
+            3
+          ]
+        ],
+        "distinct_substitution_pairs": 15167,
+        "looping_segments": 0,
+        "words_in_looping_segments": 0,
+        "by_group": {
+          "duration": {
+            "0-2s": {
+              "segments": 1,
+              "ref_words": 3,
+              "wer": 1.0,
+              "sub_rate": 0.6666666666666666,
+              "del_rate": 0.3333333333333333,
+              "ins_rate": 0.0,
+              "small": true
+            },
+            "2-5s": {
+              "segments": 161,
+              "ref_words": 1751,
+              "wer": 0.6316390633923472,
+              "sub_rate": 0.3946316390633923,
+              "del_rate": 0.2238720731010851,
+              "ins_rate": 0.013135351227869789,
+              "small": false
+            },
+            "5-15s": {
+              "segments": 2305,
+              "ref_words": 44229,
+              "wer": 0.6245675913993082,
+              "sub_rate": 0.38266748061226796,
+              "del_rate": 0.22996224196793957,
+              "ins_rate": 0.01193786881910059,
+              "small": false
+            }
+          },
+          "dialect": {
+            "Egyptian": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.6248613618076245,
+              "sub_rate": 0.38314159580714613,
+              "del_rate": 0.22973707674575386,
+              "ins_rate": 0.011982689254724573,
+              "small": false
+            }
+          },
+          "gender": {
+            "Unknown": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.6248613618076245,
+              "sub_rate": 0.38314159580714613,
+              "del_rate": 0.22973707674575386,
+              "ins_rate": 0.011982689254724573,
+              "small": false
+            }
+          },
+          "age": {
+            "Unknown": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.6248613618076245,
+              "sub_rate": 0.38314159580714613,
+              "del_rate": 0.22973707674575386,
+              "ins_rate": 0.011982689254724573,
+              "small": false
+            }
+          },
+          "environment": {
+            "Unknown": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.6248613618076245,
+              "sub_rate": 0.38314159580714613,
+              "del_rate": 0.22973707674575386,
+              "ins_rate": 0.011982689254724573,
+              "small": false
+            }
+          },
+          "dialect_gender": {
+            "Egyptian|Unknown": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.6248613618076245,
+              "sub_rate": 0.38314159580714613,
+              "del_rate": 0.22973707674575386,
+              "ins_rate": 0.011982689254724573,
+              "small": false
+            }
+          },
+          "flagged": {
+            "clean_reference": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.6248613618076245,
+              "sub_rate": 0.38314159580714613,
+              "del_rate": 0.22973707674575386,
+              "ins_rate": 0.011982689254724573,
+              "small": false
+            }
+          }
+        }
+      },
+      "finetuned": {
+        "overall": {
+          "wer": 0.4031489898440728,
+          "sub_rate": 0.31720418415501384,
+          "del_rate": 0.05095361329186873,
+          "ins_rate": 0.034991192397190264,
+          "hits": 29054,
+          "substitutions": 14586,
+          "deletions": 2343,
+          "insertions": 1609,
+          "ref_words": 45983
+        },
+        "top_substitutions": [
+          [
+            "ا -> اا",
+            240
+          ],
+          [
+            "فيه -> في",
+            161
+          ],
+          [
+            "ا -> ااا",
+            77
+          ],
+          [
+            "لاء -> لا",
+            73
+          ],
+          [
+            "اللا -> ال",
+            59
+          ],
+          [
+            "يعنى -> يعني",
+            51
+          ],
+          [
+            "هما -> هم",
+            28
+          ],
+          [
+            "كات -> كت",
+            21
+          ],
+          [
+            "على -> ع",
+            19
+          ],
+          [
+            "برضو -> برضه",
+            19
+          ],
+          [
+            "وفيه -> وفي",
+            18
+          ],
+          [
+            "ا -> اه",
+            17
+          ],
+          [
+            "في -> فيه",
+            17
+          ],
+          [
+            "قولت -> قلت",
+            16
+          ],
+          [
+            "ف -> في",
+            14
+          ],
+          [
+            "برضه -> برضو",
+            14
+          ],
+          [
+            "مافيش -> فيش",
+            14
+          ],
+          [
+            "كت -> كنت",
+            12
+          ],
+          [
+            "السباحة -> السباح",
+            12
+          ],
+          [
+            "انه -> ان",
+            11
+          ]
+        ],
+        "top_deletions": [
+          [
+            "ا",
+            267
+          ],
+          [
+            "ما",
+            53
+          ],
+          [
+            "اه",
+            47
+          ],
+          [
+            "ان",
+            44
+          ],
+          [
+            "اممم",
+            43
+          ],
+          [
+            "انا",
+            40
+          ],
+          [
+            "في",
+            39
+          ],
+          [
+            "يا",
+            38
+          ],
+          [
+            "ال",
+            37
+          ],
+          [
+            "ايه",
+            27
+          ],
+          [
+            "اللي",
+            27
+          ],
+          [
+            "له",
+            25
+          ],
+          [
+            "ده",
+            25
+          ],
+          [
+            "هو",
+            24
+          ],
+          [
+            "هي",
+            21
+          ],
+          [
+            "يعني",
+            20
+          ],
+          [
+            "من",
+            18
+          ],
+          [
+            "دي",
+            17
+          ],
+          [
+            "لي",
+            17
+          ],
+          [
+            "فيه",
+            15
+          ]
+        ],
+        "top_insertions": [
+          [
+            "ما",
+            136
+          ],
+          [
+            "ال",
+            83
+          ],
+          [
+            "اه",
+            50
+          ],
+          [
+            "اا",
+            45
+          ],
+          [
+            "اللي",
+            44
+          ],
+          [
+            "في",
+            44
+          ],
+          [
+            "ان",
+            31
+          ],
+          [
+            "يا",
+            30
+          ],
+          [
+            "من",
+            29
+          ],
+          [
+            "و",
+            26
+          ],
+          [
+            "انا",
+            23
+          ],
+          [
+            "هو",
+            21
+          ],
+          [
+            "ده",
+            18
+          ],
+          [
+            "هي",
+            17
+          ],
+          [
+            "ايه",
+            16
+          ],
+          [
+            "لا",
+            15
+          ],
+          [
+            "ا",
+            14
+          ],
+          [
+            "بقى",
+            13
+          ],
+          [
+            "يعني",
+            12
+          ],
+          [
+            "ب",
+            12
+          ]
+        ],
+        "distinct_substitution_pairs": 12098,
+        "looping_segments": 2,
+        "words_in_looping_segments": 81,
+        "by_group": {
+          "duration": {
+            "0-2s": {
+              "segments": 1,
+              "ref_words": 3,
+              "wer": 0.6666666666666666,
+              "sub_rate": 0.3333333333333333,
+              "del_rate": 0.3333333333333333,
+              "ins_rate": 0.0,
+              "small": true
+            },
+            "2-5s": {
+              "segments": 161,
+              "ref_words": 1751,
+              "wer": 0.4117647058823529,
+              "sub_rate": 0.327812678469446,
+              "del_rate": 0.05596801827527127,
+              "ins_rate": 0.027984009137635636,
+              "small": false
+            },
+            "5-15s": {
+              "segments": 2305,
+              "ref_words": 44229,
+              "wer": 0.40279002464446406,
+              "sub_rate": 0.31678310610685295,
+              "del_rate": 0.05073594248117751,
+              "ins_rate": 0.03527097605643356,
+              "small": false
+            }
+          },
+          "dialect": {
+            "Egyptian": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.4031489898440728,
+              "sub_rate": 0.31720418415501384,
+              "del_rate": 0.05095361329186873,
+              "ins_rate": 0.034991192397190264,
+              "small": false
+            }
+          },
+          "gender": {
+            "Unknown": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.4031489898440728,
+              "sub_rate": 0.31720418415501384,
+              "del_rate": 0.05095361329186873,
+              "ins_rate": 0.034991192397190264,
+              "small": false
+            }
+          },
+          "age": {
+            "Unknown": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.4031489898440728,
+              "sub_rate": 0.31720418415501384,
+              "del_rate": 0.05095361329186873,
+              "ins_rate": 0.034991192397190264,
+              "small": false
+            }
+          },
+          "environment": {
+            "Unknown": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.4031489898440728,
+              "sub_rate": 0.31720418415501384,
+              "del_rate": 0.05095361329186873,
+              "ins_rate": 0.034991192397190264,
+              "small": false
+            }
+          },
+          "dialect_gender": {
+            "Egyptian|Unknown": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.4031489898440728,
+              "sub_rate": 0.31720418415501384,
+              "del_rate": 0.05095361329186873,
+              "ins_rate": 0.034991192397190264,
+              "small": false
+            }
+          },
+          "flagged": {
+            "clean_reference": {
+              "segments": 2467,
+              "ref_words": 45983,
+              "wer": 0.4031489898440728,
+              "sub_rate": 0.31720418415501384,
+              "del_rate": 0.05095361329186873,
+              "ins_rate": 0.034991192397190264,
+              "small": false
+            }
+          }
+        }
+      },
+      "changes": {
+        "better": 2109,
+        "worse": 181,
+        "equal": 177,
+        "errors_removed_in_better": 10545,
+        "errors_added_in_worse": 350
+      },
+      "segments": 2467
+    }
+  },
+  "runtime_s": 6.412201562001428,
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "device": "NVIDIA L4",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "sources": [
+      "20261221T035703Z_shortform_whisper-small_sada_test_greedy.json",
+      "20261221T055921Z_shortform_whisper-small-sada-ar_sada_test_greedy_finetuned.json",
+      "20261221T040404Z_shortform_whisper-small_mgb3_test_greedy.json",
+      "20261221T060312Z_shortform_whisper-small-sada-ar_mgb3_test_greedy_finetuned.json"
+    ]
+  }
+}

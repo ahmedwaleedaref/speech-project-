@@ -1,0 +1,268 @@
+{
+  "name": "train_timing_whisper-small_bs16_gc0_ar",
+  "timestamp_utc": "2026-12-21T04:08:10+00:00",
+  "git_commit": "4bc469222c95a387678d563c6edb148237af09b4",
+  "model_id": "openai/whisper-small",
+  "dataset": {
+    "prepared_by": "scripts/prepare_ar.py",
+    "train_sets": [
+      "sada_train",
+      "mgb3_train"
+    ],
+    "train_sources": {
+      "sada": 10555,
+      "mgb3": 2075
+    },
+    "eval_split": null,
+    "train_filter": {
+      "total": 12630,
+      "kept": 12630,
+      "too_long_audio": 0,
+      "too_many_tokens": 0,
+      "empty_text": 0
+    },
+    "eval_segments": null,
+    "eval_ids_sha256": null,
+    "train_text_format": "prepared text"
+  },
+  "config": {
+    "language": "ar",
+    "task": "transcribe",
+    "seed": 42,
+    "paths": {
+      "data_dir": "data/ar",
+      "output_dir": "outputs/ar",
+      "runs_dir": "reports/runs",
+      "figures_dir": "reports/figures"
+    },
+    "data": {
+      "sada": {
+        "kaggle_dataset": "sdaiancai/sada2022",
+        "sample_hours": {
+          "Najdi": 4.5,
+          "Hijazi": 3.0,
+          "Khaliji": 3.0,
+          "ModernStandardArabic": 2.0,
+          "Egyptian": null,
+          "Levantine": null,
+          "Yemeni": null,
+          "Shamali": null,
+          "Janubi": null,
+          "Maghrebi": null
+        },
+        "female_share": 0.4,
+        "min_segment_s": 1.0,
+        "max_segment_s": 30.0
+      },
+      "mgb3": {
+        "hf_dataset": "ArabicSpeech/MGB-3",
+        "train_split": "train"
+      },
+      "longform": {
+        "source": "sada_test",
+        "files": null
+      },
+      "eval_sets": [
+        "sada",
+        "mgb3"
+      ],
+      "max_audio_s": 30.0,
+      "max_label_tokens": 448,
+      "in_training_eval_subset": 1000,
+      "bias_groups": [
+        "dialect",
+        "gender",
+        "age",
+        "environment"
+      ],
+      "min_group_segments": 50
+    },
+    "text": {
+      "normalizations": [
+        "raw",
+        "no_diacritics",
+        "normalized"
+      ],
+      "backchannels": []
+    },
+    "features": {
+      "sampling_rate": 16000,
+      "feature_extractor": "openai/whisper-small"
+    },
+    "model": {
+      "base": "openai/whisper-small",
+      "zero_shot_baselines": [
+        "openai/whisper-small"
+      ],
+      "smoke_test": "openai/whisper-tiny",
+      "hub_repo": null,
+      "push_repo": "WalledExodia1/whisper-small-sada-ar",
+      "name_suffix": "sada-ar",
+      "hub_private": true
+    },
+    "train": {
+      "learning_rate": 1e-05,
+      "lr_scheduler_type": "linear",
+      "warmup_steps": 500,
+      "max_steps": 4000,
+      "per_device_train_batch_size": 16,
+      "gradient_accumulation_steps": 1,
+      "per_device_eval_batch_size": 16,
+      "fp16": true,
+      "gradient_checkpointing": false,
+      "apply_spec_augment": true,
+      "mask_time_prob": 0.05,
+      "predict_with_generate": true,
+      "generation_max_length": 225,
+      "eval_strategy": "steps",
+      "eval_on_start": true,
+      "eval_steps": 500,
+      "save_steps": 500,
+      "save_total_limit": 2,
+      "metric_for_best_model": "wer",
+      "greater_is_better": false,
+      "load_best_model_at_end": true,
+      "logging_steps": 25,
+      "disable_tqdm": true
+    },
+    "decoding": {
+      "strategy": "greedy",
+      "num_beams": 5,
+      "batch_size": 16,
+      "condition_on_previous_text": false,
+      "return_timestamps": false,
+      "max_new_tokens": 225,
+      "loop_guard": {
+        "enabled": true,
+        "compression_ratio_threshold": 3.0,
+        "temperatures": [
+          0.2,
+          0.4,
+          0.6,
+          0.8,
+          1.0
+        ],
+        "seed": 0
+      }
+    },
+    "vad": {
+      "backend": "pyannote",
+      "pyannote_model": "pyannote/segmentation-3.0",
+      "onset": 0.767,
+      "offset": 0.377,
+      "min_duration_on": 0.136,
+      "min_duration_off": 0.067
+    },
+    "cut_merge": {
+      "max_dur": 30.0,
+      "merge_tau": 30.0
+    },
+    "align": {
+      "model": "jonatasgrosman/wav2vec2-large-xlsr-53-arabic"
+    },
+    "diarize": {
+      "enabled": true,
+      "model": "pyannote/speaker-diarization-3.1",
+      "min_speakers": null,
+      "max_speakers": null
+    },
+    "evaluate": {
+      "segmentation_collar_s": 0.2,
+      "duplicate_ngram": 5,
+      "duration_buckets_s": [
+        2,
+        5,
+        15
+      ]
+    },
+    "config_path": "configs/ar_sada.yaml"
+  },
+  "metrics": {
+    "global_step": 100,
+    "epoch": 0.12658227848101267,
+    "effective_batch": 16,
+    "examples_seen": 1600,
+    "train_runtime_s": 96.8918,
+    "train_loss": 1.3622404289245607,
+    "timed_steps": 90,
+    "median_s_per_step": 0.8768222450003123,
+    "mean_s_per_step": 0.882837495411099,
+    "peak_gpu_mem_gib": 17.602341651916504,
+    "eval_curve": [],
+    "train_loss_curve": [
+      {
+        "step": 10,
+        "loss": 1.52886962890625,
+        "learning_rate": 1.8e-07
+      },
+      {
+        "step": 20,
+        "loss": 1.5829522132873535,
+        "learning_rate": 3.8e-07
+      },
+      {
+        "step": 30,
+        "loss": 1.4776642799377442,
+        "learning_rate": 5.800000000000001e-07
+      },
+      {
+        "step": 40,
+        "loss": 1.3941696166992188,
+        "learning_rate": 7.8e-07
+      },
+      {
+        "step": 50,
+        "loss": 1.3827292442321777,
+        "learning_rate": 9.800000000000001e-07
+      },
+      {
+        "step": 60,
+        "loss": 1.3167420387268067,
+        "learning_rate": 1.1800000000000001e-06
+      },
+      {
+        "step": 70,
+        "loss": 1.3000042915344239,
+        "learning_rate": 1.3800000000000001e-06
+      },
+      {
+        "step": 80,
+        "loss": 1.3023566246032714,
+        "learning_rate": 1.5800000000000001e-06
+      },
+      {
+        "step": 90,
+        "loss": 1.2108708381652833,
+        "learning_rate": 1.7800000000000001e-06
+      },
+      {
+        "step": 100,
+        "loss": 1.1260455131530762,
+        "learning_rate": 1.98e-06
+      }
+    ],
+    "zero_shot_eval": null,
+    "best_eval": null
+  },
+  "runtime_s": 97.11756925400005,
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "device": "NVIDIA L4",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "output_dir": "/tmp/asrx-timing-6ln85hzd",
+    "final_model_dir": null,
+    "resumed_from": null,
+    "dataloader_workers": 8,
+    "device_count": 1
+  }
+}

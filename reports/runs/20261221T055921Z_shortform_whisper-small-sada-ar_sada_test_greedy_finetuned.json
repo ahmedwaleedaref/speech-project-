@@ -1,0 +1,114 @@
+{
+  "name": "shortform_whisper-small-sada-ar_sada_test_greedy_finetuned",
+  "timestamp_utc": "2026-12-21T05:59:21+00:00",
+  "git_commit": "4bc469222c95a387678d563c6edb148237af09b4",
+  "model_id": "/content/drive/MyDrive/whisperx-asr-ar/train_ar/whisper-small-sada-ar",
+  "dataset": {
+    "source": "sdaiancai/sada2022 (Kaggle, v23)",
+    "eval_set": "sada",
+    "prepared_by": "scripts/prepare_ar.py",
+    "multi_reference": false,
+    "split": "test",
+    "n_segments": 6038,
+    "audio_hours": 9.4695,
+    "subset": "full"
+  },
+  "config": {
+    "decoding": "greedy",
+    "num_beams": 1,
+    "batch_size_final": 16,
+    "batch_size_requested": 16,
+    "device": "cuda",
+    "dtype": "torch.float16",
+    "language": "ar",
+    "condition_on_previous_text": false,
+    "timestamps": false,
+    "normalizations": [
+      "raw",
+      "no_diacritics",
+      "normalized"
+    ],
+    "config_file": "configs/ar_sada.yaml",
+    "loop_guard": {
+      "threshold": 3.0,
+      "temperatures": [
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1.0
+      ],
+      "seed": 0
+    }
+  },
+  "metrics": {
+    "raw": {
+      "wer": 0.5422662225674377,
+      "sub_rate": 0.42587448491949603,
+      "del_rate": 0.06259956028910334,
+      "ins_rate": 0.053792177358838324,
+      "hits": 38855,
+      "substitutions": 32349,
+      "deletions": 4755,
+      "insertions": 4086,
+      "ref_words": 75959,
+      "cer": 0.23491374726139577,
+      "n_segments": 6038,
+      "n_empty_refs": 0,
+      "insertions_on_empty_refs": 0,
+      "wer_nonempty": 0.5422662225674377
+    },
+    "no_diacritics": {
+      "wer": 0.5126569794200803,
+      "sub_rate": 0.3962785192977842,
+      "del_rate": 0.0629364192254586,
+      "ins_rate": 0.0534420408968374,
+      "hits": 41124,
+      "substitutions": 30135,
+      "deletions": 4786,
+      "insertions": 4064,
+      "ref_words": 76045,
+      "cer": 0.2261340737332892,
+      "n_segments": 6038,
+      "n_empty_refs": 0,
+      "insertions_on_empty_refs": 0,
+      "wer_nonempty": 0.5126569794200803
+    },
+    "normalized": {
+      "wer": 0.4843710960615425,
+      "sub_rate": 0.3669143270431981,
+      "del_rate": 0.0634755736734828,
+      "ins_rate": 0.05398119534486159,
+      "hits": 43316,
+      "substitutions": 27902,
+      "deletions": 4827,
+      "insertions": 4105,
+      "ref_words": 76045,
+      "cer": 0.2154881339607362,
+      "n_segments": 6038,
+      "n_empty_refs": 0,
+      "insertions_on_empty_refs": 0,
+      "wer_nonempty": 0.4843710960615425
+    },
+    "rtf": 0.016456814209522257,
+    "mean_confidence": 0.7528656285199387,
+    "loop_guard_fallbacks": 38
+  },
+  "runtime_s": 561.01,
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "device": "NVIDIA L4",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "pyannote.audio": "4.2.0",
+      "jiwer": "4.0.0"
+    }
+  },
+  "extra": {
+    "predictions": "20261221T055921_shortform_whisper-small-sada-ar_sada_test_greedy_finetuned.jsonl.gz"
+  }
+}
