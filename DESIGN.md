@@ -351,3 +351,7 @@ Choices that the task description or the paper did not dictate. Each lists the a
     predictions (`scripts/analyze_finetune.py`, `asrx.evaluate.error_analysis`): top substitutions, deletions and
     insertions, WER per meeting and per duration bucket, looping segments, and segments that got better or worse.
     Explanations in the README that the numbers do not show are labelled as hypotheses.
+45. **The per-meeting long-form outputs are committed** (`reports/runs/longform/<run>/<meeting>.json.gz`, about
+    11 MB for the six runs plus whisperx's raw output). Each holds the words with times and speakers, the turns,
+    the chunks, the diarization and the stage timings of one meeting; the stage timings match the run records.
+    They let anyone inspect or re-score a run without a GPU.
