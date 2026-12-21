@@ -6,7 +6,7 @@ a{color:inherit}a:hover{color:inherit}
 .cd{font-family:"Archivo",sans-serif;font-stretch:66%;text-transform:uppercase;letter-spacing:-.005em}
 .cn-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;outline:none}
 .cn-scroll::-webkit-scrollbar{display:none}
-.cn-story{position:relative;height:365cqh}
+.cn-story{position:relative;height:465cqh}
 .rd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#E5402F;margin-right:12px;animation:cn-breathe 4s ease-in-out infinite}
 @keyframes cn-breathe{0%,100%{opacity:1}50%{opacity:.35}}
 .cn-stage{position:sticky;top:0;height:100cqh;overflow:hidden;background:#000}
